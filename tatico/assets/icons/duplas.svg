@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 104">
+ <defs>
+  <linearGradient id="rim" x2=".24" y2="1"><stop stop-color="#fffac2"/><stop offset=".4" stop-color="#ffce32"/><stop offset=".8" stop-color="#f79b08"/><stop offset="1" stop-color="#fff277"/></linearGradient>
+  <linearGradient id="field" x2=".1" y2="1"><stop stop-color="#a765ff"/><stop offset="1" stop-color="#331578"/></linearGradient>
+  <radialGradient id="blue" cx=".26" cy=".18" r=".82"><stop stop-color="#bbfaff"/><stop offset=".5" stop-color="#1fb9ff"/><stop offset="1" stop-color="#0050c0"/></radialGradient>
+  <radialGradient id="lime" cx=".26" cy=".18" r=".82"><stop stop-color="#faffb0"/><stop offset=".5" stop-color="#98eb22"/><stop offset="1" stop-color="#078539"/></radialGradient>
+  <g id="piece" stroke="#101956" stroke-width="3.5">
+   <path d="M-7 5Q-8 17-14 24Q-18 31 0 31T14 24Q8 17 7 5Z"/>
+   <circle r="13"/><ellipse cx="-5" cy="-6" rx="4" ry="2.7" fill="white" stroke="none"/>
+  </g>
+ </defs>
+ <path fill="url(#rim)" stroke="#27164c" stroke-width="4" d="M50 3Q65 14 94 15V44Q94 80 50 101Q6 80 6 44V15Q35 14 50 3Z"/>
+ <path fill="url(#field)" stroke="#873313" stroke-width="3" d="M50 14Q65 22 85 23V45Q85 73 50 90Q15 73 15 45V23Q35 22 50 14Z"/>
+ <use href="#piece" x="34" y="40" fill="url(#blue)"/>
+ <use href="#piece" x="66" y="40" fill="url(#lime)"/>
+ <path fill="#ffef6e" d="M50 64L53 72L61 75L53 78L50 86L47 78L39 75L47 72Z"/>
+</svg>

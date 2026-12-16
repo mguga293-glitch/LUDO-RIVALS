@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+ <defs>
+  <linearGradient id="rim" x2="0" y2="1">
+   <stop stop-color="#fffbd4"/><stop offset=".18" stop-color="#fff35b"/><stop offset=".55" stop-color="#ffbe06"/><stop offset="1" stop-color="#e67602"/>
+  </linearGradient>
+  <radialGradient id="ruby" cx=".38" cy=".21" r=".83"><stop stop-color="#ff8e95"/><stop offset=".36" stop-color="#ff334c"/><stop offset=".74" stop-color="#ed0027"/><stop offset="1" stop-color="#960028"/></radialGradient>
+  <path id="gem" d="M64 116C54 111 7 74 7 42C7 10 44 1 64 26C84 1 121 10 121 42C121 74 74 111 64 116Z"/>
+ </defs>
+ <use href="#gem" y="3" stroke="#4c130b" stroke-width="9" stroke-linejoin="round"/>
+ <use href="#gem" fill="url(#rim)" stroke="#711e00" stroke-width="3"/>
+ <use href="#gem" transform="translate(8 8) scale(.875)" fill="url(#ruby)" stroke="#951115" stroke-width="3"/>
+ <path fill="#fff" d="M21 40Q26 19 47 24C53 26 51 30 45 30Q32 30 28 41C26 49 18 48 21 40Z"/>
+ <path fill="#ffadb3" d="M75 30Q97 12 106 35Q93 22 75 30"/>
+ <path fill="#ff697b" d="M69 99Q97 75 105 57Q101 76 69 99"/>
+</svg>

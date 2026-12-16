@@ -1,0 +1,98 @@
+.power-panel,.personal {
+  color:#502b1b;font:800 clamp(13px,3.8cqi,17px)/1.28 var(--body);
+  text-align:left;min-width:0;
+}
+#dialog .power-panel {
+  padding:9px 10px 12px;margin:0 0 12px;border-radius:14px;
+  border:1px solid #cc9350;background:linear-gradient(#fffaf0,#ffebbd);
+  box-shadow:inset 0 2px 0 white,0 2px 0 #ad693f38;
+}
+.power-panel p,.personal p {margin:4px 0}
+#dialog .power-panel h3,.personal h3 {
+  font:400 clamp(17px,5.2cqi,22px)/1.08 var(--heading);text-align:center;
+  color:#512972;margin:0 0 7px;
+}
+.power-panel label {display:grid;gap:4px;margin:7px 0;min-width:0}
+.power-panel :is(input,select) {
+  color:#322358;border-radius:10px;border:1px solid #bc8751;background:#fffdf6;
+  padding:6px 7px;font:800 15px var(--body);width:100%;min-width:0;min-height:40px;
+}
+.power-row {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.power-panel summary {cursor:pointer;padding:10px 5px;color:#442369;font:400 17px var(--heading)}
+.power-panel details {border-top:1px solid #d7ae77;margin-top:6px}
+.power-panel details[open] {padding-bottom:6px}
+#dialog .power-panel button,#dialog .records-open,#team-panel .power-panel button {
+  width:100%;min-height:42px;display:flex;align-items:center;justify-content:center;
+  padding:7px 5px;gap:5px;border:2px solid #16316e;border-radius:13px;
+  background:linear-gradient(#68d8ff,#208bec 53%,#1063ce 55%,#064bb3);
+  box-shadow:inset 0 2px 1px #fff9,0 3px #101f55;
+  font:400 clamp(15px,4.7cqi,19px)/1.12 var(--heading);color:white;
+  text-shadow:0 2px 1px #132451;cursor:pointer;margin:6px 0 2px;
+}
+#dialog .power-panel button:is([data-special=pass-bid],[data-special=decline]){
+  background:linear-gradient(#fff9df,#ffcd8c);border-color:#884425;color:#60351d;text-shadow:0 1px white;box-shadow:0 3px #974315;
+}
+#dialog .records-open {margin-block:10px 14px}
+#dialog .records-open span:last-child{font-size:22px}
+.power-panel button img,.personal img {height:24px;width:24px;object-fit:contain}
+#dialog .personal {padding:2px 5px 8px}
+.personal .rule-picker {margin-bottom:12px}
+.personal p {text-align:center;font-size:12px}
+.record-grid {display:grid;gap:4px;margin:7px 0 12px}
+.record-grid div {display:flex;justify-content:space-between;align-items:center;padding:5px 10px;gap:6px;border-radius:9px;background:#ffebc2;border:1px solid #e5bf84}
+.record-grid dd {font:400 17px var(--heading);margin:0;color:#143e8a;white-space:nowrap}
+#dialog .personal-result {font:400 clamp(14px,4.3cqi,18px)/1.16 var(--heading);color:#542984;margin:6px auto}
+.celebration {position:fixed;inset:0;z-index:20;width:100vw;height:100dvh;pointer-events:none}
+.cheer-star,.impact-chip,.finish-rays {position:absolute;pointer-events:none;z-index:3100;display:block}
+.cheer-star,.impact-chip {background:linear-gradient(135deg,#fffbd8,#ffc228 75%);width:11px;height:11px;clip-path:polygon(50% 0,66% 35%,100% 50%,66% 63%,50% 100%,35% 63%,0 50%,35% 35%)}
+.cheer-star {top:42%;left:43%}
+.impact-chip.hot {background:#ff7939;clip-path:polygon(50% 0,100% 85%,0 100%)}
+.finish-rays {
+  width:31%;aspect-ratio:1;z-index:1;border-radius:50%;
+  background:repeating-conic-gradient(#fff193 0 7deg,transparent 8deg 23deg);
+  mask-image:radial-gradient(closest-side,#0000 12%,#000 55%,transparent 100%);
+}
+.board-emoji .spirit {width:96%;filter:drop-shadow(0 3px 1px #2c185da6)}
+.spirit {width:var(--emoji-size,34px);aspect-ratio:1}
+@media(prefers-reduced-motion:reduce) {
+  .board-emoji-travelling {animation:none;left:var(--emoji-end-x);top:var(--emoji-end-y);transform:translate(-50%,-50%)}
+  .celebration,.impact-chip,.finish-rays,.cheer-star {display:none}
+}
+.dialog[data-table-art] .emoji-recipient-grid:has(> :nth-child(4):last-child) .emoji-recipient-name {
+  font-size:clamp(11px,3.55cqi,14px);
+  letter-spacing:-.15px;
+}
+
+/* Magnata */
+.tycoon-setup {
+  display:flex;gap:10px;align-items:center;padding:10px 12px;margin-block:5px;
+  color:#52361b;background:linear-gradient(#fffaf1,#ffeab3);
+  border:1px solid #daaf67;border-radius:14px;text-align:left;
+  font:800 clamp(12px,3.7cqi,16px)/1.22 var(--body);
+}
+.tycoon-setup img{width:15%;max-width:60px}
+.tycoon-setup strong{display:block;color:#133776;font:400 clamp(16px,4.97cqi,21px)/1.1 var(--heading);margin-bottom:4px}
+.rent-balance,.estate{display:flex;align-items:center;gap:7px;padding:6px 0}
+.rent-balance {background:#143579;border-radius:10px;color:#fff6cc;padding:7px 8px;margin-block:6px}
+.rent-balance>img{width:22px;height:22px}
+.rent-balance>strong{font:400 clamp(16px,5.3cqi,21px)/1 var(--heading);white-space:nowrap;color:#ffe989}
+.rent-balance>span{margin-left:auto;font-size:clamp(11px,3.5cqi,15px);text-align:right}
+.rent-balance b{color:#b9ffae}
+.estate{border-top:1px solid #dcad6c}
+.estate>img,.estate>canvas{width:clamp(24px,10cqi,42px);height:auto}
+.estate strong{display:block;font:400 clamp(15px,4.64cqi,20px)/1.2 var(--heading);color:#1d3574}
+.estate small{display:block;text-wrap:balance;font:800 clamp(11px,3.6cqi,15px)/1.22 var(--body)}
+#dialog .power-panel .estate button{width:auto;min-width:32%;gap:3px;margin:2px 0 4px auto;white-space:nowrap;font-size:clamp(13px,4.2cqi,17px);padding-inline:7px}
+#dialog .power-panel .estate button img{width:17px;height:17px}
+#dialog .power-panel .estate button:disabled{filter:saturate(.3);opacity:.78}
+.rent-coin,.rent-award{position:absolute;pointer-events:none;z-index:3200;display:block;will-change:transform,opacity}
+.rent-coin{width:6.3%;aspect-ratio:1;background:url('./assets/lobby-coin.webp') center/contain no-repeat;filter:drop-shadow(0 2px 2px #713c0e88)}
+.rent-award{background:linear-gradient(#fff8a2,#ffb100);padding:4px 8px;color:#512402;border:2px solid #56240b;border-radius:22px;box-shadow:0 2px 0 #672014aa;white-space:nowrap;font:400 clamp(13px,3.8vmin,20px)/1.1 var(--heading);text-shadow:0 1px 0 #fff6b4}
+.rent-award.debit{color:white;background:#b41d39;text-shadow:0 1px 0 #54132d}
+@media(max-width:355px){
+  #dialog .power-panel .estate button img{display:none}
+  .estate{gap:5px}
+  #dialog .power-panel .estate button{min-width:0;width:75px;flex:none;padding-inline:2px}
+  .estate>img,.estate>canvas{width:21px}
+}
+@media(prefers-reduced-motion:reduce){.rent-coin,.rent-award{display:none}}

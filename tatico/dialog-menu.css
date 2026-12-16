@@ -1,0 +1,893 @@
+/* Recortes das prévias aprovadas dos menus. */
+.dialog[data-table-art="loja-catalogo"] { --table-sheet:url("./assets/paineis/loja-catalogo.webp"); }
+.dialog[data-table-art="online-ranqueada"] { --table-sheet:url("./assets/paineis/online-ranqueada.webp"); }
+.dialog[data-table-art="classificacao-regras-perfil"] { --table-sheet:url("./assets/paineis/classificacao-regras-perfil.webp"); }
+
+.dialog[data-table-art][data-panel="shop"] {
+  --dialog-width:96%;
+  --heading-art-size:206.992% 709.251%;
+  --heading-art-position:1.584% 24.946%;
+  --heading-art-ratio:472/227;
+  --footer-art-size:206.992% 2515.625%;
+  --footer-art-position:1.584% 82.406%;
+  --footer-art-ratio:472/64;
+  --left-rail-width:7.627%; --right-rail-width:7.415%;
+  --left-rail-size:2713.889% 229.345%; --left-rail-position:0.85% 62.996%;
+  --right-rail-size:2791.429% 229.345%; --right-rail-position:47.24% 62.996%;
+  --paper-inset:0 5.932% 0 6.144%;
+  --paper-top:linear-gradient(90deg,#fdeaca,#fff4e0 18%,#fef0db 50%,#fff2e3 82%,#fee8c6);
+  --paper-bottom:linear-gradient(90deg,#fdebcb,#fcefd9 18%,#fdefd5 50%,#fcf0d9 82%,#fce8c7);
+  --heading-art-outline:polygon(0% 100%,0% 92.952%,0.212% 88.106%,0.847% 83.26%,1.907% 78.855%,3.178% 74.449%,4.661% 70.925%,
+    5.932% 68.722%,6.78% 64.758%,8.263% 59.471%,9.958% 54.626%,11.864% 50.22%,14.195% 46.696%,17.161% 44.493%,
+    20.127% 43.172%,26.059% 42.291%,28.39% 43.172%,27.119% 41.41%,26.271% 39.207%,26.059% 37.004%,26.907% 33.04%,
+    28.602% 29.956%,31.356% 26.432%,33.051% 22.026%,35.169% 19.383%,37.924% 18.062%,41.525% 18.943%,41.314% 14.537%,
+    41.949% 10.573%,43.856% 7.489%,46.186% 5.727%,48.729% 5.286%,51.271% 5.286%,53.39% 6.608%,54.873% 8.811%,
+    56.144% 3.965%,58.051% 1.322%,60.381% 0.441%,62.712% 1.322%,64.619% 3.524%,65.89% 7.489%,66.525% 12.335%,
+    66.102% 16.74%,65.042% 21.586%,66.102% 23.789%,68.22% 25.551%,70.763% 28.634%,72.458% 31.718%,73.517% 34.802%,
+    73.941% 37.885%,73.517% 40.969%,72.034% 43.172%,75.636% 43.612%,80.085% 44.053%,83.263% 46.256%,86.017% 49.78%,
+    87.924% 54.185%,89.619% 58.59%,92.797% 59.031%,94.492% 60.352%,95.551% 63.436%,95.763% 69.163%,97.034% 72.687%,
+    98.093% 77.974%,99.153% 83.7%,99.788% 90.308%,100% 100%);
+  --footer-art-outline:polygon(0% 0%,100% 0%,99.576% 26.562%,98.941% 40.625%,97.246% 56.25%,95.127% 68.75%,92.585% 79.688%,
+    89.619% 82.812%,56.144% 82.812%,55.085% 90.625%,53.814% 96.875%,51.907% 100%,48.941% 100%,46.822% 95.312%,
+    45.127% 84.375%,44.915% 82.812%,9.958% 82.812%,7.627% 79.688%,5.297% 71.875%,3.178% 60.938%,1.695% 43.75%,
+    0.636% 25%);
+  --panel-content-left:7.627%; --panel-content-right:6.356%;
+  --close-x:89.407%; --close-y:34.852cqi;
+  --close-width:12.712cqi; --close-height:12.924cqi;
+  --balance-coin-size:1302.667% 2146.667%;
+  --balance-coin-position:7.982% 37.524%;
+  --balance-coin-ratio:75/75;
+}
+
+.dialog[data-table-art][data-panel="catalog"] {
+  --dialog-width:96%;
+  --heading-art-size:206.118% 682.203%;
+  --heading-art-position:98.608% 25.182%;
+  --heading-art-ratio:474/236;
+  --footer-art-size:206.118% 1872.093%;
+  --footer-art-position:98.608% 81.955%;
+  --footer-art-ratio:474/86;
+  --left-rail-width:5.907%; --right-rail-width:6.751%;
+  --left-rail-size:3489.286% 241.379%; --left-rail-position:52.266% 61.718%;
+  --right-rail-size:3053.125% 241.379%; --right-rail-position:99.259% 61.718%;
+  --paper-inset:0 5.274% 0 4.431%;
+  --paper-top:linear-gradient(90deg,#fbe9cf,#fdf1dc 18%,#fdf2df 50%,#fdf1da 82%,#fee6c3);
+  --paper-bottom:linear-gradient(90deg,#feecd2,#fdf1dc 18%,#fdf1dc 50%,#fdf1dc 82%,#fee8c9);
+  --heading-art-outline:polygon(0% 100%,0% 88.983%,0.422% 83.051%,1.055% 77.542%,2.11% 72.034%,3.376% 66.949%,5.063% 63.136%,
+    7.595% 59.746%,10.127% 57.627%,15.823% 56.356%,17.511% 51.695%,19.831% 47.034%,22.996% 43.644%,26.16% 41.525%,
+    29.958% 39.407%,34.599% 37.712%,33.122% 29.661%,32.068% 25.424%,30.591% 20.763%,29.747% 17.797%,29.958% 15.254%,
+    31.435% 12.712%,34.177% 9.746%,37.975% 7.203%,40.928% 5.508%,41.35% 2.966%,42.827% 0.847%,55.696% 0.424%,
+    57.595% 2.119%,58.228% 4.661%,58.228% 6.78%,61.392% 8.898%,64.979% 12.288%,67.511% 14.407%,68.776% 16.525%,
+    68.776% 19.068%,67.722% 24.153%,66.245% 32.203%,64.979% 38.136%,68.354% 38.983%,71.73% 40.678%,74.684% 42.797%,
+    77.426% 45.339%,79.958% 49.576%,82.068% 55.932%,85.654% 57.203%,87.131% 55.932%,94.726% 55.932%,96.203% 57.203%,
+    97.257% 60.169%,97.468% 67.373%,98.734% 73.729%,99.578% 78.814%,100% 85.169%,100% 100%);
+  --footer-art-outline:polygon(0% 0%,100% 0%,99.789% 19.767%,99.367% 36.047%,98.312% 52.326%,96.835% 67.442%,94.726% 80.233%,
+    91.983% 88.372%,52.11% 89.535%,51.055% 95.349%,49.578% 98.837%,48.312% 98.837%,46.624% 91.86%,45.992% 89.535%,
+    10.338% 89.535%,7.173% 84.884%,4.43% 75.581%,2.321% 60.465%,0.844% 45.349%,0.211% 26.744%);
+  --panel-content-left:6.751%; --panel-content-right:7.173%;
+  --close-x:91.35%; --close-y:34.283cqi;
+  --close-width:12.658cqi; --close-height:12.869cqi;
+}
+
+.dialog[data-table-art][data-panel="online"],
+.dialog[data-table-art].menu-frame {
+  --dialog-width:92%;
+  --heading-art-size:219.171% 553.125%;
+  --heading-art-position:4.058% 10.64%;
+  --heading-art-ratio:579/224;
+  --footer-art-size:219.171% 2337.736%;
+  --footer-art-position:4.058% 90.894%;
+  --footer-art-ratio:579/53;
+  --left-rail-width:7.254%; --right-rail-width:7.254%;
+  --left-rail-size:3021.429% 166.086%; --left-rail-position:2.282% 67.343%;
+  --right-rail-size:3021.429% 166.086%; --right-rail-position:46.047% 67.343%;
+  --paper-inset:0 5.872% 0 5.872%;
+  --paper-top:linear-gradient(90deg,#fdeed6,#fcf1e0 18%,#fdf2e1 50%,#fbf0db 82%,#feedcc);
+  --paper-bottom:linear-gradient(90deg,#fbe8c7,#fdecd0 18%,#fdebd0 50%,#fdecd1 82%,#fae4c3);
+  --heading-art-outline:polygon(0% 100%,0% 90.179%,0.173% 84.375%,0.518% 79.464%,1.382% 75%,2.418% 71.429%,3.8% 67.411%,
+    5.527% 64.286%,7.772% 62.054%,9.499% 60.714%,14.508% 60.714%,15.371% 57.143%,16.753% 54.018%,17.962% 51.786%,
+    19.344% 50%,20.898% 48.661%,36.269% 48.661%,35.751% 46.429%,35.924% 42.857%,36.615% 39.286%,37.824% 35.714%,
+    38.515% 33.482%,38.86% 27.679%,39.378% 22.768%,40.242% 17.411%,41.451% 12.946%,43.178% 8.929%,45.078% 5.804%,
+    47.15% 4.018%,49.223% 3.125%,52.332% 3.125%,54.922% 4.911%,56.304% 6.696%,56.822% 3.125%,57.858% 1.339%,
+    58.722% 0.446%,59.931% 0.446%,60.967% 1.786%,61.831% 4.464%,62.003% 8.036%,61.485% 11.607%,60.967% 13.393%,
+    62.003% 15.625%,63.385% 16.964%,64.421% 19.196%,65.458% 21.875%,66.149% 25.893%,65.976% 29.464%,65.112% 33.036%,
+    64.076% 36.161%,62.522% 39.286%,62.003% 44.196%,60.967% 48.661%,78.238% 48.661%,79.793% 49.554%,81.52% 51.339%,
+    83.074% 54.018%,84.456% 57.589%,85.32% 62.054%,86.01% 60.268%,87.047% 58.036%,88.601% 56.696%,94.991% 56.696%,
+    96.373% 57.589%,97.237% 59.821%,97.755% 62.5%,97.755% 70.982%,98.618% 74.107%,99.309% 79.018%,99.827% 84.375%,
+    100% 91.964%,100% 100%);
+  --footer-art-outline:polygon(0% 0%,100% 0%,99.482% 20.755%,98.964% 37.736%,98.1% 52.83%,96.891% 66.038%,95.509% 75.472%,
+    93.264% 83.019%,51.641% 83.019%,50.432% 100%,49.568% 100%,48.187% 83.019%,7.081% 83.019%,5.354% 79.245%,
+    3.8% 71.698%,2.418% 58.491%,1.209% 41.509%,0.518% 24.528%,0% 5.66%);
+  --panel-content-left:7.599%; --panel-content-right:7.599%;
+  --close-x:91.796%; --close-y:27.893cqi;
+  --close-width:11.917cqi; --close-height:11.917cqi;
+}
+
+.dialog[data-table-art][data-panel="ranked"] {
+  --dialog-width:92%;
+  --heading-art-size:219.931% 565.753%;
+  --heading-art-position:95.809% 17.353%;
+  --heading-art-ratio:577/219;
+  --footer-art-size:219.931% 2173.684%;
+  --footer-art-position:95.809% 83.418%;
+  --footer-art-ratio:577/57;
+  --left-rail-width:6.932%; --right-rail-width:6.932%;
+  --left-rail-size:3172.5% 210%; --left-rail-position:53.946% 61.017%;
+  --right-rail-size:3172.5% 210%; --right-rail-position:97.64% 61.017%;
+  --paper-inset:0 5.546% 0 5.546%;
+  --paper-top:linear-gradient(90deg,#fdefd4,#fcf2e0 18%,#fef2e6 50%,#fef2de 82%,#feedd0);
+  --paper-bottom:linear-gradient(90deg,#fee5bf,#feeed0 18%,#fdecd0 50%,#fdeccf 82%,#fde6bf);
+  --heading-art-outline:polygon(0% 100%,0% 84.475%,0.347% 78.995%,1.213% 73.059%,2.253% 68.037%,3.813% 63.47%,5.373% 60.731%,
+    7.626% 57.991%,9.879% 56.621%,15.598% 56.621%,16.811% 52.511%,18.198% 48.858%,20.104% 46.575%,21.837% 44.749%,
+    23.397% 43.836%,32.062% 43.836%,32.062% 38.356%,32.582% 31.963%,31.023% 27.397%,29.983% 24.201%,30.676% 21.918%,
+    33.276% 17.352%,35.875% 12.785%,39.168% 9.132%,38.995% 4.566%,39.688% 1.826%,40.728% 0.457%,41.768% 0.913%,
+    42.461% 2.74%,42.981% 5.936%,42.981% 9.132%,43.847% 10.959%,46.447% 7.763%,49.047% 3.653%,50.087% 1.826%,
+    52.166% 5.479%,54.419% 8.676%,56.499% 11.416%,57.539% 6.393%,57.366% 3.196%,58.059% 0.913%,59.099% 0%,
+    60.139% 0.913%,60.832% 3.196%,61.005% 5.936%,60.485% 8.676%,63.085% 10.959%,65.338% 14.612%,68.111% 19.178%,
+    70.191% 24.201%,69.324% 27.397%,67.764% 31.05%,67.244% 38.356%,66.724% 43.836%,76.603% 43.836%,78.683% 45.205%,
+    81.109% 47.489%,83.016% 52.055%,84.749% 57.991%,85.615% 57.991%,86.482% 55.708%,88.042% 53.425%,95.321% 53.425%,
+    96.534% 54.795%,97.4% 57.534%,97.747% 60.731%,97.747% 68.493%,98.614% 72.146%,99.48% 77.169%,100% 84.932%,
+    100% 100%);
+  --footer-art-outline:polygon(0% 0%,100% 0%,99.307% 22.807%,98.44% 40.351%,97.054% 56.14%,95.494% 68.421%,93.761% 78.947%,
+    91.161% 85.965%,52.166% 85.965%,50.78% 100%,49.393% 100%,48.007% 85.965%,8.839% 85.965%,6.932% 80.702%,
+    5.026% 71.93%,3.466% 59.649%,2.08% 45.614%,1.04% 26.316%,0.347% 8.772%);
+  --panel-content-left:7.452%; --panel-content-right:7.279%;
+  --close-x:91.681%; --close-y:26.083cqi;
+  --close-width:12.132cqi; --close-height:11.958cqi;
+}
+
+.dialog[data-table-art][data-panel="ranked"] [data-art-action="rank-search"] {
+  --action-size:252.789% 1392.135%;
+  --action-position:91.395% 77.739%;
+  --action-ratio:502/89;
+}
+
+.dialog[data-table-art][data-panel="ranked"] [data-art-action="open-leagues"] {
+  --action-size:693.443% 2337.736%;
+  --action-position:79.19% 50.927%;
+  --action-ratio:183/53;
+}
+
+.dialog[data-table-art][data-panel="ranking"] {
+  --dialog-width:94%;
+  --heading-art-size:322.489% 543.367%;
+  --heading-art-position:1.668% 20.023%;
+  --heading-art-ratio:458/196;
+  --footer-art-size:322.489% 1365.385%;
+  --footer-art-position:1.668% 80.75%;
+  --footer-art-ratio:458/78;
+  --left-rail-width:7.86%; --right-rail-width:8.079%;
+  --left-rail-size:4102.778% 249.415%; --left-rail-position:1.18% 57.994%;
+  --right-rail-size:3991.892% 249.415%; --right-rail-position:30.417% 57.994%;
+  --paper-inset:0 6.550% 0 6.332%;
+  --paper-top:linear-gradient(90deg,#fef0d5,#fff2db 18%,#fdf1da 50%,#fdf1da 82%,#feeed2);
+  --paper-bottom:linear-gradient(90deg,#fdeccb,#fef0d5 18%,#fdf3dd 50%,#fdefd4 82%,#fdebca);
+  --heading-art-outline:polygon(0% 100%,0% 89.286%,0.437% 79.082%,1.528% 72.449%,3.057% 65.816%,5.24% 59.694%,7.424% 56.633%,
+    10.044% 54.082%,15.066% 54.082%,17.249% 50%,20.306% 47.449%,31.659% 46.939%,32.533% 43.878%,30.131% 39.796%,
+    29.694% 37.755%,31.441% 34.184%,34.061% 31.633%,35.371% 28.571%,38.646% 28.061%,37.118% 24.49%,35.808% 19.898%,
+    35.371% 13.776%,36.026% 10.204%,37.336% 7.143%,39.083% 6.122%,41.266% 6.633%,41.266% 3.571%,43.45% 1.02%,
+    47.38% 0%,52.402% 0%,55.895% 1.02%,58.297% 3.571%,58.515% 6.633%,61.135% 6.122%,63.1% 8.673%,
+    63.974% 11.735%,64.192% 15.306%,63.537% 20.408%,62.227% 25%,59.825% 28.571%,63.537% 28.061%,66.157% 31.122%,
+    68.341% 33.673%,70.306% 37.755%,70.087% 39.796%,67.904% 41.837%,67.904% 46.429%,77.293% 46.939%,80.568% 48.98%,
+    83.843% 54.082%,86.026% 54.082%,87.336% 50.51%,88.865% 48.98%,96.07% 48.98%,97.817% 51.02%,98.69% 55.102%,
+    98.908% 69.388%,98.253% 75.51%,99.345% 82.143%,100% 89.796%,100% 100%);
+  --footer-art-outline:polygon(0% 0%,100% 0%,100% 46.154%,99.345% 62.821%,98.035% 76.923%,96.507% 85.897%,94.323% 93.59%,
+    90.611% 97.436%,12.009% 98.718%,7.86% 94.872%,5.022% 87.179%,2.62% 75.641%,1.092% 64.103%,0.218% 48.718%,
+    0% 35.897%);
+  --panel-content-left:7.86%; --panel-content-right:8.079%;
+  --close-x:92.358%; --close-y:27.293cqi;
+  --close-width:13.1cqi; --close-height:12.664cqi;
+}
+
+.dialog[data-table-art][data-panel="ranking"] [data-position="1"] .progress-position {
+  --medal-size:1605.435% 1805.085%;
+  --medal-position:4.477% 51.491%;
+  --medal-ratio:92/59;
+}
+
+.dialog[data-table-art][data-panel="ranking"] [data-position="2"] .progress-position {
+  --medal-size:1605.435% 1868.421%;
+  --medal-position:4.477% 58.532%;
+  --medal-ratio:92/57;
+}
+
+.dialog[data-table-art][data-panel="ranking"] [data-position="3"] .progress-position {
+  --medal-size:1605.435% 1901.786%;
+  --medal-position:4.477% 65.61%;
+  --medal-ratio:92/56;
+}
+
+.dialog[data-table-art][data-panel="rules"] {
+  --dialog-width:94%;
+  --heading-art-size:319.006% 575.676%;
+  --heading-art-position:50% 20.341%;
+  --heading-art-ratio:463/185;
+  --footer-art-size:319.006% 1097.938%;
+  --footer-art-position:50% 82.335%;
+  --footer-art-ratio:463/97;
+  --left-rail-width:8.423%; --right-rail-width:8.207%;
+  --left-rail-size:3787.179% 245.958%; --left-rail-position:35.257% 57.595%;
+  --right-rail-size:3886.842% 245.958%; --right-rail-position:64.767% 57.595%;
+  --paper-inset:0 6.695% 0 6.912%;
+  --paper-top:linear-gradient(90deg,#fdedd0,#fcefdb 18%,#fdf3e0 50%,#fdf2d8 82%,#feeed0);
+  --paper-bottom:linear-gradient(90deg,#fdeac5,#feeed2 18%,#fff2db 50%,#fef0d5 82%,#fdebca);
+  --heading-art-outline:polygon(0% 100%,0% 82.703%,0.432% 72.973%,1.512% 63.243%,3.24% 55.676%,5.616% 50.811%,8.855% 48.108%,
+    14.471% 48.108%,16.631% 42.162%,20.086% 38.919%,29.158% 38.919%,30.67% 18.919%,31.317% 11.351%,32.613% 8.649%,
+    34.125% 8.108%,36.069% 4.324%,38.229% 2.162%,41.685% 0%,44.492% 0.541%,47.948% 2.162%,50.54% 5.946%,
+    52.7% 2.703%,55.292% 1.081%,58.099% 0.541%,61.339% 2.162%,64.363% 4.865%,66.307% 8.649%,67.387% 10.811%,
+    68.467% 19.459%,70.194% 38.919%,76.458% 38.919%,79.482% 40%,82.289% 43.784%,84.881% 48.108%,88.553% 48.108%,
+    93.521% 49.189%,95.896% 49.189%,97.84% 53.514%,98.272% 57.838%,98.272% 69.73%,99.136% 78.378%,99.784% 87.027%,
+    100% 100%);
+  --footer-art-outline:polygon(0% 0%,100% 0%,100% 43.299%,99.352% 54.639%,97.624% 65.979%,95.248% 73.196%,91.793% 79.381%,
+    56.803% 79.381%,56.587% 94.845%,55.724% 98.969%,52.484% 90.722%,50.54% 85.567%,46.652% 95.876%,45.14% 98.969%,
+    44.492% 95.876%,44.492% 79.381%,12.095% 80.412%,8.423% 80.412%,4.968% 74.227%,2.592% 65.979%,0.864% 53.608%,
+    0.216% 41.237%,0% 31.959%);
+  --panel-content-left:7.991%; --panel-content-right:7.343%;
+  --close-x:91.901%; --close-y:25.918cqi;
+  --close-width:13.175cqi; --close-height:12.527cqi;
+}
+
+.dialog[data-table-art][data-panel="profile"] {
+  --dialog-width:94%;
+  --heading-art-size:319.006% 548.969%;
+  --heading-art-position:98.619% 18.485%;
+  --heading-art-ratio:463/194;
+  --footer-art-size:319.006% 2535.714%;
+  --footer-art-position:98.619% 82.796%;
+  --footer-art-ratio:463/42;
+  --left-rail-width:7.991%; --right-rail-width:7.991%;
+  --left-rail-size:3991.892% 216.463%; --left-rail-position:69.444% 61.955%;
+  --right-rail-size:3991.892% 216.463%; --right-rail-position:99.028% 61.955%;
+  --paper-inset:0 6.480% 0 6.480%;
+  --paper-top:linear-gradient(90deg,#fff0d5,#fce9d1 18%,#fcecd1 50%,#fbead0 82%,#fef0d3);
+  --paper-bottom:linear-gradient(90deg,#feecca,#fdeeca 18%,#fceec9 50%,#fcedc9 82%,#ffe5c1);
+  --heading-art-outline:polygon(0% 100%,0% 85.052%,0.648% 74.742%,1.944% 66.495%,4.32% 61.34%,7.343% 57.732%,15.551% 56.701%,
+    17.279% 51.031%,20.302% 47.423%,32.181% 46.907%,31.965% 43.814%,32.829% 40.206%,35.421% 36.598%,34.773% 29.381%,
+    33.909% 21.649%,33.693% 14.948%,33.477% 11.856%,34.557% 9.278%,37.365% 7.732%,39.957% 6.701%,42.549% 5.155%,
+    45.14% 5.155%,48.164% 2.577%,50.108% 3.093%,52.484% 1.546%,55.508% 0%,57.667% 1.031%,58.315% 5.67%,
+    59.179% 11.856%,59.827% 19.588%,60.907% 25.773%,63.067% 27.32%,65.227% 29.897%,67.171% 30.928%,68.467% 34.536%,
+    68.683% 38.144%,67.819% 41.753%,67.171% 46.392%,77.106% 46.907%,80.778% 48.969%,83.585% 53.608%,85.097% 57.732%,
+    87.041% 55.67%,94.816% 56.186%,96.76% 58.763%,97.408% 62.887%,97.408% 72.68%,98.488% 75.258%,99.352% 84.536%,
+    100% 94.33%,100% 100%);
+  --footer-art-outline:polygon(0.216% 0%,99.568% 0%,99.568% 23.81%,98.704% 45.238%,97.192% 66.667%,94.816% 78.571%,91.577% 85.714%,
+    51.836% 85.714%,50.324% 100%,49.46% 100%,47.948% 85.714%,10.151% 85.714%,6.479% 78.571%,3.888% 66.667%,
+    2.16% 45.238%,1.08% 21.429%);
+  --panel-content-left:7.991%; --panel-content-right:7.991%;
+  --close-x:91.037%; --close-y:29.806cqi;
+  --close-width:12.743cqi; --close-height:12.527cqi;
+}
+
+.dialog[data-table-art][data-panel="profile"] [data-art-action="profile-shop"] {
+  --action-size:378.718% 1868.421%;
+  --action-position:95.4% 72.917%;
+  --action-ratio:390/57;
+}
+
+.dialog[data-table-art][data-panel="profile"] [data-art-action="profile-settings"] {
+  --action-size:378.718% 2130%;
+  --action-position:95.4% 78.424%;
+  --action-ratio:390/50;
+}
+
+.dialog[data-table-art][data-panel="profile"] .profile-stats [data-icon="star"] {
+  --stat-art-size:4102.778% 3132.353%;
+  --stat-art-position:75.156% 45.199%;
+  --stat-art-ratio:36/34;
+}
+
+.dialog[data-table-art][data-panel="profile"] .profile-stats [data-icon="coin"] {
+  --stat-art-size:3886.842% 2958.333%;
+  --stat-art-position:84.295% 45.19%;
+  --stat-art-ratio:38/36;
+}
+
+.dialog[data-table-art][data-panel="profile"] .profile-stats [data-icon="trophy"] {
+  --stat-art-size:3434.884% 2878.378%;
+  --stat-art-position:93.584% 45.233%;
+  --stat-art-ratio:43/37;
+}
+
+.dialog[data-table-art]:not([data-board-popup]) {
+  --menu-ink:#50291b;
+  --menu-line:#c9986a;
+  --menu-cream:linear-gradient(#fff9e8,#f8e2bc);
+  --menu-blue:linear-gradient(#32caff 0%,#0399f7 30%,#0648d8 83%,#042eb1 100%);
+  --panel-accent-ink:var(--menu-ink);
+}
+.dialog[data-table-art]:not([data-board-popup]) .dialog-body {
+  padding-block:1cqi 1.2cqi;
+}
+.dialog[data-table-art]:not([data-board-popup]) .identity-content {
+  padding-block:0 1.1cqi;
+}
+.dialog[data-table-art]:not([data-board-popup]) .identity-actions {
+  margin:1cqi 0 0;
+  padding:0;
+  gap:1.25cqi;
+  border:0;
+}
+.dialog[data-table-art]:not([data-board-popup]) .identity-actions .btn {
+  min-height:44px;
+  border-radius:3cqi;
+}
+.dialog[data-table-art][data-panel="draw"] .dialog-body {padding-bottom:2.8cqi}
+.dialog[data-table-art][data-panel="win"] .identity-actions {gap:clamp(8px,2.4cqi,11px)}
+.dialog[data-table-art]:not([data-board-popup]) .identity-actions .identity-secondary:not(:disabled,[data-art-action]) {
+  --top:#27c8ff;
+  --bottom:#0753dc;
+  --rim:#153599;
+  --button-border:#0e245b;
+  color:#fff7de;
+  text-shadow:0 2px #10317b;
+}
+
+.dialog[data-table-art]:not([data-board-popup]) :is(.progress-tabs,.catalog-tabs,.identity-chapters) {
+  position:relative;
+  gap:1cqi;
+  flex:none;
+  margin:0 0 1.2cqi;
+  padding:0;
+}
+.dialog[data-table-art]:not([data-board-popup]) :is(.progress-tabs,.catalog-tabs,.identity-chapters,.setup-options) .option {
+  --button-depth:2px;
+  --rim:#b48050;
+  border:1.5px solid #bb8b5e;
+  border-radius:2.35cqi;
+  background:var(--menu-cream);
+  box-shadow:inset 0 1px #fffdf2,0 2px #c69568;
+  color:var(--menu-ink);
+  text-shadow:none;
+  font:400 clamp(11px,3.85cqi,17px)/1.08 var(--heading);
+  min-height:44px;
+  margin:0;
+  padding:.8cqi 1cqi;
+  text-wrap:balance;
+}
+.dialog[data-table-art]:not([data-board-popup]) :is(.progress-tabs,.catalog-tabs,.identity-chapters,.setup-options) .option.selected {
+  --rim:#16338d;
+  border-color:#153274;
+  background:var(--menu-blue);
+  color:#fff9e7;
+  text-shadow:0 1px 2px #0d2b66;
+  box-shadow:inset 0 0 0 2px #65d9ff,0 2px #12296a;
+  z-index:1;
+}
+.dialog[data-table-art]:not([data-board-popup]) :is(.progress-tabs,.catalog-tabs,.identity-chapters,.setup-options) .option:focus-visible {
+  z-index:2;
+  outline-offset:-2px;
+}
+.dialog[data-table-art]:not([data-board-popup]) .option:disabled {
+  opacity:.65;
+  background:#eee4d3;
+}
+.dialog[data-table-art]:not([data-board-popup]) :is(.btn,.option) {overflow-wrap:anywhere}
+
+/* A arte dos botões ocupa a face do controle nativo. Os estados e a ação vêm do jogo. */
+.dialog[data-table-art][data-panel] .btn[data-art-action] {
+  min-height:44px;
+  aspect-ratio:var(--action-ratio);
+  position:relative;
+  padding:.6cqi;
+  border:0;
+  border-radius:3.2cqi;
+  background:transparent;
+  box-shadow:none;
+  color:transparent;
+  text-shadow:none;
+  opacity:1;
+}
+.dialog[data-table-art][data-panel] .btn[data-art-action]::before {
+  inset:0;
+  border:0;
+  border-radius:inherit;
+  background:var(--table-sheet) var(--action-position)/var(--action-size) no-repeat;
+  box-shadow:none;
+}
+.dialog[data-table-art] .btn[data-art-action]::after {content:none}
+.dialog[data-table-art] .btn[data-art-action] [data-icon] {display:none}
+.dialog[data-table-art] .btn[data-art-action]:disabled::before {filter:saturate(.25)}
+.dialog[data-table-art] .btn[data-art-action]:active:not(:disabled)::before {filter:brightness(.94)}
+.dialog[data-table-art] .btn[data-art-action]:focus-visible {outline-offset:0}
+
+/* Loja */
+.dialog[data-table-art] .market-purse {
+  gap:2.3cqi;
+  margin:0 0 2.3cqi;
+  padding:1.4cqi 3.1cqi;
+  min-height:16cqi;
+  border-color:#d0994b;
+  border-radius:3.6cqi;
+  background:linear-gradient(#fff4cf,#f9d97f);
+  box-shadow:inset 0 0 0 1px #fff9e5,0 1px #be884e;
+}
+.dialog[data-table-art] .market-purse > img {display:none}
+.dialog[data-table-art] .market-purse::before {
+  content:"";
+  flex:none;
+  width:13cqi;
+  aspect-ratio:var(--balance-coin-ratio);
+  border-radius:50%;
+  background:var(--table-sheet) var(--balance-coin-position)/var(--balance-coin-size) no-repeat;
+}
+.dialog[data-table-art] .market-purse span {
+  font:400 clamp(13px,4.4cqi,18px)/1.12 var(--heading);
+  color:var(--menu-ink);
+}
+.dialog[data-table-art] .market-purse strong {font-size:clamp(19px,6cqi,25px)}
+.dialog[data-table-art] .progress-tabs-shop .option {
+  font-size:clamp(11px,3.8cqi,16px);
+}
+.dialog[data-table-art] .shop-grid {gap:2.25cqi}
+.dialog[data-table-art] .shop-product {
+  grid-template-rows:auto auto auto;
+  align-items:center;
+  gap:.8cqi;
+  padding:1.8cqi 1.6cqi 2cqi;
+  border-color:#d2a473;
+  border-radius:3.5cqi;
+  background:linear-gradient(#fff8e8,#faead1);
+  box-shadow:inset 0 0 0 1px #fff9e9;
+}
+.dialog[data-table-art] .shop-product[data-equipped] {border-color:#c8a274}
+.dialog[data-table-art] .shop-product h3 {
+  grid-row:1;
+  min-height:1.3em;
+  font:400 clamp(14px,4.65cqi,20px)/1.08 var(--heading);
+  color:var(--menu-ink);
+}
+.dialog[data-table-art] .product-preview {
+  height:30cqi;
+  border:0;
+  background:transparent;
+}
+.dialog[data-table-art] .shop-product[data-equipped] .product-preview {border:0;background:transparent}
+.dialog[data-table-art] .product-preview:has(> .shop-pawn) {height:auto;padding:0}
+.dialog[data-table-art] .product-preview .shop-pawn {width:clamp(77px,27cqi,120px)}
+.dialog[data-table-art] .product-preview :is(.avatar,.shop-art,[data-icon]) {width:24cqi;height:24cqi}
+.dialog[data-table-art][data-panel="shop"] .shop-product .btn {
+  --button-radius:3.65cqi;
+  --button-outline:1.5px;
+  --button-depth:3px;
+  min-height:44px;
+  font-size:clamp(13px,4.35cqi,19px);
+}
+.dialog[data-table-art][data-panel="shop"] .shop-product .btn [data-icon] {width:5cqi;height:5cqi}
+.dialog[data-table-art][data-panel="shop"] .shop-product .identity-primary:not(:disabled) {
+  --top:#fff576;
+  --bottom:#ffbd0c;
+  --rim:#c67c0b;
+  --button-border:#805214;
+}
+.dialog[data-table-art][data-panel="shop"] .shop-product[data-equipped] .btn {
+  --top:#9cdb43;
+  --bottom:#2d930c;
+  --rim:#235715;
+  --button-border:#36581d;
+  color:#fff9e6;
+  text-shadow:0 1px #336321;
+}
+
+/* Catálogo */
+.dialog[data-table-art][data-panel="catalog"] .catalog-tabs {
+  display:grid;
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.24fr) minmax(0,.9fr) minmax(0,1.13fr) minmax(0,.83fr);
+  margin-bottom:2.6cqi;
+}
+.dialog[data-table-art][data-panel="catalog"] .catalog-tabs .option {
+  font-size:clamp(10px,3.1cqi,15px);
+  padding-inline:.45cqi;
+  overflow-wrap:normal;
+}
+@container (max-width:325px) {
+  .dialog[data-table-art][data-panel="catalog"] .catalog-tabs {
+    grid-template-columns:repeat(6,minmax(0,1fr));
+  }
+  .dialog[data-table-art][data-panel="catalog"] .catalog-tabs .option {grid-column:span 2}
+  .dialog[data-table-art][data-panel="catalog"] .catalog-tabs .option:nth-child(n+4) {grid-column:span 3}
+}
+.dialog[data-table-art][data-panel="catalog"] .catalog-album {
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.dialog[data-table-art][data-panel="catalog"] .catalog-album .identity-content {
+  padding:0 .8cqi 1cqi;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.dialog[data-table-art] .catalog-album .catalog {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:3.1cqi;
+}
+.dialog[data-table-art] .catalog .play-card {
+  min-height:44px;
+  margin:0;
+}
+.dialog[data-table-art] .catalog .play-card img {aspect-ratio:184/268}
+
+/* Os controles de sala usam a tipografia e o relevo dos botões do jogo. */
+.dialog[data-panel="online"] {
+  --menu-cream:linear-gradient(#fffaf0,#f8e7ca);
+  --menu-blue:linear-gradient(155deg,#1b8fe0,#0b5fc8 68%,#0649a6);
+  --menu-ink:#512e20;
+  --online-button-radius:clamp(10px,3.5cqi,15px);
+}
+.dialog[data-panel="online"] .identity-content.online-content {padding:1px 2px 3px}
+.dialog[data-panel="online"] .online-join {
+  display:grid;
+  gap:6px;
+  margin:0 0 clamp(9px,3cqi,13px);
+  padding:clamp(7px,2.4cqi,10px) clamp(8px,2.7cqi,11px) 10px;
+  border:1.5px solid #82b3d3;
+  border-radius:clamp(12px,4.3cqi,19px);
+  background:linear-gradient(145deg,#eefaff,#d1ecfc);
+  box-shadow:inset 0 0 0 1px #f7fdff,0 2px #bdd6dd;
+}
+.dialog[data-panel="online"] .online-join label {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:0;
+  color:#173e68;
+  font:400 clamp(14px,4.6cqi,20px)/1.15 var(--heading);
+}
+.dialog[data-panel="online"] .join-globe {width:clamp(20px,6.7cqi,28px);height:auto}
+.dialog[data-panel="online"] .online-join-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(6px,2.2cqi,10px);
+}
+.dialog[data-panel="online"] #room-input {
+  min-width:0;
+  min-height:44px;
+  margin:0;
+  padding:5px 8px;
+  border:1.5px solid #86a5bc;
+  border-radius:var(--online-button-radius);
+  background:#fffdf5;
+  box-shadow:inset 0 2px 3px #7193ac20;
+  color:#233b54;
+  font:800 clamp(16px,4.5cqi,19px)/1.15 var(--body);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+.dialog[data-panel="online"] #room-input::placeholder {
+  color:#647280;
+  font-size:clamp(12px,4.1cqi,16px);
+  letter-spacing:0;
+  text-transform:none;
+}
+.dialog[data-panel="online"] #room-input:focus-visible {outline-offset:1px}
+.dialog[data-panel="online"] .dialog-body :is(.online-join-row,.online-actions) .btn {
+  --button-radius:var(--online-button-radius);
+  --button-outline:1.5px;
+  --button-depth:3px;
+  --face-gloss:radial-gradient(ellipse 105% 95% at 27% -18%,#ffffff52,transparent 68%);
+  min-width:0;
+  min-height:44px;
+  gap:5px;
+  padding:5px 6px;
+  border-radius:var(--button-radius);
+  font:400 clamp(13px,4.2cqi,18px)/1.1 var(--heading);
+  overflow-wrap:normal;
+}
+.dialog[data-panel="online"] .online-enter:not(:disabled) {
+  --top:#278fdb;
+  --bottom:#0c51b3;
+  --rim:#173a82;
+  --button-border:#103468;
+  color:#fff8e5;
+  text-shadow:0 1px #153468;
+}
+
+.dialog[data-panel="online"] .dialog-body .online-actions {
+  margin:5px 2px 0;
+  padding:8px 0 4px;
+  border-top:1px solid #dec19a;
+}
+.dialog[data-panel="online"] .online-create:not(:disabled) {
+  --top:#ffeb70;
+  --bottom:#ffb314;
+  --rim:#b87521;
+  --button-border:#815019;
+  color:#442509;
+  text-shadow:0 1px #fff4b173;
+}
+.dialog[data-panel="online"] .online-actions .btn.online-create {
+  font-size:clamp(16px,5.05cqi,22px);
+}
+.dialog[data-panel="online"] .online-create [data-icon] {width:18px;height:18px}
+@media (max-height:600px) {
+  .dialog[data-panel="online"] .online-join {gap:4px;margin-bottom:7px;padding-block:6px 8px}
+  .dialog[data-panel="online"] .dialog-body .online-actions {margin-top:3px;padding-top:6px}
+}
+
+/* Ranqueada */
+.dialog[data-table-art][data-panel="ranked"] .rank-summary {
+  padding:1.2cqi 3cqi 1.4cqi;
+  border:1.5px solid var(--menu-line);
+  border-radius:3.4cqi;
+  background:linear-gradient(#fff9e9,#f8e6c9);
+  box-shadow:inset 0 0 0 1px #fff9e8;
+}
+.dialog[data-table-art] .rank-summary-top {
+  gap:5.2cqi;
+  margin:0 0 1cqi;
+  text-align:left;
+}
+.dialog[data-table-art] .rank-summary-top img {
+  width:23.6cqi;
+  height:24.6cqi;
+  scale:1.18;
+}
+.dialog[data-table-art] .rank-summary h3 {font-size:clamp(21px,7.7cqi,33px)}
+.dialog[data-table-art] .rank-summary strong {font-size:clamp(18px,6.55cqi,29px)}
+.dialog[data-table-art] .rank-summary progress {
+  width:96%;
+  height:4.4cqi;
+  margin:0 auto 1.25cqi;
+  border-color:#9c6943;
+  background:#e1c39d;
+  box-shadow:inset 0 1px 2px #85644d45;
+}
+.dialog[data-table-art] .rank-summary progress::-webkit-progress-bar {background:#e1c39d}
+.dialog[data-table-art] .rank-summary progress::-webkit-progress-value {background:var(--menu-blue)}
+.dialog[data-table-art] .rank-summary progress::-moz-progress-bar {background:var(--menu-blue)}
+.dialog[data-table-art] .rank-summary p {
+  margin:0 0 1.35cqi;
+  color:var(--menu-ink);
+  font:400 clamp(12px,3.85cqi,17px)/1.15 var(--heading);
+}
+.dialog[data-table-art][data-panel="ranked"] .rank-summary [data-art-action="open-leagues"] {
+  width:clamp(105px,32cqi,135px);
+}
+.dialog[data-table-art][data-panel="ranked"] fieldset {margin:2.05cqi 0 0}
+.dialog[data-table-art][data-panel="ranked"] fieldset legend {
+  display:flex;
+  align-items:center;
+  gap:1.6cqi;
+  width:100%;
+  margin:0 0 1.3cqi;
+  color:var(--menu-ink);
+  font:400 clamp(15px,4.55cqi,21px)/1.12 var(--heading);
+}
+.dialog[data-table-art][data-panel="ranked"] fieldset legend::before,
+.dialog[data-table-art][data-panel="ranked"] fieldset legend::after {
+  content:"";
+  height:1px;
+  flex:1;
+  background:#bd946c;
+}
+.dialog[data-table-art] .rank-stakes span {
+  display:grid;
+  justify-content:center;
+  align-items:center;
+  grid-auto-flow:column;
+  gap:.65cqi;
+  min-height:8.8cqi;
+  padding:1cqi;
+  font:400 clamp(12px,4.3cqi,19px)/1.14 var(--heading);
+}
+.dialog[data-table-art] .rank-stakes span b {font-weight:400;white-space:nowrap}
+.dialog[data-table-art][data-panel="ranked"] .progress-tabs .option.selected::after {
+  content:"";
+  position:absolute;
+  right:1cqi;
+  top:50%;
+  translate:0 -50%;
+  width:5.7cqi;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:var(--table-sheet) 93.285% 68.325% / 3732.353% 3644.118% no-repeat;
+  pointer-events:none;
+}
+
+/* Classificação */
+.dialog[data-table-art][data-panel="ranking"] .progress-tabs {grid-template-columns:1.24fr 1fr}
+.dialog[data-table-art][data-panel="ranking"] .progress-table {
+  border-spacing:0 1.15cqi;
+}
+.dialog[data-table-art][data-panel="ranking"] .progress-table thead {
+  color:var(--menu-ink);
+  background:#fae7c5;
+}
+.dialog[data-table-art][data-panel="ranking"] .progress-table thead th {
+  padding:1.75cqi 1.45cqi;
+  border-bottom:1px solid #d2a478;
+  font-weight:400;
+}
+.dialog[data-table-art][data-panel="ranking"] .progress-table th:first-child {width:20%}
+.dialog[data-table-art][data-panel="ranking"] .progress-table th:last-child {width:24%}
+.dialog[data-table-art][data-panel="ranking"] .progress-table :is(th,td) {
+  padding:1.15cqi 1.45cqi;
+}
+.dialog[data-table-art] .progress-table tbody tr {--rank-row:#fdf3df;background:none}
+.dialog[data-table-art] .progress-table tbody tr[data-position="1"] {--rank-row:#ffe580;--menu-line:#db9b2d}
+.dialog[data-table-art] .progress-table tbody tr[data-position="2"] {--rank-row:#e8edf1;--menu-line:#a7aeb2}
+.dialog[data-table-art] .progress-table tbody tr[data-position="3"] {--rank-row:#f8d0a7;--menu-line:#ca986a}
+.dialog[data-table-art] .progress-table tbody :is(td,th) {
+  border-block:1px solid var(--menu-line);
+  background:var(--rank-row);
+}
+.dialog[data-table-art] .progress-table tbody :is(td,th):first-child {
+  border-left:1px solid var(--menu-line);
+  border-radius:2.45cqi 0 0 2.45cqi;
+}
+.dialog[data-table-art] .progress-table tbody :is(td,th):last-child {
+  border-right:1px solid var(--menu-line);
+  border-radius:0 2.45cqi 2.45cqi 0;
+}
+.dialog[data-table-art] .progress-table :is(.progress-player strong,.progress-points) {
+  font:400 clamp(14px,5.4cqi,23px)/1.07 var(--heading);
+}
+.dialog[data-table-art] .progress-position {
+  border:0;
+  background:transparent;
+  color:var(--menu-ink);
+  font:400 clamp(14px,4.7cqi,21px)/1 var(--heading);
+}
+.dialog[data-table-art] .progress-table td:first-child {
+  padding-inline:.6cqi;
+}
+.dialog[data-table-art][data-panel="ranking"] :is([data-position="1"],[data-position="2"],[data-position="3"]) .progress-position {
+  aspect-ratio:var(--medal-ratio);
+  min-height:0;
+  background:var(--table-sheet) var(--medal-position)/var(--medal-size) no-repeat;
+  clip-path:polygon(0 38%,4% 30%,14% 31%,24% 42%,28% 22%,37% 6%,50% 0,64% 7%,73% 24%,77% 42%,87% 31%,
+    96% 32%,100% 40%,100% 75%,89% 86%,72% 90%,62% 99%,40% 100%,29% 90%,12% 86%,0 73%);
+  color:transparent;
+}
+
+/* Livro de regras */
+.dialog[data-table-art][data-panel="rules"] .identity-chapters {
+  margin:0 0 -.5cqi;
+  padding:0 .8cqi;
+}
+.dialog[data-table-art][data-panel="rules"] .identity-chapters .option {border-radius:2.8cqi 2.8cqi 0 0}
+.dialog[data-table-art][data-panel="rules"] .identity-book {
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+}
+.dialog[data-table-art][data-panel="rules"] .identity-book .identity-content {
+  padding:0;
+  border:1.5px solid #c8a480;
+  border-radius:3.1cqi;
+  background:linear-gradient(#fff5df,#fdf0d7);
+  box-shadow:inset 0 0 0 1px #fffbec;
+}
+.dialog[data-table-art] .identity-page {
+  padding:2.4cqi 2.8cqi;
+  font-size:clamp(14px,4.3cqi,18px);
+  line-height:1.35;
+}
+.dialog[data-table-art] .chapter-heading {
+  column-gap:clamp(6px,2cqi,10px);
+  margin-bottom:0;
+  min-height:17.2cqi;
+  color:#412333;
+}
+.dialog[data-table-art] .chapter-heading h3 {
+  font-size:clamp(20px,6.55cqi,30px);
+  text-wrap:balance;
+}
+.dialog[data-table-art] .identity-page li {
+  margin:0;
+  padding-block:2.1cqi;
+  border-bottom:1px solid #cea87a;
+}
+.dialog[data-table-art] .identity-page :is(ol,ul) {margin-bottom:2.3cqi}
+.dialog[data-table-art] .identity-page ol+p {
+  border-left-color:#c5a171;
+  background:#f5e5c5;
+  color:#573521;
+}
+
+/* Perfil */
+.dialog[data-table-art][data-panel="profile"] .profile-sheet {
+  gap:3.7cqi;
+  padding:1.2cqi 2cqi;
+  border-radius:3.25cqi;
+  background:linear-gradient(120deg,#fff7e7,#fbeed3);
+  box-shadow:inset 0 0 0 1px #fff8ea;
+}
+.dialog[data-table-art] .profile-sheet .avatar {
+  width:19.7cqi;
+  height:19.7cqi;
+  border-radius:3.5cqi;
+}
+.dialog[data-table-art] .profile-sheet h3 {font-size:clamp(22px,7.4cqi,33px)}
+.dialog[data-table-art][data-panel="profile"] .profile-stats {
+  gap:1.5cqi;
+  margin:1.7cqi 0;
+}
+.dialog[data-table-art] .profile-stats div {
+  grid-template-rows:6.2cqi auto auto;
+  gap:.65cqi;
+  padding:1.25cqi .6cqi;
+  border-color:#d0a372;
+  border-radius:2.5cqi;
+  box-shadow:inset 0 0 0 1px #fff7e2;
+}
+.dialog[data-table-art][data-panel="profile"] .profile-stats [data-icon] {
+  width:7cqi;
+  height:auto;
+  aspect-ratio:var(--stat-art-ratio);
+  background:var(--table-sheet) var(--stat-art-position)/var(--stat-art-size) no-repeat;
+}
+.dialog[data-table-art][data-panel="profile"] .profile-stats [data-icon] > * {display:none}
+.dialog[data-table-art] .profile-stats dt {font:400 clamp(10px,3.25cqi,15px)/1.1 var(--heading)}
+.dialog[data-table-art] .profile-stats dd {font-size:clamp(15px,5.3cqi,23px)}
+.dialog[data-table-art] .profile-cosmetics {gap:1cqi}
+.dialog[data-table-art] .profile-cosmetics>div {
+  padding:.75cqi 2.4cqi;
+  border-color:#d3a877;
+  border-radius:2.5cqi;
+  font-size:clamp(12px,4.1cqi,18px);
+}
+.dialog[data-table-art] .profile-cosmetics dt {font:400 clamp(13px,4.6cqi,20px)/1.16 var(--heading)}
+/* Sete ligas com os mesmos ícones da seleção de partida. */
+.dialog .rank-choices {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.9cqi,9px);
+  margin:1px 0 3px;
+}
+.dialog .rank-choices button,.rank-filter {
+  display:flex;align-items:center;gap:1.45cqi;color:#512818;min-width:0;
+  background:linear-gradient(#fffdf1,#ffe8c3);border:1.5px solid #c28d5f;
+  border-radius:2.6cqi;box-shadow:inset 0 1px 0 white,0 2px #a76b3c;
+  padding:1cqi 1.45cqi;min-height:clamp(39px,11.7cqi,54px);
+  font:400 clamp(12px,3.98cqi,18px)/1.06 var(--heading);text-align:left;
+}
+.dialog .rank-choices button:last-child {grid-column:1/-1;justify-content:center}
+.dialog .rank-choices button[aria-pressed=true] {
+  color:white;background:linear-gradient(#38d6ff,#008bef 39%,#0640ce);
+  border-color:#07368b;box-shadow:inset 0 1px 1px white,0 2px #00216f;
+  text-shadow:0 1.5px #043c99;
+}
+.dialog .rank-choices img,.dialog .rank-filter img {
+  width:clamp(21px,7.6cqi,34px);height:clamp(21px,7.6cqi,34px);flex:none;object-fit:contain;
+}
+.dialog .rank-choices button:focus-visible,.rank-filter select:focus-visible {
+  outline:2px solid #6636af;outline-offset:1px;
+}
+.dialog .rank-choices button:active {translate:0 1px}
+@media(hover:hover){.dialog .rank-choices button:hover{filter:brightness(1.05);border-color:#1565c1}}
+.dialog .compact-league .rank-summary-top {justify-content:space-between;gap:1cqi}
+.dialog .compact-league .rank-summary-top img {width:16cqi;height:16cqi}
+.dialog .compact-league .rank-summary-top div {flex:1;text-align:left}
+.dialog .compact-league .rank-summary-top h3 {font-size:clamp(16px,5.55cqi,25px)}
+.dialog .compact-league .rank-summary-top strong {font-size:clamp(14px,4.95cqi,22px)}
+.dialog .compact-league .rank-summary-top .btn {min-width:0;max-width:34%;font-size:clamp(13px,4.45cqi,20px)}
+.dialog .compact-league progress {width:100%;height:2.65cqi}
+.dialog .compact-league p {margin-bottom:0}
+.dialog .rank-fair {
+  font:800 clamp(11px,3.2cqi,15px)/1.2 var(--font, Nunito,sans-serif);
+  margin:1.9cqi 0 0;color:#694225;text-align:center;
+}
+.dialog .rank-regulation,.dialog .rank-waiting {
+  text-align:center;display:grid;gap:4px;padding:2.6cqi 0;color:#5e3219;font:400 clamp(15px,4.7cqi,20px)/1.15 var(--heading);
+}
+.dialog .rank-regulation b,.dialog .rank-waiting strong {font:400 clamp(19px,6.2cqi,28px)/1.1 var(--heading)}
+.dialog .rank-waiting {background:#fff8e9;border:1px solid #c79961;border-radius:3cqi;color:#133f82}
+.dialog .rank-filter {flex:none;margin:1.5cqi 2px 3cqi;padding:1.4cqi 2cqi;gap:1.6cqi}
+.dialog .rank-filter select {
+  flex:1;min-width:0;min-height:38px;font:400 clamp(14px,4.8cqi,22px)/1.1 var(--heading);
+  color:#522916;background:transparent;border:0;cursor:pointer;
+}
+.dialog .rank-filter span {text-align:right;font-size:3.65cqi;color:#744221;padding-left:1.9cqi;border-left:1px solid #dca671}
+.dialog .rank-filter strong {display:block;color:#07429d;font-size:4.45cqi}
+@media(max-height:670px) {
+  .dialog .rank-choices button {min-height:36px;padding-block:.6cqi}
+  .dialog .rank-choices img {height:6cqi}
+  .dialog .compact-league .rank-summary-top img {height:13cqi}
+  .dialog[data-table-art][data-panel=ranked] .compact-league progress {height:2.5cqi;margin-bottom:1cqi}
+  .dialog[data-table-art][data-panel=ranked] .compact-league p {margin-bottom:0}
+  .dialog[data-table-art][data-panel=ranked] fieldset {margin-top:1.4cqi}
+}
+@media(forced-colors:active){.dialog .rank-choices button[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-4px}}

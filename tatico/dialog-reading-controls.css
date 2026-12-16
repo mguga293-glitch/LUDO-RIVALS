@@ -1,0 +1,341 @@
+/* Catálogo e leitura seguem a capa e as abas do livro de regras. */
+.catalog-tabs {
+  display:flex;
+  flex:none;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:4px;
+  margin:0 4px 0 9px;
+}
+.catalog-tabs .option {
+  --button-depth:0px;
+  --button-sink:0px;
+  flex:1 1 0;
+  min-width:0;
+  min-height:44px;
+  padding:5px 3px;
+  border:1.5px solid #9e7867;
+  border-radius:9px 9px 0 0;
+  background:linear-gradient(#e9d6f6,#cfaedc);
+  box-shadow:inset 0 2px #fff7ff98;
+  color:#50376c;
+  font-size:clamp(12px,3.2cqi,15px);
+  text-wrap:balance;
+}
+.catalog-tabs .option:nth-child(2n) {
+  background:linear-gradient(#ffe2ac,#edba84);
+  color:#6a412c;
+}
+.catalog-tabs .option.selected {
+  z-index:1;
+  border-color:#74518a;
+  border-bottom-color:#fff7e3;
+  background:linear-gradient(#fdf2ff,#fff7e3);
+  box-shadow:inset 0 3px #c2a8e0;
+  color:#50376c;
+}
+.catalog-tabs .option:active:not(:disabled) {filter:brightness(.94)}
+.catalog-album.identity-book {margin:0 2px 5px}
+.catalog-album .identity-content {padding:8px 7px 11px}
+.catalog-album .catalog {
+  grid-template-columns:repeat(2,minmax(0,172px));
+  justify-content:center;
+  gap:10px;
+}
+.catalog-album .play-card:focus-visible {outline-offset:1px}
+@container (max-width:364px) {
+  .catalog-tabs {margin:0 3px 6px}
+  .catalog-tabs .option {
+    flex:0 0 calc((100% - 8px) / 3);
+    min-height:37px;
+    border-radius:8px;
+  }
+  .catalog-tabs .option.selected {border-bottom-color:#74518a}
+}
+
+.dialog[data-panel="card"] .feature-card {
+  display:block;
+  margin:0 2px 4px;
+  padding:7px;
+  border:1px solid #b59570;
+  border-radius:11px;
+  background:#fffaed;
+  box-shadow:0 2px #dbb58a;
+}
+.dialog[data-panel="card"] .feature-illustration {
+  display:grid;
+  place-items:center;
+  min-height:0;
+  height:clamp(94px,31cqi,135px);
+  padding:8px;
+  border:1px solid #a381aa;
+  border-radius:8px 8px 5px 5px;
+  background:radial-gradient(ellipse,#fff5e6 15%,#e9d8ed 64%,#b79ac3);
+  box-shadow:inset 0 0 0 2px #fff6f496;
+}
+.dialog[data-panel="card"] .feature-illustration img {
+  width:clamp(70px,25cqi,108px);
+  max-height:100%;
+}
+.dialog[data-panel] .feature-card.illustrated {
+  display:grid;
+  grid-template-columns:minmax(0,.98fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(7px,2.5cqi,13px);
+  padding:8px;
+}
+.dialog[data-panel] .feature-card.illustrated .feature-illustration {
+  height:auto;
+  min-height:0;
+  padding:4px;
+  border:0;
+  border-radius:8px;
+  background:radial-gradient(ellipse,#fff5e6,#e9d8ed 70%);
+  box-shadow:none;
+}
+.dialog[data-panel] .feature-card.illustrated img {
+  width:min(100%,180px);
+  height:auto;
+  max-height:none;
+  aspect-ratio:210/326;
+}
+.feature-effect {padding:10px 6px 3px}
+.feature-effect h3 {font-size:clamp(15px,5cqi,21px);margin-bottom:7px;overflow-wrap:anywhere}
+.feature-effect .card-category {
+  width:max-content;
+  margin-bottom:7px;
+  padding:2px 8px;
+  border:1px solid #c5aad0;
+  border-radius:7px;
+  background:#f4e6f5;
+  color:#5d4274;
+  font-weight:900;
+}
+.feature-effect p {font-size:clamp(14px,4.05cqi,17px);line-height:1.45}
+/* Na Estrela com a mão cheia, reserve espaço para todas as opções de troca. */
+.draw-result {display:flex;flex-direction:column}
+.dialog[data-panel="draw"] .draw-result .feature-card.illustrated {
+  min-height:0;
+  grid-template-rows:minmax(0,1fr);
+  padding:6px 0;
+}
+.dialog[data-panel="draw"] .draw-result .feature-illustration {
+  align-self:stretch;
+  grid-template-rows:minmax(0,1fr);
+  background:none;
+  padding:0;
+}
+.dialog[data-panel="draw"] .draw-result .feature-illustration img {
+  max-height:100%;
+  object-fit:contain;
+}
+.draw-result .feature-effect {
+  min-height:0;
+  max-height:100%;
+  overflow:auto;
+  scrollbar-width:thin;
+  padding:2px;
+}
+.dialog .draw-result .quiet-note {margin:4px 0;text-align:center}
+.draw-offers {flex:none}
+.draw-offers img {display:none}
+@media(max-height:730px) {
+  .dialog[data-panel="draw"] .draw-result .feature-card.illustrated {
+    grid-template-columns:36% minmax(0,1fr);
+  }
+  .draw-result .feature-effect p {font-size:13px;line-height:1.28}
+  .draw-result .feature-effect :is(h3,.card-category) {margin-bottom:4px}
+  .draw-result .feature-effect .card-category {font-size:12px}
+  .dialog .draw-result .quiet-note {font-size:13px}
+  .draw-offers {
+    grid-auto-flow:column;
+    justify-content:space-evenly;
+    margin:3px 0 8px;
+  }
+  .dialog[data-panel="draw"] .draw-offers .btn {
+    background:none;
+    padding:0;
+    border:0;
+    box-shadow:none;
+    min-width:44px;
+  }
+  .draw-offers .btn::before,.draw-offers .btn::after,.draw-offers .btn span {display:none}
+  .draw-offers .btn img {display:block;height:clamp(68px,15dvh,105px);width:auto;object-fit:contain}
+}
+.dialog .feature-card .card-unavailable {
+  margin:6px 4px 3px;
+  padding:7px;
+  border:1px solid #e2bb87;
+  border-radius:6px;
+  background:#fff0d3;
+  font-size:12px;
+}
+
+/* As preferências continuam acessíveis sem deslocar o botão de salvar. */
+#settings-form {
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+}
+.settings-sheet {padding:2px 2px 5px}
+.dialog[data-panel="settings"] .settings-identity {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:center;
+  gap:10px;
+  padding:7px 9px;
+  border:1px solid #89a68d;
+  border-radius:10px;
+  background:linear-gradient(#f1faee,#dbeed8);
+  box-shadow:inset 0 0 0 2px #fbfff7,0 2px #d6c39e;
+  color:#31584d;
+}
+.dialog[data-panel="settings"] .settings-identity label {
+  margin:0 0 4px;
+  text-shadow:none;
+}
+.dialog[data-panel="settings"] .settings-identity .avatar {
+  width:clamp(35px,11.4cqi,47px);
+  height:clamp(35px,11.4cqi,47px);
+}
+.dialog[data-panel="settings"] .settings-identity input {min-height:36px}
+.dialog[data-panel="settings"] .audio-sheet {
+  margin:11px 0 0;
+  padding:4px 7px 7px;
+  border:1px solid #c9a980;
+  border-radius:10px;
+  background:#fff8e7;
+  box-shadow:0 2px #e2c297;
+  color:#53382b;
+}
+.dialog[data-panel="settings"] .audio-sheet legend {
+  margin-inline:auto;
+  font:700 clamp(15px,4cqi,20px)/1.05 var(--heading);
+  padding:4px 10px;
+  border:1px solid #b69b77;
+  border-radius:5px;
+  background:linear-gradient(#fffaf0,#f0dcba);
+  color:#5a3b2c;
+}
+.audio-sheet .volume-row,.dialog[data-panel="settings"] .switch-row {
+  min-height:39px;
+  margin:3px 0 0;
+  padding:3px 6px;
+  border:1px solid #dcc09d;
+  border-radius:7px;
+  background:linear-gradient(#fffdf1,#f8ead0);
+}
+.audio-sheet .volume-row {grid-template-columns:clamp(69px,24cqi,105px) minmax(0,1fr) 35px}
+.audio-sheet .volume-row label [data-icon],.audio-sheet .switch-row [data-icon] {
+  width:24px;
+  height:24px;
+  padding:3px;
+  border:1px solid #ba9270;
+  border-radius:6px;
+  box-shadow:none;
+}
+.audio-sheet .volume-row input[type="range"] {accent-color:#52865c}
+.audio-sheet .volume-row output {color:#5a3d31}
+.dialog[data-panel="settings"] .switch-row {gap:4px}
+.audio-sheet .switch-row .switch-toggle {gap:4px}
+.audio-sheet .switch-toggle .switch {margin:0}
+.switch-toggle .switch-status {
+  min-width:55px;
+  justify-content:center;
+  color:#675142;
+  font:800 10px/1.15 var(--body);
+}
+.switch-status .switch-on,.switch:checked+.switch-status .switch-off {display:none}
+.switch:checked+.switch-status .switch-on {display:inline-flex;color:#315d38}
+.settings-server label {font-size:14px}
+.dialog[data-panel="settings"] .settings-download {
+  display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:10px 0 0;text-align:center;font-size:13px
+}
+.dialog[data-panel="settings"] .settings-download a {color:#48326d;min-height:34px}
+#settings-form .identity-actions {justify-content:stretch;margin-top:7px}
+
+/* Só as mensagens rolam. Ações e campo continuam na mesma posição. */
+.dialog[data-panel="chat"] .chat-stream {
+  flex:1 1 auto;
+  height:clamp(135px,34dvh,322px);
+  min-height:0;
+  margin:1px 2px 7px;
+  padding:8px;
+  border:1px solid #a68b68;
+  border-radius:9px;
+  background:repeating-linear-gradient(0deg,#f8edd5 0 27px,#e4d6ba 28px,#f8edd5 29px);
+  box-shadow:inset 0 0 0 2px #fff7e2,0 2px #dec099;
+}
+.dialog[data-panel="chat"] .chat-empty {
+  width:fit-content;
+  margin:0 auto;
+  padding:5px 8px;
+  border-radius:6px;
+  background:#fff8e5;
+  color:#6b5039;
+}
+.dialog[data-panel="chat"] .chat-bubble {
+  border-color:#a8c3a3;
+  background:#f6fcf0;
+  color:#3e392b;
+}
+.dialog[data-panel="chat"] .chat-bubble b {color:#346854}
+.chat-controls {flex:none;min-width:0}
+.chat-reactions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  padding-bottom:2px;
+}
+.dialog[data-panel="chat"] .chat-reactions .btn {
+  --button-depth:2px;
+  min-width:0;
+  min-height:36px;
+  padding:4px;
+  font-size:clamp(12px,3.6cqi,16px);
+}
+.dialog[data-panel="chat"] .chat-reactions [data-icon] {width:18px;height:18px}
+.chat-form {align-items:center;margin-top:7px}
+.dialog[data-panel="chat"] .chat-form input {min-height:40px}
+.dialog[data-panel="chat"] .chat-form .identity-primary {
+  --button-radius:10px;
+  min-height:40px;
+  padding:5px 8px;
+  font-size:clamp(14px,4.25cqi,18px);
+}
+.dialog[data-panel="chat"] .chat-form [data-icon] {width:18px;height:18px}
+.chat-controls .identity-actions {margin-top:7px;padding-top:7px}
+@media (max-height:470px) {
+  .dialog[data-panel="chat"] .dialog-body {overflow:auto;overscroll-behavior:contain}
+  .dialog[data-panel="chat"] .chat-stream {min-height:100px;overscroll-behavior:auto}
+  .chat-reactions {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .dialog[data-panel="chat"] .chat-reactions .btn {
+    flex-direction:column;
+    font-size:clamp(10px,3cqi,13px);
+  }
+}
+
+.chat-bubble {
+  width:fit-content;
+  max-width:93%;
+  padding:5px 9px;
+  margin-bottom:6px;
+  border:1px solid #a9c7b4;
+  border-radius:4px 10px 10px;
+  background:#f5ffe9;
+  color:#234337;
+}
+.chat-bubble b {font-size:12px;color:#3e6065}
+.chat-stream .chat-bubble p {margin:1px 0}
+@media(max-height:570px) {
+  .dialog[data-panel="draw"] .draw-result .feature-card.illustrated {
+    min-height:52px;
+    padding:2px 0;
+    grid-template-columns:33% minmax(0,1fr);
+  }
+  .draw-result .feature-effect p {font-size:12.5px;line-height:1.22}
+  .draw-result .feature-effect .card-category {font-size:11px;padding:1px 5px}
+  .dialog .draw-result .quiet-note {margin:2px 0}
+  .draw-offers .btn img {height:clamp(52px,13dvh,74px)}
+}
