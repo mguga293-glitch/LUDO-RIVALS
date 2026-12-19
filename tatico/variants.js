@@ -191,7 +191,8 @@ export function variantActions(g,action,rng,ctx){
     g.secondChance=false;
     ctx.thawPawns(g,p);
     p.turns++;
-    const start=mode==='tournament'&&hasVariantCards(g)?g.stages.length%g.players.length:0;
+    const start=g.event?g.event.results.length%g.players.length:
+      mode==='tournament'&&hasVariantCards(g)?g.stages.length%g.players.length:0;
     do{
       g.turn=(g.turn+1)%g.players.length;
       if(g.turn===start)closeRound();

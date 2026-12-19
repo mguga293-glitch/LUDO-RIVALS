@@ -1,0 +1,49 @@
+/* O acesso às copas usa os mesmos botões e ilustrações da tela inicial. */
+#home-screen .lobby-modes{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.8cqi}
+#home-screen .lobby-mode{display:flex;flex-direction:column;justify-content:center;text-align:center;gap:.4cqi;font-size:4.65cqi;padding:1cqi .2cqi 1.55cqi}
+#home-screen .lobby-mode img{width:15cqi;height:12cqi}
+#home-screen .lobby-mode small{display:none}
+.events-choice{--top:#ffcc44;--bottom:#ef8317;--rim:#aa4610;--label-outline:#844112}
+#cup-score:not([hidden]){display:block;padding:3px 9px;color:#fff2ad;font:700 clamp(11px,3.25cqi,15px)/1.2 var(--heading);background:#322777;border:1.5px solid #fbd372;border-radius:20px;box-shadow:0 2px #100849;cursor:pointer}
+#dialog .cup-content{display:flex;flex-direction:column;gap:clamp(8px,2.35cqi,14px);text-align:left;color:#482646;font:700 clamp(13px,3.65cqi,17px)/1.24 var(--heading)}
+.cup-content>*{flex:none;min-width:0;margin:0}
+.cup-intro{text-align:center}
+.cup-intro strong,.cup-intro span,.cup-banner strong,.cup-banner small{display:block}
+.cup-intro strong,.cup-banner strong,.cup-content h3{font-size:1.2em}
+.cup-intro span,.cup-banner small{color:#775063;font-size:.94em;margin-top:3px}
+.cup-grid{display:grid;grid-template-columns:1fr 1fr;gap:2cqi}
+.cup-grid button,.cup-list button,.cup-options button,.cup-field input,.cup-field select,.cup-join input{
+  border:2px solid #dba159;border-radius:3cqi;background:linear-gradient(#fffdf0,#ffe3ac);box-shadow:0 2px #bb7735,inset 0 2px #fff9;
+  color:#582e33;font:inherit;cursor:pointer;min-width:0;padding:1.5cqi
+}
+.cup-grid button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.8cqi;font-size:clamp(12px,3.9cqi,19px);padding:1.2cqi .5cqi 2cqi}
+.cup-grid .mode-glyph{width:min(14cqi,8.4dvh);filter:drop-shadow(0 1px 0 #53275544)}
+.cup-grid button:hover,.cup-list button:hover{border-color:#c8742b;filter:brightness(1.04)}
+.cup-grid button:active,.cup-options button:active{transform:translateY(1px)}
+#dialog .cup-note,.cup-details p{color:#684159;text-align:center;font:600 clamp(12px,3.5cqi,16px)/1.32 var(--heading);margin:1cqi 0}
+#dialog .cup-actions{display:flex;align-items:stretch;gap:2cqi}
+#dialog .cup-actions .btn{flex:1;min-width:0;white-space:normal;font-size:clamp(14px,4.4cqi,22px);line-height:1.06;padding:1.6cqi 1cqi}
+.cup-banner{display:flex;gap:2.5cqi;align-items:center;overflow-wrap:anywhere}
+.cup-banner .mode-glyph{width:14cqi;flex-shrink:0}
+.cup-banner b{margin-left:auto;white-space:nowrap}
+.cup-field,.cup-join{display:grid;gap:1.2cqi}
+.cup-options{display:flex;gap:1.5cqi}
+.cup-options button{flex:1;min-height:36px;padding:1cqi}
+.cup-options button[aria-pressed=true]{color:#fff;background:linear-gradient(#8d62e9,#5634bd);border-color:#5231a1;box-shadow:0 2px #391b79,inset 0 2px #b8a4ff;text-shadow:0 1px #30145e}
+.cup-field input,.cup-field select,.cup-join input{width:100%;min-height:38px;background:#fffdf3;padding-inline:2.5cqi;box-shadow:inset 0 2px #d6ac723b;cursor:auto;font-size:max(16px,1em)}
+.cup-details summary{color:#61359e;text-align:center;cursor:pointer}
+.cup-join{grid-template-columns:1fr auto;align-items:center;gap:2cqi;padding-block:1.5cqi 4cqi;border-bottom:2px solid #dba159}
+.cup-join label{grid-column:1/-1}
+.cup-join input{text-transform:uppercase}
+.cup-list{display:grid;gap:2.5cqi}
+.cup-list button{text-align:left}
+.cup-ticket{text-align:center;overflow-wrap:anywhere;color:#593388;font:700 clamp(12px,3.6cqi,17px)/1.2 var(--heading)}
+.cup-standings{border-collapse:collapse;width:100%;text-align:center;font-size:.96em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.cup-standings caption{padding-block:1.6cqi;font-size:1.15em}
+.cup-standings :is(td,th){padding:2cqi .65cqi;border-bottom:1px solid #e7bc8e}
+.cup-standings thead{background:#56398b;color:white}
+.cup-standings tbody tr:nth-child(odd){background:#ffe9b9}
+.cup-standings tr>:first-child{text-align:left;padding-left:1.5cqi}
+.cup-standings tr>:not(:first-child){width:8%}
+.cup-standings tr>:last-child{width:13%}
+.cup-standings td:last-child{color:#5d308e}

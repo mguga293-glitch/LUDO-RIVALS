@@ -1,3 +1,4 @@
+import {cups,eventRows,eventOptions} from './events.js';
 import {advanced,simpleTycoon,legacyGuide,treasureAt,level,buildings,rent,cost,lots,nextIncome,guides,ghost,market,net,revolution,canStand} from './challenges.js';
 import {powers,teamExtras,specialAction,tally,records} from './season-ui.js';
 import {celebrate,ghostArt,react} from './celebrations.js';
@@ -190,7 +191,7 @@ const pawns=new Map();
 if(localOnly){
   const nav=document.querySelector('.lobby-modes');
   nav.setAttribute('aria-label','Formas de jogar');
-  for(const [i,button] of [...nav.children].entries()){
+  for(const [i,button] of [...nav.children].slice(0,2).entries()){
     button.removeAttribute('data-open');
     button.dataset.action=i?'start-friends':'start-training';
     button.querySelector('img').src=i?'./assets/lobby-online.webp':'./assets/popup-bot.webp';
@@ -199,13 +200,13 @@ if(localOnly){
   }
   document.querySelector('.league-kicker').textContent='Liga local';
 }
-function localGame(){
+function localGame(event){
   const colors=colorsForCount(setup.count);
   const first=colors.find(c=>c.id===setup.color)||colors[0];
   const players=[first,...colors.filter(c=>c!==first)].slice(0,setup.count).map((c,i)=>({
     id:'p'+i,color:c.id,name:i===0?settings.name:setup.kind==='bots'?defaultNames[c.id]:'Jogador '+(i+1),bot:i>0&&setup.kind==='bots'
   }));
-  const match=createGame({...setup,players});
+  const match=createGame({...setup,players,event});
   if(setup.kind==='bots')match.level=setup.level;
   return match;
 }
@@ -423,7 +424,7 @@ function playPresentation(events,sprites,rolling){
   },duration);
 }
 
-const circuitGuide='Cada jogador começa com dois peões na rota, ou um no Torneio. Tire 6 para liberar outro e ganhar uma rolagem extra, até duas rolagens normais por turno. Sem peões na rota, qualquer dado libera um peão. As saídas e as estrelas são seguras. Fora do Torneio, os peões dão voltas sem entrar no centro.';
+const circuitGuide='Cada jogador começa com dois peões na rota. Tire 6 para liberar outro e ganhar uma rolagem extra, até duas rolagens normais por turno. Sem peões na rota, qualquer dado libera um peão. As saídas e as estrelas são seguras. Fora do Torneio, os peões dão voltas sem entrar no centro.';
 function raceNumber(){
   return Math.min(game.target,game.stages.length+Number(game.phase!=='interval'&&!game.winner));
 }
@@ -496,7 +497,7 @@ function render(){
       const match=live?game:saved.game;
       const id=match.duplas?'duplas':match.mode;
       resume.innerHTML='<strong>Continuar</strong><span class="resume-note">'+
-        modes[id][0]+' · Rodada '+esc(match.round)+'</span>';
+        (match.event?esc(match.event.name)+' · Partida '+cupIndex(match)+'/'+match.event.rounds:modes[id][0]+' · Rodada '+esc(match.round))+'</span>';
     }
     icons();
     scheduleDraw();
@@ -546,6 +547,9 @@ function render(){
   const presenting=busy&&(!drawing||preparingDraw);
   const motionActor=game.motion?.serial===game.serial?game.motion.actor:game.lastRoll?.player;
   const turnPlayer=(game.phase==='interval'&&game.players.find(q=>q.id===game.stages.at(-1)[0]))||(presenting&&game.players.find(player=>player.id===motionActor))||actor;
+  $('match-kind').hidden=!!game.event;
+  $('cup-score').hidden=!game.event;
+  if(game.event)$('cup-score').textContent='Placar · Partida '+cupIndex(game)+'/'+game.event.rounds;
   $('match-kind').textContent=kind==='bots'?'BOTS · '+levels[game.level||'normal'][0].toUpperCase():kind==='online'?(room?.options.ranked?'RANQUEADA':'SALA ONLINE · '+room?.code):kind==='local'?'MULTIPLAYER LOCAL':'PARTIDA LOCAL';
   $('pause-local').hidden=kind==='online'||!!game.winner;
   const teamMe=kind==='local'?actor:viewing;
@@ -611,6 +615,10 @@ function render(){
     hint=ready?'':'Aguardando o próximo jogador.';
     action='next-stage';label=ready?'Próxima corrida':'Aguarde';actionIcon='flag';
   }
+  if(game.phase==='eventBreak'){
+    title='Partida encerrada';hint='Confira a pontuação do torneio.';
+    action='cup-score';label='Ver placar';actionIcon='trophy';disabled=false;
+  }
   const bidding=['auction','trade'].includes(game.phase);
   if(bidding){
     title=game.phase==='auction'?'Leilão secreto':'Negociação';
@@ -622,7 +630,7 @@ function render(){
   if(game.phase==='won'){
     const winner=game.players.find(player=>player.id===game.winner);
     title='Partida concluída';label='Ver classificação';action='win-open';actionIcon='trophy';disabled=false;tone='btn-gold';
-    hint=spec?winner.name+' venceu!':room?.changes?.reason==='abandono'?'A partida terminou por abandono.':game.duplas?'A dupla '+winner.team+' venceu com 8 peões!':winner.name+' levou os quatro peões à chegada.';
+    hint=game.event?'Fim de '+game.event.name:spec?winner.name+' venceu!':room?.changes?.reason==='abandono'?'A partida terminou por abandono.':game.duplas?'A dupla '+winner.team+' venceu com 8 peões!':winner.name+' levou os quatro peões à chegada.';
   }
   if(selected){
     title=selected.revolt?'Revolução':CARD[selected.id].name;label='Cancelar seleção';action='target-cancel';actionIcon='close';disabled=false;tone='btn-purple';
@@ -652,7 +660,7 @@ function render(){
   if(choosingPawn)title='Escolha um peão';
   const turnHint=presenting?'':hint+(game.die!==game.raw?(spec?'Avanço de '+game.die+' casas.':' Total com carta: '+game.die+'.'):'');
   const allyMove=game.duplas&&game.helping&&['move','roll'].includes(game.phase);
-  const turnCaption=game.phase==='interval'&&!presenting?'Corrida '+game.stages.length+' concluída':allyMove&&!presenting?getColor(actor.color).name+' move '+getColor(current(game).color).name:presenting?getColor(turnPlayer.color).name:game.phase==='won'?'Resultado da mesa':getColor(actor.color).name+' joga agora';
+  const turnCaption=game.phase==='eventBreak'&&!presenting?'Intervalo do torneio':game.phase==='interval'&&!presenting?'Corrida '+game.stages.length+' concluída':allyMove&&!presenting?getColor(actor.color).name+' move '+getColor(current(game).color).name:presenting?getColor(turnPlayer.color).name:game.phase==='won'?'Resultado da mesa':getColor(actor.color).name+' joga agora';
   const turnTitle=presenting?'Em movimento':title;
   $('turn-card').innerHTML=diceScene(shownDie,rolling)+'<div class="turn-content">'+
     '<div class="turn-top'+(choosingPawn&&!invest?' choosing-pawn':'')+'">'+avatar(turnPlayer)+'<div><small title="'+esc(turnCaption)+'">'+esc(turnCaption)+
@@ -674,6 +682,8 @@ function render(){
   if(modal==='fortune'&&(game.phase!=='fortune'||!canAct))close();
   if(drawing&&canAct&&!preparingDraw&&(!modal||modal==='draw'&&$('dialog').dataset.view!=='draw:'+game.phase))open('draw');
   if(modal==='draw'&&(!drawing||!canAct))close();
+  if(modal==='eventScore'&&changed&&game.phase!=='eventBreak')close();
+  if(game.phase==='eventBreak'&&!busy&&(!modal||modal==='eventScore'))open('eventScore');
   if(game.phase==='won'&&!busy&&(!modal||modal==='win')&&!userClosedWin)open('win');
   scheduleDraw();
   scheduleBot();
@@ -756,7 +766,7 @@ function syncPhoneOrientation(){
 }
 function scheduleBot(){
   clearTimeout(timer);
-  if(kind!=='online'&&($('team-panel').open||game.phase==='interval'))return;
+  if(kind!=='online'&&($('team-panel').open||['eventBreak','interval'].includes(game.phase)))return;
   if(movementTimer!==null||orientationNotice.open||screen!=='match'||kind==='online'||game.winner||!actorFor(game).bot||(modal&&modal!=='duel'&&modal!=='draw'))return;
   const delay=game.phase==='draw'?Math.max(250,game.draw.chooseAt-Date.now()):game.phase==='move'?710:920;
   timer=setTimeout(()=>{
@@ -883,12 +893,13 @@ function resumeLocal(){
   startLocal(saved.game);
 }
 $('replace-save').addEventListener('close',()=>{
-  if($('replace-save').returnValue==='new')startLocal();
+  const cup=pendingCup;pendingCup=null;
+  if($('replace-save').returnValue==='new'){if(cup)startCup(cup);else startLocal();}
 });
-function startLocal(savedGame){
+function startLocal(savedGame,event){
   if(liveRanked()||queueMode){open('ranked');return;}
   leaveRoom();close();
-  game=savedGame||localGame();
+  game=savedGame||localGame(event);
   game.matchId??=makeProfile();lastResult=null;
   seenNotes.clear();
   resetPresentation();
@@ -1012,13 +1023,13 @@ function send(data,quiet=false){
       if(generation!==networkGeneration)return;
       if(!quiet&&!sendingEmoji)onlineBusy=false;
       receiveOnline(msg,data,quiet);
-      if(msg.type==='error'&&!quiet&&['setup','online','ranked','confirm'].includes(modal))refreshModal();
+      if(msg.type==='error'&&!quiet&&['setup','online','ranked','confirm','cup','eventList'].includes(modal))refreshModal();
     }catch(error){
       if(generation!==networkGeneration)return;
       if(!sendingEmoji)onlineBusy=false;
       if(!quiet){
         message(error.message);
-        if(['setup','online','ranked','confirm'].includes(modal))refreshModal();
+        if(['setup','online','ranked','confirm','cup','eventList'].includes(modal))refreshModal();
       }
     }finally{
       if(generation===networkGeneration){
@@ -1029,8 +1040,8 @@ function send(data,quiet=false){
   }).catch(()=>{});
 }
 
-const dialogs={records:'Meus recordes',shop:'Loja',profile:'Meu perfil',ranked:'Ranqueada',leagues:'Divisões',setup:'Nova partida',online:'Multiplayer online',lobby:'Sala de espera',catalog:'Catálogo de cartas',hand:'Suas cartas',players:'Jogadores',activity:'Atividade',emojis:'Emojis da mesa',card:'Carta',draw:'Casa Estrela',fortune:'Sorte ou Azar',rules:'Livro de regras',ranking:'Classificação',settings:'Configurações',chat:'Chat da mesa',duel:'Duelo',win:'Classificação final',confirm:'Sair da sala'};
-const dialogArt={records:'dialog-art-ranking',setup:'icons/dice',lobby:'popup-local',card:'dialog-art-catalog','card-choice':'dialog-art-catalog',
+const dialogs={events:'Eventos',cup:'Criar torneio',eventList:'Torneios abertos',eventScore:'Placar',records:'Meus recordes',shop:'Loja',profile:'Meu perfil',ranked:'Ranqueada',leagues:'Divisões',setup:'Nova partida',online:'Multiplayer online',lobby:'Sala de espera',catalog:'Catálogo de cartas',hand:'Suas cartas',players:'Jogadores',activity:'Atividade',emojis:'Emojis da mesa',card:'Carta',draw:'Casa Estrela',fortune:'Sorte ou Azar',rules:'Livro de regras',ranking:'Classificação',settings:'Configurações',chat:'Chat da mesa',duel:'Duelo',win:'Classificação final',confirm:'Sair da sala'};
+const dialogArt={events:'lobby-trophy',cup:'lobby-trophy',eventList:'lobby-trophy',eventScore:'lobby-trophy',records:'dialog-art-ranking',setup:'icons/dice',lobby:'popup-local',card:'dialog-art-catalog','card-choice':'dialog-art-catalog',
   draw:'icons/table-cards',win:'dialog-art-ranking',fortune:'icons/dice'};
 const boardPopupArt={
   hand:'dialog-art-catalog',players:'popup-local',activity:'icons/table-activity',emojis:'emoji-face',
@@ -1087,11 +1098,133 @@ const modes={
   king:[variants.king.name,'Domine as coroas da rota.'],
   survival:[variants.survival.name,'Seja o último a sobreviver.'],
   tycoon:[variants.tycoon.name,'Compre e alugue terrenos.'],
-  tournament:[variants.tournament.name,'Some pontos nas corridas.']
 };
+// Só as partidas antigas salvas ainda usam o formato de corridas.
+Object.defineProperty(modes,'tournament',{value:[variants.tournament.name,'Corridas antigas.']});
 function modeIcon(id){
   return '<span class="mode-glyph" data-art="'+id+'" aria-hidden="true"></span>';
 }
+// As copas usam o mesmo tabuleiro, objetivos e cartas de uma partida normal.
+let cupDraft, pendingCup, cupList=[], cupNotice='', cupRequest=0;
+const cupIndex=match=>match.event.results.length+Number(!['eventBreak','won'].includes(match.phase));
+function cupHub(){
+  return '<div class="identity-content cup-content"><div class="cup-intro"><strong>Copas por modo</strong><span>4 jogadores · 3 partidas</span></div>'+
+    '<nav class="cup-grid" aria-label="Copas por modo">'+Object.keys(cups).map(id=>
+      '<button data-action="cup-mode-'+id+'">'+modeIcon(id)+'<strong>'+modes[id][0]+'</strong></button>').join('')+'</nav>'+
+    '<p class="cup-note">Quem somar mais pontos leva a taça. Os torneios não afetam a ranqueada.</p></div>'+
+    '<div class="dialog-actions identity-actions cup-actions">'+btn('Criar torneio','cup-create','identity-primary')+
+    (localOnly?'':btn('Torneios abertos','cup-list','identity-secondary'))+'</div>';
+}
+function cupField(key,label,values){
+  return '<div class="cup-field"><span>'+label+'</span><div class="cup-options" role="group" aria-label="'+label+'">'+
+    values.map(([v,text])=>'<button type="button" aria-pressed="'+(v===cupDraft[key])+'" data-action="cup-set" data-field="'+key+'" data-choice="'+v+'"'+(onlineBusy?' disabled':'')+'>'+text+'</button>').join('')+'</div></div>';
+}
+function cupRules(mode,count){
+  return (mode==='duplas'?count===6?'As duplas ganham 3, 2 e 1 ponto':'A dupla vencedora ganha 2 pontos e a outra, 1':'Do 1º ao 4º lugar, cada jogador ganha 4, 3, 2 ou 1 ponto')+
+    ' por partida. Em caso de empate, vence quem tiver mais vitórias. Se persistir, vale a melhor posição na última partida.';
+}
+function cupForm(){
+  const {mode,preset,kind,count,listed,name}=cupDraft, online=kind==='online';
+  const kinds=[['bots','Com bots'],['local','Local']];
+  if(!localOnly)kinds.unshift(['online','Online']);
+  const hint=online?(preset?'Entre em uma copa aberta ou seja o anfitrião de uma nova mesa.':listed?'Qualquer pessoa pode entrar pela lista de torneios abertos.':'Convide seus amigos com o código da sala.')+
+    ' Com 2 pessoas, o anfitrião já pode começar com bots nas vagas livres.':kind==='local'?'Joguem no mesmo aparelho, passando a vez.':'Jogue contra bots no seu aparelho.';
+  return '<div class="identity-content cup-content"><div class="cup-banner">'+modeIcon(mode)+'<div><strong>'+(preset?cups[mode]:modes[mode][0])+'</strong><small>'+
+    (preset?'3 partidas · ':'')+rankSettings(mode).replace('2 × 2',count===6?'3 duplas':'2 duplas')+'</small></div></div>'+
+    (preset?'':'<label class="cup-field">Nome do torneio<input id="cup-name" autocomplete="off" maxlength="32" placeholder="Ex. Copa dos amigos" value="'+esc(name)+'"></label>'+
+      '<label class="cup-field">Modo<select id="cup-mode">'+Object.keys(cups).map(m=>'<option value="'+m+'"'+(m===mode?' selected':'')+'>'+modes[m][0]+'</option>').join('')+'</select></label>'+
+      cupField('rounds','Partidas',[[3,'3 partidas'],[5,'5 partidas']])+
+      (mode==='duplas'?cupField('count','Participantes',[[4,'2 duplas'],[6,'3 duplas']]):''))+
+    cupField('kind','Como jogar',kinds)+
+    (online&&!preset?cupField('listed','Acesso',[[false,'Por código'],[true,'Público']]):'')+
+    '<p class="cup-note">'+hint+'</p><details class="cup-details"><summary>Pontuação e desempate</summary><p>'+cupRules(mode,count)+'</p></details></div>'+
+    '<div class="dialog-actions identity-actions cup-actions">'+btn(onlineBusy?'Aguarde…':online?preset?'Participar da copa':'Criar torneio':'Iniciar torneio','cup-start','identity-primary','arrow',onlineBusy)+'</div>';
+}
+function cupDirectory(){
+  return '<div class="identity-content cup-content"><form id="join-form" class="cup-join"><label for="room-input">Entrar com código</label>'+
+    '<input id="room-input" name="code" required maxlength="5" pattern="[A-Za-z2-9]{5}" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="Ex. P6D4K" value="'+esc(roomCodeDraft)+'">'+
+    '<button class="btn identity-primary" type="submit"'+(onlineBusy?' disabled':'')+'>Entrar</button></form>'+
+    '<h3>Com vagas</h3><div class="cup-list">'+(cupNotice?'<p class="cup-note" role="status">'+esc(cupNotice)+'</p>':
+    cupList.map(({mode,code,count,event,joined})=>'<button class="cup-banner" data-action="cup-join" data-code="'+esc(code)+'"'+(onlineBusy?' disabled':'')+'>'+
+      modeIcon(mode)+'<span><strong>'+esc(event.name)+'</strong><small>'+modes[mode][0]+' · '+event.rounds+' partidas</small></span><b>'+joined+'/'+count+' ›</b></button>').join(''))+'</div></div>'+
+    '<div class="dialog-actions identity-actions cup-actions">'+btn('Atualizar lista','cup-refresh','identity-secondary','',onlineBusy)+btn('Criar torneio','cup-create','identity-primary')+'</div>';
+}
+async function listCups(){
+  const request=++cupRequest;
+  cupNotice='Buscando torneios…';refreshModal();
+  try{
+    const result=await postOnline({type:'events'});
+    if(request!==cupRequest)return;
+    if(result.type!=='events')throw Error();
+    cupList=result.events;
+    cupNotice=cupList.length?'':'Nenhum torneio aberto no momento. Crie o seu ou escolha uma copa em Eventos.';
+  }catch{
+    if(request!==cupRequest)return;
+    cupNotice='Não foi possível consultar os torneios. Tente atualizar a lista.';
+  }
+  if(modal==='eventList')refreshModal();
+}
+function cupBoard(){
+  const {event,phase}=game, done=phase==='won', pause=phase==='eventBreak';
+  const mode=game.duplas?'duplas':game.mode, rows=eventRows(game);
+  const names=row=>row.players.map(p=>esc(p.name)).join(' e ');
+  const last=rows.find(row=>row.key===event.results.at(-1)?.[0]);
+  const result=done?'<strong>'+names(rows[0])+'</strong><small>'+(game.duplas?'Dupla campeã':'Campeão do torneio')+' · '+rows[0].points+' pts</small>':
+    '<strong>'+esc(event.name)+'</strong><small>'+modes[mode][0]+' · Partida '+cupIndex(game)+' de '+event.rounds+'</small>';
+  const headings=Array.from({length:event.rounds},(_,i)=>'<th scope="col">'+(i+1)+'</th>').join('');
+  return '<div class="identity-content cup-content"><div class="cup-banner">'+modeIcon(done?'tournament':mode)+'<div>'+result+'</div></div>'+
+    (last&&pause?'<p class="cup-note"><b>Vitória na partida '+event.results.length+'</b><br>'+names(last)+'</p>':'')+
+    '<table class="cup-standings"><caption>'+(done?esc(event.name):'Pontos por partida')+'</caption><thead><tr><th scope="col">'+(game.duplas?'Dupla':'Jogador')+'</th>'+headings+'<th scope="col">Pts</th></tr></thead><tbody>'+
+    rows.map((row,i)=>'<tr><th scope="row">'+(event.results.length?(i+1)+'º ':'')+names(row)+'</th>'+
+      Array.from({length:event.rounds},(_,j)=>'<td>'+(row.scores[j]??'–')+'</td>').join('')+'<td>'+row.points+'</td></tr>').join('')+
+    '</tbody></table><p class="cup-note">'+cupRules(mode,game.players.length)+'</p></div><div class="dialog-actions identity-actions cup-actions">'+
+    (done?btn('Ver eventos','cup-home','identity-primary')+btn('Início','show-home','identity-secondary'):
+    pause?btn('Próxima partida','cup-next','identity-primary','arrow'):btn('Continuar','cup-close','identity-primary'))+'</div>';
+}
+function cupAction(action,button){
+  if(action==='cup-score'){open('eventScore');return;}
+  if(action==='cup-close'){close();return;}
+  if(action==='cup-next'){close();take({type:'event-next'});return;}
+  if(action==='cup-home'){leaveRoom();returnToLobby();open('events');return;}
+  if(onlineBusy)return;
+  if(action==='cup-create'||action.startsWith('cup-mode-')){
+    const preset=action!=='cup-create';
+    cupDraft={mode:preset?action.slice(9):'turbo',preset,name:'',rounds:3,count:4,kind:localOnly?'bots':'online',listed:preset};
+    drill('cup',button);
+  }else if(action==='cup-set'){
+    const {field,choice}=button.dataset;
+    cupDraft[field]=field==='listed'?choice==='true':field==='kind'?choice:Number(choice);
+    refreshModal();
+  }else if(action==='cup-list'){
+    roomCodeDraft='';drill('eventList',button);listCups();
+  }else if(action==='cup-refresh')listCups();
+  else if(action==='cup-join')onlineRequest({type:'join',code:button.dataset.code});
+  else if(action==='cup-start'){
+    const {mode,count,kind,preset}=cupDraft;
+    let options;
+    try{options=eventOptions(mode,cupDraft,count);}
+    catch(e){message(e.message);$('cup-name')?.focus();return;}
+    if(kind==='online'){onlineRequest({type:preset?'event-enter':'create',mode,count,event:options.event});return;}
+    if(restore(localSave)){
+      pendingCup={options,kind};
+      $('replace-save').returnValue='';$('replace-save').showModal();
+    }else startCup({options,kind});
+  }
+}
+function startCup({options,kind}){
+  const {mode,count,target,event}=options;
+  Object.assign(setup,{mode,count,target,kind});
+  normalizeSetup(false);startLocal(null,event);
+}
+document.addEventListener('input',e=>{
+  if(e.target.id==='cup-name')cupDraft.name=e.target.value;
+  if(e.target.id==='room-input')roomCodeDraft=e.target.value;
+});
+document.addEventListener('change',e=>{
+  if(e.target.id!=='cup-mode')return;
+  cupDraft.mode=e.target.value;cupDraft.count=4;
+  refreshModal();$('cup-mode').focus({preventScroll:true});
+});
 function modeMenu(){
   return '<nav class="mode-menu" aria-label="Escolha o modo">'+Object.entries(modes).map(([id,[name,description]])=>
     '<button type="button" data-option="mode" data-value="'+id+'"'+(onlineBusy&&modal==='online'?' disabled':'')+'>'+
@@ -1137,6 +1270,12 @@ function open(name,nested=false){
     configuring=false;
     modeListScroll=0;
     roomCodeDraft='';
+  }
+  if(name==='events'){
+    if(queueMode||liveRanked()){open('ranked');return;}
+    if(room&&!room.game){open('lobby');return;}
+    if(room?.game&&!room.game.winner){showScreen('match');return;}
+    if(room)leaveRoom();
   }
   if(name==='ranking')boardMode=rankMode;
   if(name==='online'&&room&&!room.options.ranked&&!room.game){open('lobby');return;}
@@ -1465,6 +1604,7 @@ function lobbyContent(){
   return '<div class="identity-content">'+
     '<div class="identity-ticket">'+modeIcon(mode)+'<div><span>Código da sala</span><code>'+esc(room.code)+'</code></div>'+
     btn('Copiar','copy-code','identity-secondary')+'</div>'+
+    (room.options.event?'<div class="cup-ticket"><strong>'+esc(room.options.event.name)+'</strong> · '+room.options.event.rounds+' partidas · '+(room.options.event.listed?'Público':'Por código')+'</div>':'')+
     '<div class="room-summary"><strong>'+modes[mode][0]+'</strong><span>'+label+'</span></div>'+
     '<section class="identity-roster" aria-labelledby="room-participants"><div class="roster-heading">'+
     '<h3 id="room-participants">Participantes</h3><span>'+connected+' de '+room.options.count+'<span class="roster-connected"> conectados</span></span></div>'+
@@ -1472,7 +1612,7 @@ function lobbyContent(){
     '<p class="quiet-note identity-room-note">'+(connected<2?'Aguardando mais um jogador. ':host?'Você já pode começar. ':'Aguarde o anfitrião iniciar. ')+
     (room.members.length<count?'Bots ocupam as vagas livres.':'')+'</p></div>'+
     '<div class="dialog-actions identity-actions identity-lobby-actions">'+
-    (host?btn('Iniciar partida','lobby-start','identity-primary','arrow',connected<2):'')+
+    (host?btn(room.options.event?'Iniciar torneio':'Iniciar partida','lobby-start','identity-primary','arrow',connected<2):'')+
     btn('Sair da sala','leave','identity-exit')+btn('Chat','chat-open','identity-secondary','chat')+'</div>';
 }
 const deckFilters={
@@ -1483,7 +1623,7 @@ const deckFilters={
   luck:{label:'Sorte',types:['Sorte']}
 };
 function deckIds(mode){
-  if(mode==='all')return catalogCards.map(c=>c.id);
+  if(mode==='all')return catalogCards.filter(c=>!['dash','reroll'].includes(c.id)).map(c=>c.id);
   if(Object.hasOwn(variantDecks,mode)){
     return modeDeck(screen==='match'&&game.mode===mode?game:{mode});
   }
@@ -1689,7 +1829,7 @@ function cardFeature(card,description,showTitle=false){
 function cardContent(){
   const {id,origin}=selectedCard,live=origin==='hand';
   const c=cardInfo(id,live?game:catalogRules());
-  const availableIn=['turbo','duplas',...Object.keys(variantDecks)].filter(mode=>
+  const availableIn=['turbo','duplas',...Object.keys(variantDecks).filter(id=>id!=='tournament'||game.mode==='tournament')].filter(mode=>
     (variantDecks[mode]??CARDS.map(card=>card.id)).includes(id)).map(mode=>modes[mode][0]);
   const unavailable=hasVariantCards(game)&&localActor()&&game.phase==='roll'&&!game.cardUsed&&!game.repeat?({
     invasion:'É preciso haver uma coroa rival sem blindagem.',armor:'Conquiste uma coroa antes de protegê-la.',
@@ -2162,6 +2302,7 @@ function duelContent(){
       d.outcome?'duel-close':'duel-roll','identity-primary',d.outcome&&!d.repeat?'check':'dice',!localActor()||movementTimer!==null)+'</div>';
 }
 function winContent(){
+  if(game.event)return cupBoard();
   const order=standing(game);
   const change=room?.options.ranked?room.changes:null;
   const again=room?.options.ranked?btn('Nova ranqueada','rank-again','identity-primary','trophy'):
@@ -2212,7 +2353,7 @@ function winContent(){
 }
 
 function refreshModal(resetScroll=false){
-  const types={records:()=>records(readStats(),modes,recordMode),shop:shopContent,profile:profileContent,ranked:rankedContent,leagues:leaguesContent,setup:setupContent,online:onlineContent,lobby:lobbyContent,catalog:catalogContent,hand:handContent,players:playersContent,activity:activityContent,emojis:emojisContent,card:cardContent,'card-choice':cardChoiceContent,fortune:fortuneContent,draw:drawContent,rules:rulesContent,ranking:rankingContent,settings:settingsContent,chat:chatContent,duel:duelContent,win:winContent,confirm:confirmContent};
+  const types={events:cupHub,cup:cupForm,eventList:cupDirectory,eventScore:cupBoard,records:()=>records(readStats(),modes,recordMode),shop:shopContent,profile:profileContent,ranked:rankedContent,leagues:leaguesContent,setup:setupContent,online:onlineContent,lobby:lobbyContent,catalog:catalogContent,hand:handContent,players:playersContent,activity:activityContent,emojis:emojisContent,card:cardContent,'card-choice':cardChoiceContent,fortune:fortuneContent,draw:drawContent,rules:rulesContent,ranking:rankingContent,settings:settingsContent,chat:chatContent,duel:duelContent,win:winContent,confirm:confirmContent};
   if(!types[modal])return;
   const draft=modal==='chat'?$('chat-form')?.elements.text.value:null;
   const dialog=$('dialog');
@@ -2224,7 +2365,7 @@ function refreshModal(resetScroll=false){
   dialog.dataset.panel=modal;
   if(configuring&&(modal==='setup'||modal==='online'))dialog.dataset.mode=setup.mode;
   else delete dialog.dataset.mode;
-  dialog.classList.toggle('menu-frame',['setup','lobby','leagues','card','chat','records'].includes(modal));
+  dialog.classList.toggle('menu-frame',['setup','lobby','leagues','card','chat','records','events','cup','eventList','eventScore'].includes(modal));
   const boardArtwork=boardPopupArt[modal];
   dialog.toggleAttribute('data-board-popup',Boolean(boardArtwork));
   syncTablePopupArt();
@@ -2233,7 +2374,7 @@ function refreshModal(resetScroll=false){
   back.hidden=!picking&&!trail.length;
   back.title=picking?'Trocar modo':trail.length?'Voltar para '+dialogs[trail.at(-1).name]:'Voltar';
   back.setAttribute('aria-label',back.title);
-  const title=picking&&modal==='setup'?modes[setup.mode][0]:modal==='card'?CARD[selectedCard.id].name:modal==='card-choice'?CARD[selected.id].name:
+  const title=modal==='cup'&&cupDraft.preset?'Jogar copa':modal==='win'&&game.event?'Resultado final':picking&&modal==='setup'?modes[setup.mode][0]:modal==='card'?CARD[selectedCard.id].name:modal==='card-choice'?CARD[selected.id].name:
     modal==='confirm'&&pendingExit?.playing?'Sair da partida':dialogs[modal];
   const artwork=boardArtwork??dialogArt[modal]??'dialog-art-'+modal;
   const head=$('dialog-head');
@@ -2381,6 +2522,7 @@ document.addEventListener('click',e=>{
     return;
   }
   if(!action)return;
+  if(action.startsWith('cup-')){cupAction(action,button);return;}
   if(action.startsWith('card-steps-')){
     if(modal==='card-choice'&&localActor())useSelectedCard('boost',selected.target,null,Number(action.slice(11)));
     return;
@@ -2423,7 +2565,7 @@ document.addEventListener('click',e=>{
       }
       break;
     case 'show-home':
-      if(room?.options.ranked&&room.game?.winner){leaveRoom();returnToLobby();}
+      if((room?.options.ranked||room?.options.event)&&room.game?.winner){leaveRoom();returnToLobby();}
       else showScreen('home');
       break;
     case 'show-match':showScreen('match');break;
@@ -2636,7 +2778,8 @@ if(!localOnly&&session)send({type:'join',...session},true);
 else if(!localOnly&&new URLSearchParams(location.search).has('ranqueada'))open('ranked');
 else{
   const modeParam=new URLSearchParams(location.search).get('modo');
-  if(modeParam==='magnata'||modeParam==='duplas'){
+  if(new URLSearchParams(location.search).has('eventos'))open('events');
+  else if(modeParam==='magnata'||modeParam==='duplas'){
     setup.mode=modeParam==='magnata'?'tycoon':'duplas';
     configuring=true;
     open('setup',true);

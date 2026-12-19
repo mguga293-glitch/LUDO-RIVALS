@@ -25,7 +25,7 @@ export function emblemPath(tier){
 
 // O cliente exibe o mesmo regulamento que o servidor aplica ao formar a mesa.
 export const rankedModes=Object.freeze({
-  classic:null, turbo:null, duplas:null, king:20, survival:2, tycoon:50, tournament:3
+  classic:null, turbo:null, duplas:null, king:20, survival:2, tycoon:50
 });
 export const isRankMode=mode=>typeof mode==='string'&&Object.hasOwn(rankedModes,mode);
 export function rankedPreset(mode){

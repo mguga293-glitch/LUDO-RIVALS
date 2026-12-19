@@ -1,3 +1,4 @@
+import {eventOptions,eventRows,recordFinish} from './events.js';
 import {advanced,net,canStand,revolution,marketBot} from './challenges.js';
 import {specialCards,variantText,hasVariantCards,modeDeck,lockedCrown,canPlaySpecial,starReward,botCard} from './variant-cards.js';
 import {circuit,variantOf,variantTracks,initVariant,ordered,finishVariant,withdrawalOrder,variantActions,variantBot} from './variants.js';
@@ -391,8 +392,10 @@ const finished=(game,id)=>game.placements?.includes(id)??false;
 const enemy = (game,p) => game.players.filter(other => other.id!==p.id&&!other.withdrawn&&(!game.duplas||other.team!==p.team)&&!finished(game,other.id));
 const pawnAt = (player,index) => player?.pawns[Number.isInteger(index) ? index : -1];
 
-export function createGame({players,mode='turbo',target,board='square',rulesVersion=currentRulesVersion,legacyMagnata=false},rng=Math.random) {
+export function createGame({players,mode='turbo',event,target,board='square',rulesVersion=currentRulesVersion,legacyMagnata=false},rng=Math.random) {
   if (!Array.isArray(players) || players.length<2 || players.length>6) throw Error('Escolha de 2 a 6 jogadores.');
+  const series=event?eventOptions(mode,event,players.length):null;
+  if(series)target=series.target;
   const duplas=mode==='duplas';
   if(duplas){
     if(![4,6].includes(players.length)||rulesVersion!==currentRulesVersion)throw Error('Duplas exige 4 ou 6 jogadores e regras atuais.');
@@ -430,6 +433,7 @@ export function createGame({players,mode='turbo',target,board='square',rulesVers
     game.players.forEach((p,i)=>{p.team=1+i%(players.length/2);});
   }
   if(variantOf(game))initVariant(game,target,geometry,referenceRules(game));
+  if(series)game.event={...series.event,results:[]};
   log(game,'A partida começou. '+current(game).name+' joga primeiro.','star');
   return game;
 }
@@ -738,6 +742,7 @@ function startDuel(game,attacker,ai,defender,di,remaining=[],card=false){
 }
 
 export function standing(game){
+  if(game.event&&game.event.results.length===game.event.rounds)return eventRows(game).flatMap(r=>r.players);
   if(variantOf(game)){
     const order=ordered(game);
     return game.winner?order.sort((a,b)=>Number(b.id===game.winner)-Number(a.id===game.winner)):order;
@@ -910,7 +915,7 @@ function registerArrival(game,player,pawn){
     return;
   }
   log(game,player.name+' terminou em '+game.placements.length+'º lugar.','trophy');
-  if(game.ranked){
+  if(game.ranked||game.event){
     game.placements=standing(game).map(other=>other.id);
   }else{
     if(game.placements.length<game.players.length-1)return;
@@ -1050,7 +1055,7 @@ function next(game) {
       }
       do{
         game.turn=(game.turn+1)%game.players.length;
-        if(game.turn===0)game.round++;
+        if(game.turn===(game.event?.results.length??0)%game.players.length)game.round++;
       }while(!game.duplas&&(seat(game).withdrawn||finished(game,seat(game).id)));
       delete game.signaled;
       delete seat(game).cover;
@@ -1308,7 +1313,32 @@ function applyReferenceCard(game,player,action,rng,now){
   }
 }
 
+function nextEventMatch(game,rng){
+  const {players,event,level,matchId,serial}=game;
+  const mode=game.duplas?'duplas':game.mode;
+  const fresh=createGame({players,mode,event},rng);
+  fresh.event=event;
+  fresh.serial=serial+1;
+  fresh.pastRounds=(game.pastRounds||0)+game.round;
+  if(level)fresh.level=level;
+  if(matchId)fresh.matchId=matchId;
+  for(const player of fresh.players){
+    const old=players.find(p=>p.id===player.id);
+    player.metrics={...old.metrics};
+    player.previousCaptures=old.metrics?.captures??old.captures;
+  }
+  fresh.turn=event.results.length%players.length;
+  fresh.history=[];
+  log(fresh,'Partida '+(event.results.length+1)+' de '+event.rounds+'. '+current(fresh).name+' começa.','trophy');
+  for(const key of Object.keys(game))delete game[key];
+  return Object.assign(game,fresh);
+}
+
 export function perform(game,actorId,action,rng=Math.random,now=Date.now()) {
+  if(game?.event&&game.phase==='eventBreak'){
+    if(action?.type!=='event-next'||!game.players.some(p=>p.id===actorId))throw Error('Aguarde a próxima partida.');
+    return nextEventMatch(game,rng);
+  }
   if(!game || !action || game.winner || actorFor(game).id!==actorId) throw Error('Aguarde a sua vez.');
   const events=[];
   actionMotion.set(game,events);
@@ -1334,6 +1364,7 @@ export function perform(game,actorId,action,rng=Math.random,now=Date.now()) {
   }
   if(actor?.bot&&actor.note&&((action.type==='gift'&&actor.note.text===signals[1])||
     (action.type==='card'&&['shield','mirror'].includes(action.id)&&action.target?.player!==actorId&&actor.note.text===signals[0])))delete actor.note;
+  if(game.event&&game.winner)recordFinish(game,standing(game));
   game.serial++;
   if(events.length)game.motion={serial:game.serial,actor:actorId,events};
   else delete game.motion;
@@ -1595,6 +1626,7 @@ function referenceBotCard(game,rng){
 }
 
 export function botAction(game,rng=Math.random,now=Date.now()) {
+  if(game.phase==='eventBreak')return null;
   const actor=actorFor(game);
   if(!actor.bot || game.winner) return null;
   if(variantOf(game)){

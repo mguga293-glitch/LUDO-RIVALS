@@ -1,11 +1,11 @@
-const CACHE='ludo-tatico-v113-duplas-estrela-'+self.registration.scope;
+const CACHE='ludo-tatico-v114-eventos-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
   'close','open-door','check','chat','pawn','duel','crown','pause','flag','clock','plus','arrow','star',
   'table-cards','table-players','table-activity','table-emojis','duel-versus','duel-stand'
 ];
 const FILES=[
-  './','./index.html','./tabuleiros.html','./tabuleiros.js','./style.css','./app.js','./hosting.js','./game.js','./checkpoint.js','./variants.js','./variant-cards.js','./challenges.js','./season-ui.js','./celebrations.js','./season.css','./tactics.js','./assets/icons/heart.svg','./assets/icons/duplas.svg','./art.js','./cosmetics.js','./motion.js','./ranks.js','./manifest.webmanifest',
+  './','./index.html','./tabuleiros.html','./tabuleiros.js','./style.css','./app.js','./events.js','./events.css','./hosting.js','./game.js','./checkpoint.js','./variants.js','./variant-cards.js','./challenges.js','./season-ui.js','./celebrations.js','./season.css','./tactics.js','./assets/icons/heart.svg','./assets/icons/duplas.svg','./art.js','./cosmetics.js','./motion.js','./ranks.js','./manifest.webmanifest',
   './dialogs.css','./dialog-reading-controls.css','./dialog-progress.css','./dialog-table.css','./dialog-menu.css','./navigation.css','./arena.css','./assets/modos.webp','./assets/fredoka.woff2',
   './assets/brand/principal.png?v=3','./assets/brand/carregamento.png?v=3','./assets/brand/horizontal.png?v=3','./assets/mesa.webp','./assets/lilita-one.woff2','./assets/nunito.woff2','./assets/icon-192.png','./assets/icon-512.png',
   './assets/avatar-adventurer.webp',

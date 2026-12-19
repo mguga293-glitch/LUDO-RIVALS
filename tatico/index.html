@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR" data-download="./Ludo-Tatico-Jogar-v113.zip" data-manual="./manual.pdf?v=113">
+<html lang="pt-BR" data-download="./Ludo-Tatico-Jogar-v114.zip" data-manual="./manual.pdf?v=114">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#076be6">
-  <meta name="description" content="Jogue sete modos de Ludo Tático com até seis pessoas. Use cartas, proteja seus peões e vença duelos de dado.">
+  <meta name="description" content="Jogue seis modos e torneios de Ludo Tático com até seis pessoas. Use cartas, proteja seus peões e vença duelos de dado.">
   <title>Ludo Tático</title>
   <link rel="icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="./navigation.css">
   <link rel="stylesheet" href="./arena.css">
   <link rel="stylesheet" href="./season.css">
+  <link rel="stylesheet" href="./events.css">
 </head>
 <body data-screen="home">
   <div id="startup" class="startup" aria-hidden="true"><img src="./assets/brand/carregamento.png?v=3" alt=""><div class="load-track"></div></div>
@@ -43,12 +44,15 @@
       </button>
     </header>
 
-    <nav class="lobby-modes" aria-label="Partidas pela internet">
+    <nav class="lobby-modes" aria-label="Formas de jogar">
       <button class="lobby-mode online-choice" data-open="online">
         <img src="./assets/lobby-online.webp" alt=""><span><strong>Online</strong><small>Salas com código</small></span>
       </button>
       <button class="lobby-mode ranked-choice" data-open="ranked">
         <img src="./assets/lobby-ranked.webp" alt=""><span><strong>Ranqueada</strong><small>4 jogadores</small></span>
+      </button>
+      <button class="lobby-mode events-choice" data-open="events">
+        <img src="./assets/lobby-trophy.webp" alt=""><span><strong>Eventos</strong></span>
       </button>
     </nav>
     <section id="league-stage" class="league-stage" data-tier="bronze" aria-labelledby="home-title">
@@ -87,6 +91,7 @@
   <main id="match-screen" class="shell" hidden>
     <header class="match-head">
       <div>
+        <button type="button" id="cup-score" data-action="cup-score" hidden></button>
         <p id="match-kind">PARTIDA LOCAL</p>
         <h1 id="match-title" tabindex="-1">Mesa de jogo</h1>
       </div>
