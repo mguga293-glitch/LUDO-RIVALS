@@ -470,14 +470,24 @@ body[data-screen=home]>.toast {pointer-events:none;bottom:auto;top:calc(4dvh + e
 }
 #dialog[data-table-art$="-rivals"] #dialog-body {padding:0}
 
-/* Online e sala de espera */
+/* Arco Safira. Na arte de 512 × 1024, só as laterais entre y=300 e y=864 se estendem. */
 #dialog.menu-frame[data-table-art=online-rivals] {
-  --table-sheet:url('./assets/paineis/online-rivals.webp');
-  --frame-width:100%;--frame-head:57cqi;--frame-y:73%;--frame-height:166%;
-  --deep:#081055;--close-y:42.25cqi;--close-x:91.2%;
+  --table-sheet:url('./assets/paineis/online-rivals.webp?v=119');
+  --frame-width:100%;--frame-head:58.594cqi;--frame-foot:25cqi;
+  --frame-y:65.2174%;--frame-height:181.5603%;
+  --deep:#030b51;--close-y:43.85cqi;--close-x:92.7%;
   --frame-title-size:9.2cqi;
-  --panel-content-left:10.65%;--panel-content-right:10.65%;
+  --panel-content-left:10.25%;--panel-content-right:10.25%;
   width:min(98%,424px,max(310px,48dvh));
+}
+/* As salas aproveitam mais 14 px de painel creme em cada extremidade. */
+#dialog.menu-frame[data-table-art=online-rivals]:is([data-mode],[data-panel=lobby]) {
+  --frame-head:55.8594cqi;--frame-foot:22.2656cqi;
+  --frame-y:66.2037%;--frame-height:172.973%;
+}
+#dialog.menu-frame[data-table-art=online-rivals] .dialog-layout::after {
+  height:var(--frame-foot);
+  background-position-y:calc(100% + 6.25cqi);
 }
 #dialog[data-table-art=online-rivals][data-mode] {--frame-title-size:7.1cqi}
 #dialog[data-table-art=online-rivals][data-panel=lobby] {--frame-title-size:6.6cqi}
@@ -578,7 +588,7 @@ body[data-screen=home]>.toast {pointer-events:none;bottom:auto;top:calc(4dvh + e
   #dialog[data-panel=lobby] .identity-ticket .btn {margin-bottom:0}
   #dialog[data-panel=lobby] .identity-content {padding-bottom:2px}
 }
-@media(max-height:640px) {
+@media(max-height:660px) {
   #dialog[data-panel=lobby] .identity-roster {margin-top:3px}
   #dialog[data-panel=lobby] .identity-seats.two-columns {gap:4px}
   #dialog[data-panel=lobby] .identity-seats .identity-seat {min-height:33px;padding-block:1px}
