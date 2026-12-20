@@ -1041,7 +1041,7 @@ function send(data,quiet=false){
   }).catch(()=>{});
 }
 
-const dialogs={events:'Torneio',cup:'Criar torneio',eventList:'Torneios abertos',eventScore:'Placar',records:'Meus recordes',shop:'Loja',profile:'Meu perfil',ranked:'Ranqueada',leagues:'Divisões',setup:'Nova partida',online:'Multiplayer online',lobby:'Sala de espera',catalog:'Catálogo de cartas',hand:'Suas cartas',players:'Jogadores',activity:'Atividade',emojis:'Emojis da mesa',card:'Carta',draw:'Casa Estrela',fortune:'Sorte ou Azar',rules:'Livro de regras',ranking:'Classificação',settings:'Configurações',chat:'Chat da mesa',duel:'Duelo',win:'Classificação final',confirm:'Sair da sala'};
+const dialogs={events:'Torneio',cup:'Criar torneio',eventList:'Torneios abertos',eventScore:'Placar',records:'Meus recordes',shop:'Loja',profile:'Meu perfil',ranked:'Ranqueada',leagues:'Divisões',setup:'Nova partida',online:'Online',lobby:'Sala de espera',catalog:'Catálogo de cartas',hand:'Suas cartas',players:'Jogadores',activity:'Atividade',emojis:'Emojis da mesa',card:'Carta',draw:'Casa Estrela',fortune:'Sorte ou Azar',rules:'Livro de regras',ranking:'Classificação',settings:'Configurações',chat:'Chat da mesa',duel:'Duelo',win:'Classificação final',confirm:'Sair da sala'};
 const dialogArt={events:'tournament',cup:'tournament',eventList:'tournament',eventScore:'tournament',records:'dialog-art-ranking',setup:'icons/dice',lobby:'popup-local',card:'dialog-art-catalog','card-choice':'dialog-art-catalog',
   draw:'icons/table-cards',win:'dialog-art-ranking',fortune:'icons/dice'};
 const boardPopupArt={
@@ -1054,7 +1054,7 @@ const tablePopupSheets={
 };
 const lobbyPopupSheets={
   events:'copa-rivals',cup:'copa-rivals',eventList:'copa-rivals',eventScore:'copa-rivals',
-  shop:'loja-catalogo',catalog:'loja-catalogo',online:'online-ranqueada',ranked:'online-ranqueada',
+  shop:'loja-catalogo',catalog:'loja-catalogo',online:'online-rivals',lobby:'online-rivals',ranked:'online-ranqueada',
   ranking:'classificacao-regras-perfil',rules:'classificacao-regras-perfil',profile:'classificacao-regras-perfil'
 };
 const illustratedMenuActions={
@@ -1231,7 +1231,29 @@ function startCup({options,kind}){
 }
 document.addEventListener('input',e=>{
   if(e.target.id==='cup-name')cupDraft.name=e.target.value;
-  if(e.target.id==='room-input')roomCodeDraft=e.target.value;
+  if(e.target.id==='room-input'){
+    roomCodeDraft=e.target.value;
+    e.target.removeAttribute('aria-invalid');
+    if($('join-help'))$('join-help').hidden=true;
+  }
+});
+// O código usa o mesmo alfabeto de cinco caracteres do servidor.
+document.addEventListener('invalid',e=>{
+  const help=$('join-help');
+  if(e.target.id!=='room-input'||!help)return;
+  e.preventDefault();
+  help.textContent=e.target.value.length<5?'Digite os 5 caracteres do código.':'Confira o código. Ele não usa I, O, 0 ou 1.';
+  help.hidden=false;
+  e.target.setAttribute('aria-invalid','true');
+  e.target.focus();
+},true);
+document.addEventListener('paste',e=>{
+  if(e.target.id!=='room-input'||!$('join-help')||!e.clipboardData)return;
+  const code=e.clipboardData.getData('text').replace(/\s/g,'').toUpperCase();
+  if(code.length!==5)return;
+  e.preventDefault();
+  e.target.value=code;
+  e.target.dispatchEvent(new Event('input',{bubbles:true}));
 });
 document.addEventListener('change',e=>{
   if(e.target.id!=='cup-mode')return;
@@ -1520,7 +1542,7 @@ function setupContent(){
   const players=inRoomMenu?'':setupChoice('kind','Forma de jogar',gameKinds);
   const level=!online&&setup.kind==='bots'?setupChoice('level','Nível dos bots',Object.entries(levels).map(([id,[name]])=>[id,name])):'';
   const tips={easy:'Os bots exploram jogadas e usam menos cartas.',normal:'Os bots priorizam capturas e objetivos.',expert:'Os bots preveem ameaças e protegem os peões.'};
-  const info=online?'Crie a sala e envie o código aos amigos.':setup.kind==='local'?'Passem o aparelho a cada turno.':tips[setup.level];
+  const info=inRoomMenu?modes[setup.mode][1]:online?'Crie a sala e envie o código aos amigos.':setup.kind==='local'?'Passem o aparelho a cada turno.':tips[setup.level];
   return '<div class="identity-content match-config"><div class="setup-fields">'+summary+players+level+
     '<p class="setup-tip">'+info+'</p>'+configFields()+'</div></div>'+
     '<div class="dialog-actions identity-actions'+(inRoomMenu?' online-actions':'')+'">'+
@@ -1535,9 +1557,9 @@ function onlineContent(){
     btn('Voltar à partida','show-match','identity-primary')+btn('Sair da sala','leave','identity-exit')+'</div>';
   if(configuring)return setupContent();
   return '<div class="identity-content online-content"><form id="join-form" class="online-join">'+
-    '<label for="room-input">'+popupImage('globe','join-globe')+'Entrar com código</label>'+
-    '<div class="online-join-row"><input id="room-input" name="code" maxlength="5" required pattern="[A-Za-z2-9]{5}" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ex. P6D4K" value="'+esc(roomCodeDraft)+'">'+
-    '<button type="submit" class="btn online-enter"'+(onlineBusy?' disabled':'')+'>'+(onlineBusy?'Entrando…':'Entrar')+'</button></div></form>'+
+    '<label for="room-input" class="picker-heading">Entrar com código</label>'+
+    '<div class="online-join-row"><input id="room-input" name="code" maxlength="5" required pattern="[A-HJ-NP-Za-hj-np-z2-9]{5}" enterkeyhint="go" aria-describedby="join-help" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ex. P6D4K" value="'+esc(roomCodeDraft)+'">'+
+    '<button type="submit" class="btn online-enter"'+(onlineBusy?' disabled':'')+'>'+(onlineBusy?'Entrando…':'Entrar')+'</button></div><p id="join-help" role="alert" hidden></p></form>'+
     '<h3 class="picker-heading">Criar sala</h3>'+modeMenu()+'</div>';
 }
 function rankSettings(mode){
@@ -1607,14 +1629,17 @@ function lobbyContent(){
   const seatsByTeam=paired?colors.slice(0,count/2).flatMap((c,i)=>[c,colors[i+count/2]]):colors;
   const seats=seatsByTeam.map((color,i)=>{
     const member=room.members.find(m=>m.color===color.id);
-    const team=paired?'Dupla '+(Math.floor(i/2)+1)+' · ':'';
+    const team=paired?'Dupla '+(Math.floor(i/2)+1):'';
+    const seatColor='<span class="seat-color">'+(paired?' · ':'')+color.name+'</span>';
     const status=member?member.connected?'connected':'reconnecting':'empty';
     const identity=member?avatar(member):'<canvas class="free-pawn" data-pawn-color="'+color.id+'" aria-hidden="true"></canvas>';
-    const name=member?esc(member.name):'Vaga livre';
-    const hostName=member&&member.id===room.host?' · Anfitrião':'';
+    const unnamedGuest=member&&member.id!==room.me&&member.name==='Você';
+    const name=unnamedGuest?'Jogador '+(room.members.indexOf(member)+1):member?esc(member.name):'Vaga livre';
+    const hostName=member&&member.id===room.host?'<span class="seat-host" title="Anfitrião"> · Anfitrião</span>':'';
+    const statusLabel=!member?'Disponível':member.connected?'Conectado':'Reconectando';
     return '<li class="identity-seat" data-seat="'+status+'">'+identity+'<div class="seat-player">'+
-      '<strong>'+name+'</strong><small>'+team+color.name+hostName+'</small></div>'+
-      '<span class="seat-status">'+(!member?'Disponível':member.connected?'Conectado':'Reconectando')+'</span></li>';
+      '<strong>'+name+'</strong><small>'+team+seatColor+hostName+'</small></div>'+
+      '<span class="seat-status" title="'+statusLabel+'">'+statusLabel+'</span></li>';
   }).join('');
   const label=variantOf(room.options)?modeGoal(room.options):paired?(count===4?'2 × 2':'2 × 2 × 2'):count+' jogadores';
   return '<div class="identity-content">'+
@@ -1624,9 +1649,9 @@ function lobbyContent(){
     '<div class="room-summary"><strong>'+modes[mode][0]+'</strong><span>'+label+'</span></div>'+
     '<section class="identity-roster" aria-labelledby="room-participants"><div class="roster-heading">'+
     '<h3 id="room-participants">Participantes</h3><span>'+connected+' de '+room.options.count+'<span class="roster-connected"> conectados</span></span></div>'+
-    '<ul class="identity-seats">'+seats+'</ul></section>'+
+    '<ul class="identity-seats'+(count>=4?' two-columns':'')+(paired?' paired-seats':'')+'">'+seats+'</ul></section>'+
     '<p class="quiet-note identity-room-note">'+(connected<2?'Aguardando mais um jogador. ':host?'Você já pode começar. ':'Aguarde o anfitrião iniciar. ')+
-    (room.members.length<count?'Bots ocupam as vagas livres.':'')+'</p></div>'+
+    (room.members.length<count?'Bots completam a mesa.':'')+'</p></div>'+
     '<div class="dialog-actions identity-actions identity-lobby-actions">'+
     (host?btn(room.options.event?'Iniciar torneio':'Iniciar partida','lobby-start','identity-primary','arrow',connected<2):'')+
     btn('Sair da sala','leave','identity-exit')+btn('Chat','chat-open','identity-secondary','chat')+'</div>';
@@ -2381,7 +2406,7 @@ function refreshModal(resetScroll=false){
   dialog.dataset.panel=modal;
   if(configuring&&(modal==='setup'||modal==='online'))dialog.dataset.mode=setup.mode;
   else delete dialog.dataset.mode;
-  dialog.classList.toggle('menu-frame',['setup','lobby','leagues','card','chat','records','events','cup','eventList','eventScore'].includes(modal));
+  dialog.classList.toggle('menu-frame',['setup','online','lobby','leagues','card','chat','records','events','cup','eventList','eventScore'].includes(modal));
   const boardArtwork=boardPopupArt[modal];
   dialog.toggleAttribute('data-board-popup',Boolean(boardArtwork));
   syncTablePopupArt();
@@ -2390,7 +2415,7 @@ function refreshModal(resetScroll=false){
   back.hidden=!picking&&!trail.length;
   back.title=picking?'Trocar modo':trail.length?'Voltar para '+dialogs[trail.at(-1).name]:'Voltar';
   back.setAttribute('aria-label',back.title);
-  const title=modal==='cup'&&cupDraft.preset?'Jogar copa':modal==='win'&&game.event?'Resultado final':picking&&modal==='setup'?modes[setup.mode][0]:modal==='card'?CARD[selectedCard.id].name:modal==='card-choice'?CARD[selected.id].name:
+  const title=modal==='cup'&&cupDraft.preset?'Jogar copa':modal==='win'&&game.event?'Resultado final':picking?(modal==='online'?'Criar sala':modes[setup.mode][0]):modal==='card'?CARD[selectedCard.id].name:modal==='card-choice'?CARD[selected.id].name:
     modal==='confirm'&&pendingExit?.playing?'Sair da partida':dialogs[modal];
   const artwork=boardArtwork??dialogArt[modal]??'dialog-art-'+modal;
   const head=$('dialog-head');
@@ -2723,6 +2748,8 @@ document.addEventListener('submit',e=>{
     postEmoji(form.elements.emoji.value,selectedEmojiRecipient(form));return;
   }
   if(form.id==='join-form'){
+    // Uma nova tentativa substitui o aviso da sala anterior.
+    $('toast').hidden=true;
     if(room?.game?.winner)leaveRoom();
     onlineRequest({type:'join',code:form.elements.code.value.trim().toUpperCase()});return;
   }
@@ -2787,7 +2814,8 @@ syncPhoneOrientation();
 const startup=$('startup');
 const query=new URLSearchParams(location.search);
 const openTournament=query.has('torneio')||query.has('eventos');
-if(openTournament||query.has('modo')||query.has('ranqueada')||stored('ludo-room',null,sessionStore)){
+const openOnline=!localOnly&&query.has('online');
+if(openTournament||openOnline||query.has('modo')||query.has('ranqueada')||stored('ludo-room',null,sessionStore)){
   startup.remove();
 }else{
   const dismissStartup=()=>{
@@ -2812,6 +2840,7 @@ else if(!localOnly&&query.has('ranqueada'))open('ranked');
 else{
   const modeParam=query.get('modo');
   if(openTournament)open('events');
+  else if(openOnline)open('online');
   else if(modeParam==='magnata'||modeParam==='duplas'){
     setup.mode=modeParam==='magnata'?'tycoon':'duplas';
     configuring=true;

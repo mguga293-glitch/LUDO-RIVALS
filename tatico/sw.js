@@ -1,4 +1,4 @@
-const CACHE='ludo-rivals-v117-'+self.registration.scope;
+const CACHE='ludo-rivals-v118-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
   'close','open-door','check','chat','pawn','duel','crown','pause','flag','clock','plus','arrow','star',
@@ -12,7 +12,7 @@ const FILES=[
   './assets/dado-classico.webp','./assets/atividade-icones.webp','./assets/livro-regras.webp',
   ...['faces','reactions','match','love','feelings','actions'].map(name=>'./assets/emojis/'+name+'.webp'),
   ...['emojis-cartas','jogadores-atividade','configuracoes-saida','loja-catalogo','online-ranqueada','classificacao-regras-perfil',
-    'casa-estrela','duelo','classificacao-final','podio','copa-rivals']
+    'casa-estrela','duelo','classificacao-final','podio','copa-rivals','online-rivals']
     .map(name=>'./assets/paineis/'+name+'.webp'),
   './assets/board-tradicional.webp','./assets/board-estrela.webp','./assets/peoes-classicos.webp','./assets/peoes-reais.webp',
   ...['gelo-fundo','gelo-frente','gelo-rachadura','escudo'].map(name=>'./assets/efeitos/'+name+'.webp'),
