@@ -1,4 +1,4 @@
-const CACHE='ludo-rivals-v115-'+self.registration.scope;
+const CACHE='ludo-rivals-v116-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
   'close','open-door','check','chat','pawn','duel','crown','pause','flag','clock','plus','arrow','star',

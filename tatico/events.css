@@ -5,22 +5,34 @@
 #home-screen .lobby-mode small{display:none}
 .events-choice{--top:#ffcc44;--bottom:#ef8317;--rim:#aa4610;--label-outline:#844112}
 #cup-score:not([hidden]){display:block;padding:3px 9px;color:#fff2ad;font:700 clamp(11px,3.25cqi,15px)/1.2 var(--heading);background:#322777;border:1.5px solid #fbd372;border-radius:20px;box-shadow:0 2px #100849;cursor:pointer}
-#dialog .cup-content{display:flex;flex-direction:column;gap:clamp(8px,2.35cqi,14px);text-align:left;color:#482646;font:700 clamp(13px,3.65cqi,17px)/1.24 var(--heading)}
+#dialog .cup-content{display:flex;flex-direction:column;gap:clamp(8px,2.35cqi,14px);text-align:left;color:#562b1a;font:600 clamp(14px,4.15cqi,18px)/1.2 var(--menu-font)}
 .cup-content>*{flex:none;min-width:0;margin:0}
-.cup-intro{text-align:center}
-.cup-intro strong,.cup-intro span,.cup-banner strong,.cup-banner small{display:block}
-.cup-intro strong,.cup-banner strong,.cup-content h3{font-size:1.2em}
-.cup-intro span,.cup-banner small{color:#775063;font-size:.94em;margin-top:3px}
-.cup-grid{display:grid;grid-template-columns:1fr 1fr;gap:2cqi}
-.cup-grid button,.cup-list button,.cup-options button,.cup-field input,.cup-field select,.cup-join input{
-  border:2px solid #dba159;border-radius:3cqi;background:linear-gradient(#fffdf0,#ffe3ac);box-shadow:0 2px #bb7735,inset 0 2px #fff9;
-  color:#582e33;font:inherit;cursor:pointer;min-width:0;padding:1.5cqi
+#dialog .cup-art {display:flex;justify-content:center;align-items:end}
+#dialog .cup-art .mode-glyph {width:100%;max-width:var(--badge-height,78px);max-height:100%}
+#dialog .cup-hub {text-align:center;gap:clamp(7px,2cqi,11px)}
+#dialog .cup-hub .picker-heading {margin-bottom:0}
+.cup-format,.cup-format span {display:flex;justify-content:center;align-items:center;gap:1.2cqi}
+.cup-format {color:#70452a;gap:3cqi;margin-bottom:1.25cqi;font-weight:550}
+.cup-format span+span {padding-left:3cqi;border-left:1px solid #c69561}
+.cup-format [data-icon] {width:6.5cqi;height:6.5cqi}
+#dialog .cup-hub .rank-choices button {
+  flex-direction:column;justify-content:center;gap:.7cqi;padding:1.2cqi 0 2cqi;
 }
-.cup-grid button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.8cqi;font-size:clamp(12px,3.9cqi,19px);padding:1.2cqi .5cqi 2cqi}
-.cup-grid .mode-glyph{width:min(14cqi,8.4dvh);filter:drop-shadow(0 1px 0 #53275544)}
-.cup-grid button:hover,.cup-list button:hover{border-color:#c8742b;filter:brightness(1.04)}
-.cup-grid button:active,.cup-options button:active{transform:translateY(1px)}
-#dialog .cup-note,.cup-details p{color:#684159;text-align:center;font:600 clamp(12px,3.5cqi,16px)/1.32 var(--heading);margin:1cqi 0}
+#dialog .cup-hub .mode-glyph {width:clamp(32px,min(14.7cqi,20dvh - 108px),64px)}
+#dialog .cup-hub .mode-name {font-size:clamp(13px,4.4cqi,20px)}
+#dialog:is([data-panel=events],[data-panel=eventList]) .cup-actions {flex-direction:column;gap:clamp(8px,2.6cqi,12px)}
+#dialog:is([data-panel=events],[data-panel=eventList]) .cup-actions .btn {flex:auto;min-height:clamp(44px,6.45dvh,57px)}
+#dialog .cup-actions .btn [data-icon] {width:1.3em;height:1.3em}
+.cup-banner strong,.cup-banner small{display:block}
+.cup-banner strong,.cup-content h3{font:700 clamp(18px,5.6cqi,25px)/1.12 var(--heading)}
+.cup-banner small{color:#71452a;font-size:.94em;margin-top:3px}
+.cup-list button,.cup-options button,.cup-field input,#cup-mode,.cup-join input{
+  border:2px solid #dba159;border-radius:3cqi;background:linear-gradient(#fffdf0,#ffe3ac);box-shadow:0 2px #bb7735,inset 0 2px #fff9;
+  color:#562b1a;font:inherit;cursor:pointer;min-width:0;padding:1.5cqi
+}
+.cup-list button:hover{border-color:#c8742b;filter:brightness(1.04)}
+.cup-options button:active{transform:translateY(1px)}
+#dialog .cup-note,.cup-details p{color:#704027;text-align:center;font:520 clamp(12px,3.75cqi,16px)/1.3 var(--menu-font);margin:1cqi 0}
 #dialog .cup-actions{display:flex;align-items:stretch;gap:2cqi}
 #dialog .cup-actions .btn{flex:1;min-width:0;white-space:normal;font-size:clamp(14px,4.4cqi,22px);line-height:1.06;padding:1.6cqi 1cqi}
 .cup-banner{display:flex;gap:2.5cqi;align-items:center;overflow-wrap:anywhere}
@@ -28,13 +40,20 @@
 .cup-banner b{margin-left:auto;white-space:nowrap}
 .cup-field,.cup-join{display:grid;gap:1.2cqi}
 .cup-options{display:flex;gap:1.5cqi}
-.cup-options button{flex:1;min-height:36px;padding:1cqi}
-.cup-options button[aria-pressed=true]{color:#fff;background:linear-gradient(#8d62e9,#5634bd);border-color:#5231a1;box-shadow:0 2px #391b79,inset 0 2px #b8a4ff;text-shadow:0 1px #30145e}
-.cup-field input,.cup-field select,.cup-join input{width:100%;min-height:38px;background:#fffdf3;padding-inline:2.5cqi;box-shadow:inset 0 2px #d6ac723b;cursor:auto;font-size:max(16px,1em)}
-.cup-details summary{color:#61359e;text-align:center;cursor:pointer}
+.cup-options button{flex:1;min-height:44px;padding:1cqi}
+.cup-options button[aria-pressed=true]{color:#fff;background:var(--ocean);border-color:#003e93;box-shadow:0 2px #072871,inset 0 1px #e2ffff;text-shadow:0 1px #043790}
+.cup-field input,#cup-mode,.cup-join input{width:100%;min-height:44px;background:#fffdf3;padding-inline:2.5cqi;box-shadow:inset 0 2px #d6ac723b;cursor:auto;font-size:max(16px,1em)}
+.cup-details summary{color:#0d4b9e;text-align:center;cursor:pointer;padding-block:1.6cqi}
 .cup-join{grid-template-columns:1fr auto;align-items:center;gap:2cqi;padding-block:1.5cqi 4cqi;border-bottom:2px solid #dba159}
-.cup-join label{grid-column:1/-1}
+.cup-join label{grid-column:1/-1;font:700 clamp(16px,5cqi,23px)/1.1 var(--heading)}
 .cup-join input{text-transform:uppercase}
+.cup-mode-info{flex:1;min-width:0}
+#cup-mode{cursor:pointer;font:700 clamp(17px,5.1cqi,23px)/1.2 var(--heading)}
+#dialog .cup-banner .cup-mode-info small{margin-top:1.2cqi}
+#dialog .cup-content .cup-field{margin-block:0;gap:1.25cqi}
+#dialog .cup-field input{margin:0}
+#dialog:is([data-panel=events],[data-panel=eventList],[data-panel=cup],[data-panel=eventScore]) #dialog-title:focus{outline:0}
+#dialog .cup-content :is(button,select,input,summary):focus-visible{outline:2px solid #0c3681;outline-offset:-2px}
 .cup-list{display:grid;gap:2.5cqi}
 .cup-list button{text-align:left}
 .cup-ticket{text-align:center;overflow-wrap:anywhere;color:#593388;font:700 clamp(12px,3.6cqi,17px)/1.2 var(--heading)}
@@ -47,3 +66,9 @@
 .cup-standings tr>:not(:first-child){width:8%}
 .cup-standings tr>:last-child{width:13%}
 .cup-standings td:last-child{color:#5d308e}
+
+@media(max-height:690px){
+  #dialog .cup-hub .rank-choices button {flex-direction:row;padding:1.2cqi;justify-content:flex-start;gap:1.3cqi}
+  #dialog .cup-hub .mode-glyph {width:9.6cqi}
+  #dialog .cup-hub .mode-name {font-size:clamp(12px,4.15cqi,19px)}
+}

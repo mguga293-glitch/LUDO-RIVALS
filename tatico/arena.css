@@ -214,10 +214,19 @@
   }
   #dialog .setup-color:is([data-choices="2"],[data-choices="3"],[data-choices="4"]) .field-value {display:none}
 }
-#dialog .rank-choices button {min-height:clamp(41px,6.4dvh,56px);gap:1.35cqi;padding-inline:1.45cqi}
-#dialog .rank-choices .mode-glyph {width:9cqi}
+#dialog .rank-choices {gap:clamp(7px,2.35cqi,11px) 2cqi}
+#dialog .rank-choices button {
+  min-height:clamp(44px,7.5dvh,65px);gap:1.55cqi;padding-inline:1.45cqi;cursor:pointer;
+  box-shadow:inset 0 1.5px #fff,inset 0 -1.5px #f8d197,0 2px #bf8551,0 3px 2px #78351220;
+}
+#dialog .rank-choices button[aria-pressed=true]::after {
+  content:"";position:absolute;top:1px;right:1px;width:clamp(12px,4.25cqi,18px);aspect-ratio:1;
+  background:#fff url('./assets/icons/check.webp') center/82% no-repeat;
+  border-radius:50%;border:1.5px solid #053983;box-shadow:0 1px 2px #06288657;
+}
+#dialog .rank-choices .mode-glyph {width:10.4cqi}
 #dialog .rank-choices .mode-name {
-  font:700 clamp(12.5px,4.03cqi,19px)/1.06 var(--heading);
+  font:700 clamp(12px,4.15cqi,19px)/1.06 var(--heading);
   text-wrap:balance;letter-spacing:.007em;
 }
 #dialog .rank-choices button[aria-pressed=true] .mode-name {text-shadow:0 1.5px #062886}
@@ -270,8 +279,6 @@
   #dialog .setup-kind .setup-icon {width:24px;height:24px}
   #dialog .match-config .setup-option {min-height:36px}
   #dialog .match-config .setup-color .setup-option {min-height:40px}
-  #dialog .rank-choices .mode-glyph {width:8cqi}
-  #dialog .rank-choices button {min-height:38px}
 }
 @media(max-height:625px){
   .dialog[data-panel=setup][data-mode] .identity-heading-art {display:none}
@@ -282,7 +289,6 @@
   .dialog .setup-tip {font-size:11.75px}
   #dialog .match-config .setup-group legend img {width:17px;height:17px}
   #dialog .match-config .setup-color .setup-icon {width:21px}
-  #dialog .rank-choices button {min-height:35px}
 }
 
 /* Menu inicial. Os controles continuam dentro da área de jogo em telas largas. */
@@ -376,18 +382,26 @@ body[data-screen=home]>.toast {pointer-events:none;bottom:auto;top:calc(4dvh + e
   border:1px solid #07377c;border-radius:2cqi;padding:3px 7px;text-shadow:0 1px #07337d;
 }
 #dialog .league-cards small {font-family:var(--menu-font);font-weight:550}
+#dialog .compact-league .rank-summary-top {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2.2cqi;margin-block:1cqi 2cqi;
+}
+#dialog .compact-league .rank-summary-top img {scale:1;width:17cqi;height:17cqi}
+#dialog .compact-league .league-mode {
+  display:block;color:#15539a;font:620 clamp(12px,3.85cqi,17px)/1.1 var(--menu-font);
+}
+#dialog .compact-league progress {width:100%;height:clamp(8px,2.9cqi,14px)}
 #dialog .compact-league .rank-summary-top .btn {
-  padding:.7cqi 1.2cqi;min-height:clamp(34px,10.7cqi,46px);min-width:28%;white-space:nowrap;
+  padding:.7cqi 2.3cqi;min-height:clamp(40px,11.2cqi,48px);min-width:0;max-width:none;white-space:nowrap;
   --button-depth:3px;--button-radius:3.3cqi;--button-border:#062e8b;
   --top:#32cdff;--bottom:#054adf;--rim:#042e84;
   color:#fff;text-shadow:0 1.5px #052f83;
   font:700 clamp(14px,4.5cqi,19px)/1 var(--heading);
 }
 @media(max-height:745px) {
-  #dialog .rank-choices {gap:5px 6px}
-  #dialog .rank-choices .mode-glyph {width:7.8cqi}
-  #dialog .rank-choices button {min-height:35px;padding-block:1px}
-  #dialog[data-panel=ranked] .compact-league .rank-summary-top img {width:13cqi;height:13cqi}
+  #dialog .rank-choices {gap:7px 6px}
+  #dialog .rank-choices .mode-glyph {width:9.6cqi}
+  #dialog .rank-choices button {min-height:clamp(44px,6.6dvh,49px);padding-block:1px}
+  #dialog[data-panel=ranked] .compact-league .rank-summary-top img {width:15cqi;height:15cqi}
   #dialog[data-panel=ranked] fieldset {margin-top:1.45cqi}
   #dialog[data-panel=ranked] .rank-fair {margin:1.2cqi 0}
 }
