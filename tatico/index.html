@@ -1,18 +1,24 @@
 <!doctype html>
-<html lang="pt-BR" data-download="./Ludo-Tatico-Jogar-v114.zip" data-manual="./manual.pdf?v=114">
+<html lang="pt-BR" data-download="./Ludo-Rivals-Jogar-v115.zip" data-manual="./manual.pdf?v=115">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#076be6">
-  <meta name="description" content="Jogue seis modos e torneios de Ludo Tático com até seis pessoas. Use cartas, proteja seus peões e vença duelos de dado.">
-  <title>Ludo Tático</title>
-  <link rel="icon" href="./assets/icon-192.png">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <meta name="description" content="Jogue seis modos e torneios de Ludo Rivals com até seis pessoas. Use cartas, proteja seus peões e vença duelos de dado.">
+  <title>Ludo Rivals</title>
+  <meta name="application-name" content="Ludo Rivals">
+  <meta name="apple-mobile-web-app-title" content="Ludo Rivals">
+  <meta property="og:image" content="https://mguga293-glitch.github.io/LUDO-TURBO/tatico/assets/brand/principal.png">
+  <meta property="og:title" content="Ludo Rivals">
+  <meta property="og:description" content="Dispute seis modos de Ludo e organize torneios com seus amigos.">
+  <link rel="preload" href="./assets/brand/rivals.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="icon" href="./assets/icon-192.png?v=115">
+  <link rel="manifest" href="./manifest.webmanifest?v=115">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png?v=115">
   <link rel="preload" href="./assets/dado-classico.webp" as="image" type="image/webp">
   <link rel="preload" href="./assets/modos.webp" as="image">
   <link rel="preload" href="./assets/fredoka.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=115">
   <link rel="stylesheet" href="./dialogs.css">
   <link rel="stylesheet" href="./dialog-reading-controls.css">
   <link rel="stylesheet" href="./dialog-progress.css">
@@ -24,8 +30,8 @@
   <link rel="stylesheet" href="./events.css">
 </head>
 <body data-screen="home">
-  <div id="startup" class="startup" aria-hidden="true"><img src="./assets/brand/carregamento.png?v=3" alt=""><div class="load-track"></div></div>
-  <main id="home-screen" class="lobby-shell">
+  <div id="startup" class="startup" aria-hidden="true"><img src="./assets/brand/rivals.webp" alt="Ludo Rivals" width="1412" height="1114" fetchpriority="high"><div class="load-track"></div></div>
+  <main id="home-screen" aria-label="Ludo Rivals" class="lobby-shell">
     <header class="lobby-status" aria-label="Seu perfil">
       <button id="lobby-profile" class="lobby-profile" data-open="profile" aria-label="Perfil e progresso">
         <span class="lobby-avatar" id="lobby-avatar"><img id="lobby-photo" src="./assets/avatar-adventurer.webp" alt=""></span>
@@ -177,6 +183,6 @@
   </dialog>
   <dialog id="team-panel" aria-labelledby="team-heading"></dialog>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=115"></script>
 </body>
 </html>

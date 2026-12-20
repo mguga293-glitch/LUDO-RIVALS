@@ -1,4 +1,4 @@
-const CACHE='ludo-tatico-v114-eventos-'+self.registration.scope;
+const CACHE='ludo-rivals-v115-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
   'close','open-door','check','chat','pawn','duel','crown','pause','flag','clock','plus','arrow','star',
@@ -7,7 +7,7 @@ const ICONS=[
 const FILES=[
   './','./index.html','./tabuleiros.html','./tabuleiros.js','./style.css','./app.js','./events.js','./events.css','./hosting.js','./game.js','./checkpoint.js','./variants.js','./variant-cards.js','./challenges.js','./season-ui.js','./celebrations.js','./season.css','./tactics.js','./assets/icons/heart.svg','./assets/icons/duplas.svg','./art.js','./cosmetics.js','./motion.js','./ranks.js','./manifest.webmanifest',
   './dialogs.css','./dialog-reading-controls.css','./dialog-progress.css','./dialog-table.css','./dialog-menu.css','./navigation.css','./arena.css','./assets/modos.webp','./assets/fredoka.woff2',
-  './assets/brand/principal.png?v=3','./assets/brand/carregamento.png?v=3','./assets/brand/horizontal.png?v=3','./assets/mesa.webp','./assets/lilita-one.woff2','./assets/nunito.woff2','./assets/icon-192.png','./assets/icon-512.png',
+  './assets/brand/rivals.webp','./assets/mesa.webp','./assets/lilita-one.woff2','./assets/nunito.woff2','./assets/icon-192.png?v=115','./assets/icon-512.png?v=115',
   './assets/avatar-adventurer.webp',
   './assets/dado-classico.webp','./assets/atividade-icones.webp','./assets/livro-regras.webp',
   ...['faces','reactions','match','love','feelings','actions'].map(name=>'./assets/emojis/'+name+'.webp'),
@@ -35,7 +35,7 @@ const FILES=[
 const pathOf=file=>new URL(file,self.registration.scope).pathname;
 const paths=new Set(FILES.map(pathOf));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&k.startsWith('ludo-tatico-')&&k.endsWith(self.registration.scope)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&(k.startsWith('ludo-tatico-')||k.startsWith('ludo-rivals-'))&&k.endsWith(self.registration.scope)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const url=new URL(e.request.url);
   if(e.request.method!=='GET'||url.origin!==self.location.origin||!paths.has(url.pathname))return;

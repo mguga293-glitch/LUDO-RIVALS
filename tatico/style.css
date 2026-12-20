@@ -689,11 +689,16 @@ h1{font-size:34px;color:#fff4d1;letter-spacing:-.015em;text-shadow:0 4px #472b27
 @media(max-width:440px){
  .players .player-name{font-size:12px}
 }
-.startup{position:fixed;inset:0;z-index:30;display:grid;align-content:center;justify-items:center;gap:18px;background:radial-gradient(ellipse at 50% 38%,#263d74,#10162e 64%);pointer-events:none;animation:splash .35s .14s ease both}
-.startup img{width:min(170px,42vw)}
-.load-track{width:117px;height:8px;background:#1c2b4f;border:1px solid #455c8c;border-radius:9px;overflow:hidden}
-.load-track::before{content:"";display:block;height:100%;border-radius:8px;background:#ffd172;animation:load .35s ease-out both}
-@keyframes splash{to{opacity:0}}
+.startup{
+  position:fixed;inset:0;z-index:30;display:grid;align-content:center;justify-items:center;
+  gap:clamp(23px,5.4dvh,64px);background:#0869e5 url('./assets/lobby-arena.webp') center 55%/cover no-repeat;
+  isolation:isolate;user-select:none;touch-action:manipulation;
+}
+.startup::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0056da29,transparent 36%,#062a9159);z-index:-1}
+.startup img{width:min(82vw,55dvh,435px);height:auto;filter:drop-shadow(0 7px 3px #000e745e);pointer-events:none}
+.startup.leaving{opacity:0;transition:opacity .2s ease;pointer-events:none}
+.load-track{width:min(50vw,252px);height:13px;background:#102668;border:2px solid #0c1740;box-shadow:0 1px 0 1px #a3efffb3,inset 0 1px 3px #06062766;border-radius:12px;overflow:hidden}
+.load-track::before{content:"";display:block;height:100%;border-radius:9px;background:linear-gradient(#fffa94,#ffe119 44%,#ff980d);animation:load 1s ease-out both}
 @keyframes load{from{width:20%}to{width:100%}}
 @media(max-width:460px){
  .hand .play-card:not(.illustrated){grid-template-columns:27px minmax(0,1fr);gap:3px}

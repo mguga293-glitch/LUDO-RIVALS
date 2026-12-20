@@ -2767,8 +2767,23 @@ document.addEventListener('keydown',e=>{
 });
 render();
 syncPhoneOrientation();
+const startup=$('startup');
+const query=new URLSearchParams(location.search);
+if(query.has('eventos')||query.has('modo')||query.has('ranqueada')||stored('ludo-room',null,sessionStore)){
+  startup.remove();
+}else{
+  const dismissStartup=()=>{
+    startup.remove();
+    document.removeEventListener('keydown',dismissStartup);
+  };
+  startup.addEventListener('click',dismissStartup,{once:true});
+  document.addEventListener('keydown',dismissStartup,{once:true});
+  const logo=startup.querySelector('img');
+  Promise.race([logo.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,1200))]).then(()=>{
+    setTimeout(()=>{startup.classList.add('leaving');setTimeout(dismissStartup,205);},1000);
+  });
+}
 setTimeout(()=>{
-  $('startup').remove();
   if(!highContrast.matches){
     for(const sheet of new Set(Object.values(lobbyPopupSheets)))loadTablePopupSheet(sheet);
   }
