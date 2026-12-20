@@ -1053,6 +1053,7 @@ const tablePopupSheets={
   settings:'configuracoes-saida',confirm:'configuracoes-saida',draw:'casa-estrela',duel:'duelo',win:'classificacao-final'
 };
 const lobbyPopupSheets={
+  events:'copa-rivals',cup:'copa-rivals',eventList:'copa-rivals',eventScore:'copa-rivals',
   shop:'loja-catalogo',catalog:'loja-catalogo',online:'online-ranqueada',ranked:'online-ranqueada',
   ranking:'classificacao-regras-perfil',rules:'classificacao-regras-perfil',profile:'classificacao-regras-perfil'
 };
@@ -1074,7 +1075,7 @@ function loadTablePopupSheet(sheet){
 function syncTablePopupArt(){
   const dialog=$('dialog');
   const sheet=modal==='confirm'&&!pendingExit?.playing?null:
-    dialog.classList.contains('menu-frame')?'online-ranqueada':tablePopupSheets[modal]??lobbyPopupSheets[modal];
+    tablePopupSheets[modal]??lobbyPopupSheets[modal]??(dialog.classList.contains('menu-frame')?'online-ranqueada':null);
   const image=sheet&&!highContrast.matches?loadTablePopupSheet(sheet):null;
   if(image?.complete&&image.naturalWidth)dialog.dataset.tableArt=sheet;
   else delete dialog.dataset.tableArt;

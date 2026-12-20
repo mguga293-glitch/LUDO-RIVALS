@@ -12,4 +12,4 @@ Abra **Torneio** para disputar uma copa de três partidas em qualquer modo. Em *
 
 Em Duplas, os parceiros somam pontos juntos. A classificação do torneio fica separada das ligas ranqueadas.
 
-A versão atual do jogo fica em [tatico/](./tatico/). Para jogar sem internet, [baixe o ZIP](https://mguga293-glitch.github.io/LUDO-TURBO/tatico/Ludo-Rivals-Jogar-v116.zip), extraia os arquivos e abra `index.html`.
+A versão atual do jogo fica em [tatico/](./tatico/). Para jogar sem internet, [baixe o ZIP](https://mguga293-glitch.github.io/LUDO-TURBO/tatico/Ludo-Rivals-Jogar-v117.zip), extraia os arquivos e abra `index.html`.
