@@ -1053,6 +1053,7 @@ const tablePopupSheets={
   settings:'configuracoes-saida',confirm:'configuracoes-saida',draw:'casa-estrela',duel:'duelo',win:'classificacao-final'
 };
 const lobbyPopupSheets={
+  setup:'partida-rivals',
   events:'copa-rivals',cup:'copa-rivals',eventList:'copa-rivals',eventScore:'copa-rivals',
   shop:'loja-catalogo',catalog:'loja-catalogo',online:'online-rivals',lobby:'online-rivals',ranked:'online-ranqueada',
   ranking:'classificacao-regras-perfil',rules:'classificacao-regras-perfil',profile:'classificacao-regras-perfil'
@@ -2815,7 +2816,8 @@ const startup=$('startup');
 const query=new URLSearchParams(location.search);
 const openTournament=query.has('torneio')||query.has('eventos');
 const openOnline=!localOnly&&query.has('online');
-if(openTournament||openOnline||query.has('modo')||query.has('ranqueada')||stored('ludo-room',null,sessionStore)){
+const openSetup=query.has('nova-partida');
+if(openTournament||openOnline||openSetup||query.has('modo')||query.has('ranqueada')||stored('ludo-room',null,sessionStore)){
   startup.remove();
 }else{
   const dismissStartup=()=>{
@@ -2841,6 +2843,7 @@ else{
   const modeParam=query.get('modo');
   if(openTournament)open('events');
   else if(openOnline)open('online');
+  else if(openSetup)open('setup');
   else if(modeParam==='magnata'||modeParam==='duplas'){
     setup.mode=modeParam==='magnata'?'tycoon':'duplas';
     configuring=true;
