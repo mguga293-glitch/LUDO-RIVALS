@@ -535,7 +535,7 @@ body[data-screen=home]>.toast {pointer-events:none;bottom:auto;top:calc(4dvh + e
 }
 #dialog[data-table-art=online-rivals][data-mode] {--frame-title-size:7.1cqi}
 #dialog[data-table-art=online-rivals][data-panel=lobby] {--frame-title-size:6.6cqi}
-#dialog[data-table-art=online-rivals] #dialog-title:focus {outline:none}
+#dialog:is([data-table-art=online-rivals],[data-table-art=partida-rivals]) #dialog-title:focus {outline:none}
 #dialog[data-table-art=online-rivals] .dialog-body>.identity-actions {margin-bottom:0;padding-bottom:0}
 #dialog[data-table-art=online-rivals] .identity-note {margin-inline:auto;max-width:95%;text-align:center}
 #dialog[data-panel=online] .online-join .online-enter {
