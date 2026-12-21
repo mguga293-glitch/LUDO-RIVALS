@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-download="./Ludo-Rivals-Jogar-v120.zip" data-manual="./manual.pdf?v=116">
+<html lang="pt-BR" data-download="./Ludo-Rivals-Jogar-v129.zip" data-manual="./manual.pdf?v=116">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -18,107 +18,105 @@
   <link rel="preload" href="./assets/dado-classico.webp" as="image" type="image/webp">
   <link rel="preload" href="./assets/modos.webp" as="image">
   <link rel="preload" href="./assets/fredoka.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=120.1">
+  <link rel="stylesheet" href="./style.css?v=129">
   <link rel="stylesheet" href="./dialogs.css">
   <link rel="stylesheet" href="./dialog-reading-controls.css">
   <link rel="stylesheet" href="./dialog-progress.css">
-  <link rel="stylesheet" href="./dialog-table.css">
-  <link rel="stylesheet" href="./dialog-menu.css?v=120.1">
+
+
   <link rel="stylesheet" href="./navigation.css">
-  <link rel="stylesheet" href="./arena.css?v=120.1">
+  <link rel="stylesheet" href="./arena.css?v=129">
   <link rel="stylesheet" href="./season.css">
-  <link rel="stylesheet" href="./events.css?v=120.1">
+  <link rel="stylesheet" href="./events.css?v=129">
+  <link rel="stylesheet" href="./market.css?v=129">
+  <link rel="stylesheet" href="./impact.css?v=129">
+  <link rel="stylesheet" href="./stadium.css?v=129">
+  <link rel="preload" href="./assets/lobby-arena.webp" as="image">
+  <link rel="stylesheet" href="./inicio.css?v=129">
+  <link rel="stylesheet" href="./mesa.css?v=129">
+  <link rel="stylesheet" href="./menus.css?v=129">
 </head>
 <body data-screen="home">
   <div id="startup" class="startup" aria-hidden="true"><img src="./assets/brand/rivals.webp" alt="Ludo Rivals" width="1412" height="1114" fetchpriority="high"><div class="load-track"></div></div>
-  <main id="home-screen" aria-label="Ludo Rivals" class="lobby-shell">
-    <header class="lobby-status" aria-label="Seu perfil">
-      <button id="lobby-profile" class="lobby-profile" data-open="profile" aria-label="Perfil e progresso">
-        <span class="lobby-avatar" id="lobby-avatar"><img id="lobby-photo" src="./assets/avatar-adventurer.webp" alt=""></span>
-        <span class="level-info">
-          <strong id="lobby-player">Você</strong>
-          <span class="level-meter">
-            <progress id="lobby-progress" value="0" max="5" aria-label="Partidas até o próximo nível"></progress>
-            <span id="lobby-level-count">0/5</span>
-            <span class="level-badge" id="lobby-level">1</span>
+  <main id="home-screen" class="cidade" aria-label="Ludo Rivals">
+    <div class="palco">
+      <header class="impact-status" aria-label="Seu perfil">
+        <button id="lobby-profile" class="impact-profile" data-open="profile" aria-label="Perfil e progresso">
+          <span class="lobby-avatar" id="lobby-avatar"><img id="lobby-photo" src="./assets/avatar-adventurer.webp" alt=""></span>
+          <span class="level-info">
+            <strong id="lobby-player">Você</strong>
+            <span class="impact-level level-meter">
+              <progress id="lobby-progress" value="0" max="5" aria-label="Partidas até o próximo nível"></progress>
+              <span id="lobby-level-count">0/5</span>
+              <span class="level-badge" id="lobby-level">1</span>
+            </span>
           </span>
-        </span>
-      </button>
-      <button id="lobby-wallet" class="lobby-coins" data-open="shop" aria-label="Loja, saldo de 120 fichas">
-        <img src="./assets/lobby-coin.webp" alt="">
-        <span id="lobby-balance">120</span>
-      </button>
-    </header>
-
-    <nav class="lobby-modes" aria-label="Formas de jogar">
-      <button class="lobby-mode online-choice" data-open="online">
-        <img src="./assets/lobby-online.webp" alt=""><span><strong>Online</strong><small>Salas com código</small></span>
-      </button>
-      <button class="lobby-mode ranked-choice" data-open="ranked">
-        <img src="./assets/lobby-ranked.webp" alt=""><span><strong>Ranqueada</strong><small>4 jogadores</small></span>
-      </button>
-      <button class="lobby-mode events-choice" data-open="events">
-        <img src="./assets/lobby-trophy.webp" alt=""><span><strong>Torneio</strong></span>
-      </button>
-    </nav>
-    <section id="league-stage" class="league-stage" data-tier="bronze" aria-labelledby="home-title">
-      <span class="league-kicker">Liga ranqueada</span>
-      <button id="league-emblem-button" class="league-emblem-button" data-open="leagues" aria-label="Ver divisões da ranqueada">
-        <img id="league-emblem" src="./assets/league-bronze.webp?v=107" alt="" width="296" height="296">
-      </button>
-      <div class="league-summary">
-        <h1 id="home-title" tabindex="-1">Bronze</h1>
-        <span id="league-points" class="league-points">1.000 pts</span>
-        <div class="league-progress">
+        </button>
+        <button id="lobby-wallet" class="impact-coins" data-open="shop" aria-label="Loja, saldo de 120 fichas">
+          <i class="arena-icon ico-5" aria-hidden="true"></i>
+          <span id="lobby-balance">120</span>
+        </button>
+        <button id="social-link" data-open="friends" aria-label="Abrir amigos" title="Amigos"><i class="arena-icon ico-11" aria-hidden="true"></i><span>Amigos</span><b id="friend-count" hidden></b></button>
+      </header>
+      <nav class="lobby-modes" aria-label="Formas de jogar">
+        <button class="atalho online-choice" data-open="online">
+          <i class="arena-icon ico-7" aria-hidden="true"></i><span><strong>Online</strong><small>Salas com código</small></span>
+        </button>
+        <button class="atalho ranked-choice" data-open="ranked">
+          <i class="arena-icon ico-8" aria-hidden="true"></i><span><strong>Ranqueada</strong><small>4 jogadores</small></span>
+        </button>
+        <button class="atalho events-choice" data-open="events">
+          <i class="arena-icon ico-9" aria-hidden="true"></i><span><strong>Torneio</strong></span>
+        </button>
+      </nav>
+      <section id="league-stage" class="centro" data-tier="bronze" aria-labelledby="home-title">
+       <span class="league-kicker"></span>
+       <button id="league-emblem-button" data-open="leagues" aria-label="Ver divisões">
+         <i class="brilho a"></i><i class="brilho b"></i><i class="brilho c"></i><i class="brilho d"></i>
+         <img id="league-emblem" src="./assets/league-bronze.webp" alt="">
+       </button>
+       <div class="nivel">
+         <div class="titulo-liga"><h1 id="home-title" tabindex="-1">Bronze</h1></div>
+         <span id="league-points">1.000 pts</span>
+         <div class="progresso">
           <progress id="league-progress-bar" max="100" value="0" aria-label="Progresso para a próxima liga"></progress>
           <span id="league-next">Faltam 100 pts para Prata</span>
-        </div>
-      </div>
-    </section>
-
-    <div class="lobby-actions">
-      <div class="lobby-play-row">
-        <button class="btn btn-gold lobby-play" data-open="setup">Nova partida</button>
-        <button class="btn lobby-help" data-open="rules" aria-label="Abrir o livro de regras">
-          <img src="./assets/lobby-book.webp" alt=""><span>Regras</span>
-        </button>
-      </div>
-      <button id="resume-match" class="btn lobby-resume" data-action="show-match" hidden>Continuar partida</button>
+         </div>
+       </div>
+      </section>
+      <button id="resume-match" class="retomar" data-action="show-match" hidden>Continuar partida</button>
+      <button class="jogar" data-open="setup" aria-label="Nova partida"><span>Nova partida</span></button>
+      <button class="regulamento" data-open="rules"><i class="arena-icon ico-12" aria-hidden="true"></i><span>Regras</span></button>
+      <nav class="lobby-dock impact-nav" aria-label="Menu do jogo">
+        <button data-open="shop" aria-label="Abrir a loja" aria-pressed="false"><i class="arena-icon ico-0" aria-hidden="true"></i><span>Loja</span></button>
+        <button data-open="catalog" aria-label="Abrir o catálogo de cartas" aria-pressed="false"><i class="arena-icon ico-1" aria-hidden="true"></i><span>Cartas</span></button>
+        <button data-action="show-home" aria-pressed="true"><i class="arena-icon ico-2" aria-hidden="true"></i><span>Início</span></button>
+        <button data-open="ranking" aria-label="Abrir o ranking" aria-pressed="false"><i class="arena-icon ico-3" aria-hidden="true"></i><span>Ranking</span></button>
+        <button data-open="settings" aria-label="Ajustes"><i class="arena-icon ico-4" aria-hidden="true"></i><span>Ajustes</span></button>
+      </nav>
     </div>
-
-    <nav class="lobby-dock" aria-label="Menu do jogo">
-      <button data-open="shop" aria-label="Abrir a loja" aria-pressed="false"><img src="./assets/lobby-shop.webp" alt=""><span>Loja</span></button>
-      <button data-open="catalog" aria-label="Abrir o catálogo de cartas" aria-pressed="false"><img src="./assets/lobby-cards.webp" alt=""><span>Cartas</span></button>
-      <button data-action="show-home" aria-pressed="true"><img src="./assets/lobby-home.webp" alt=""><span>Início</span></button>
-      <button data-open="ranking" aria-label="Abrir o ranking" aria-pressed="false"><img src="./assets/lobby-trophy.webp" alt=""><span>Ranking</span></button>
-      <button data-open="settings" aria-label="Abrir configurações" aria-pressed="false"><img src="./assets/lobby-gear.webp" alt=""><span>Ajustes</span></button>
-    </nav>
   </main>
   <main id="match-screen" class="shell" hidden>
     <header class="match-head">
-      <div>
-        <button type="button" id="cup-score" data-action="cup-score" hidden></button>
-        <p id="match-kind">PARTIDA LOCAL</p>
-        <h1 id="match-title" tabindex="-1">Mesa de jogo</h1>
-      </div>
-      <div class="match-actions">
-        <button id="pause-local" type="button" class="btn match-control" data-action="pause-local" aria-label="Salvar e voltar ao início" title="Salvar e voltar ao início">
-          <img src="./assets/icons/pause.webp" alt="">
-        </button>
-        <button type="button" class="btn match-control" data-open="settings" aria-label="Configurações">
-          <img src="./assets/ui-4.webp" alt="">
-        </button>
-        <button type="button" class="btn match-control" data-action="leave" aria-label="Sair">
-          <img src="./assets/icons/open-door.webp" alt="">
-        </button>
-      </div>
+      <button id="pause-local" type="button" class="voltar" data-action="pause-local" aria-label="Salvar e voltar ao início" title="Salvar e voltar ao início">
+        <svg aria-hidden="true" viewBox="0 0 36 32"><path d="M16 3 2 16l14 13v-8h17V11H16Z" stroke-linejoin="round" stroke="#061332" stroke-width="3" fill="white"/></svg>
+      </button>
+      <button class="modo" data-open="rules" aria-label="Ver regras desta partida" type="button">
+        <i id="mesa-simbolo" class="arena-icon ico-20" aria-hidden="true"></i>
+        <span><b id="match-title" tabindex="-1">Turbo</b><span id="round"></span><span id="match-kind"></span></span>
+      </button>
+      <button type="button" id="cup-score" data-action="cup-score" hidden></button>
+      <button type="button" id="mode-chip" hidden></button>
+      <button type="button" id="mesa-total" data-open="players">
+        <i class="arena-icon ico-11" aria-hidden="true"></i><b></b>
+      </button>
+      <button type="button" class="ajuste" data-open="settings" aria-label="Configurações"><i class="arena-icon ico-4" aria-hidden="true"></i></button>
+      <button type="button" class="sair" data-action="leave" aria-label="Sair da partida"><i class="arena-icon ico-28" aria-hidden="true"></i></button>
     </header>
     <div class="arena">
+      <div aria-hidden="true" class="raios"></div>
       <section class="board-panel" aria-label="Tabuleiro">
-        <div class="board-top">
-          <button type="button" id="mode-chip" class="chip"><span data-icon="bolt"></span> Modo Turbo</button>
-          <span id="round" class="board-round">RODADA 1</span>
-        </div>
+        <div class="placares" id="norte"></div>
         <div class="board-stage">
           <div class="board-frame">
             <canvas id="board-art" width="1254" height="1254" role="img" aria-label="Casas e bases do tabuleiro"></canvas>
@@ -127,62 +125,67 @@
             <div id="board-emojis" aria-live="polite"></div>
           </div>
         </div>
+        <div class="placares" id="sul"></div>
         <div class="board-key" id="board-key"></div>
         <div id="pair-bar" role="group" aria-label="Ações da dupla" hidden></div>
       </section>
       <section id="turn-card" class="turn-card" aria-live="polite"></section>
       <nav class="table-tools" aria-label="Menu da mesa">
         <button type="button" id="table-hand" class="table-tool" data-open="hand" aria-haspopup="dialog" aria-controls="dialog" aria-expanded="false">
-          <span class="table-tool-icon"><img src="./assets/icons/table-cards.webp" alt=""></span>
+          <span class="table-tool-icon"><i class="arena-icon ico-1" aria-hidden="true"></i></span>
           <span class="table-tool-label">Cartas</span>
           <span id="hand-count" class="table-card-count" aria-hidden="true" hidden></span>
         </button>
         <button type="button" class="table-tool" data-open="players" aria-haspopup="dialog" aria-controls="dialog" aria-expanded="false">
-          <span class="table-tool-icon"><img src="./assets/icons/table-players.webp" alt=""></span>
+          <span class="table-tool-icon"><i class="arena-icon ico-11" aria-hidden="true"></i></span>
           <span class="table-tool-label">Jogadores</span>
         </button>
         <button type="button" class="table-tool" data-open="activity" aria-haspopup="dialog" aria-controls="dialog" aria-expanded="false">
-          <span class="table-tool-icon"><img src="./assets/icons/table-activity.webp" alt=""></span>
+          <span class="table-tool-icon"><i class="arena-icon ico-30" aria-hidden="true"></i></span>
           <span class="table-tool-label">Atividade</span>
         </button>
         <button type="button" class="table-tool" data-open="emojis" aria-haspopup="dialog" aria-controls="dialog" aria-expanded="false">
-          <span class="table-tool-icon"><img src="./assets/icons/table-emojis.webp" alt=""></span>
+          <span class="table-tool-icon"><i class="arena-icon ico-22" aria-hidden="true"></i></span>
           <span class="table-tool-label">Emojis</span>
         </button>
       </nav>
     </div>
   </main>
   <dialog id="dialog" class="dialog" aria-labelledby="dialog-title">
+    <div id="arena-market"></div>
+    <div id="rivals-menu" hidden></div>
     <div class="dialog-layout">
       <header id="dialog-head"></header>
+      <button id="impact-wallet" class="impact-coins" data-open="shop" hidden><i class="arena-icon ico-5" aria-hidden="true"></i><span></span></button>
       <button id="back-dialog" type="button" aria-label="Voltar" title="Voltar" hidden>
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 6 5 16l10 10m-9-10h21" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <button id="close-dialog" type="button" class="close" aria-label="Fechar" title="Fechar"><img src="./assets/popup-close.webp" alt=""></button>
+      <button id="close-dialog" type="button" class="close" aria-label="Fechar" title="Fechar"></button>
       <div class="dialog-cover">
         <div class="dialog-frame">
           <div id="dialog-body" class="dialog-body"></div>
         </div>
-        <span class="popup-trim" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+
       </div>
+      <nav id="impact-nav" class="impact-nav" aria-label="Menu do jogo" hidden></nav>
     </div>
   </dialog>
-  <dialog id="orientation-notice" aria-labelledby="orientation-title" aria-describedby="orientation-hint">
-    <div class="orientation-mark" aria-hidden="true"><span></span><b>↻</b></div>
+  <dialog class="impact-mini" id="orientation-notice" aria-labelledby="orientation-title" aria-describedby="orientation-hint">
+    <i class="impact-crest" aria-hidden="true"><i class="arena-icon ico-29"></i></i>
     <h2 id="orientation-title" tabindex="-1" autofocus>Gire o celular</h2>
-    <p id="orientation-hint">Jogue com a tela na vertical.</p>
+    <p id="orientation-hint">Jogue com a tela na vertical.</p><img src="./assets/popup-square.webp" alt="">
   </dialog>
-  <dialog id="life-choice" aria-labelledby="life-title">
-    <h2 id="life-title">Escolha um peão</h2><form method="dialog"></form>
+  <dialog class="impact-mini" id="life-choice" aria-labelledby="life-title">
+    <i class="impact-crest" aria-hidden="true"><i class="arena-icon ico-26"></i></i><h2 id="life-title">Escolha um peão</h2><form method="dialog"></form>
   </dialog>
-  <dialog id="replace-save" aria-labelledby="replace-title">
-    <h2 id="replace-title">Começar de novo?</h2>
+  <dialog class="impact-mini" id="replace-save" aria-labelledby="replace-title">
+    <i class="impact-crest" aria-hidden="true"><i class="arena-icon ico-27"></i></i><h2 id="replace-title">Começar de novo?</h2>
     <p>A nova partida vai substituir a que você salvou neste dispositivo.</p>
     <form method="dialog"><button class="btn btn-green" value="cancel" autofocus>Voltar</button>
       <button class="btn btn-gold" value="new">Substituir</button></form>
   </dialog>
-  <dialog id="team-panel" aria-labelledby="team-heading"></dialog>
+  <dialog class="impact-mini" id="team-panel" aria-labelledby="team-heading"></dialog>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="./app.js?v=120"></script>
+  <script type="module" src="./app.js?v=129"></script>
 </body>
 </html>

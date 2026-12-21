@@ -1,0 +1,203 @@
+/* Início • a área útil exclui o recorte da câmera e a barra de gestos. */
+#home-screen.cidade{
+  height:100dvh;padding:var(--top-safe) 0 var(--bottom-safe);
+  background:linear-gradient(#0469ed 40%,#15214b 42%);--ink:#070f2c;
+  --borda:max(2px,.63cqw) solid var(--ink);
+  --sombra:0 min(1.08cqw,.57cqh) var(--ink),0 1.02cqh 1.1cqh #00368068;
+  --m:2.6cqw;--rod:10.1cqh;--jogar:76.65cqh;--retomar:0cqh;
+  --eixo:43.25cqh;--selo:min(58.6cqw,28.75cqh);--legenda:59.05cqh;--nome:min(11.1cqw,5.85cqh);
+}
+#home-screen.cidade .palco{
+  width:100%;flex:1;min-height:0;position:relative;isolation:isolate;overflow:hidden;container-type:size;
+  background:#087cf4 url("./assets/lobby-arena.webp") center / 100% 100% no-repeat;
+}
+#home-screen.cidade .palco button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#home-screen.cidade .palco button:active{scale:.965;filter:brightness(.94)}
+#home-screen.cidade .palco :is(.atalho,.jogar,.regulamento,.retomar):focus-visible{outline-offset:-5px}
+
+/* Perfil, nível e carteira */
+#home-screen.cidade .impact-status{
+  position:absolute;inset:1.7cqh var(--m) auto;display:flex;align-items:center;
+  height:9.3cqh;gap:2.9cqw;padding:0 1.85cqw 0 0;border:var(--borda);border-radius:3.8cqw;
+  background:linear-gradient(166deg,#ffffff0c 42%,transparent 42.4%),linear-gradient(110deg,#213e86,#101e56);
+  box-shadow:inset 0 .65cqw #688df96b,inset 0 -.8cqw #050b304d,0 .85cqw #030e2e;
+}
+#home-screen.cidade .impact-profile{flex:1;height:100%;overflow:visible;gap:2.5cqw;min-width:0}
+#home-screen.cidade .lobby-avatar{
+  flex:none;width:min(20cqw,10.4cqh);margin:0 0 0 -.8cqw;border:var(--borda);border-radius:3.9cqw;
+  box-shadow:0 .45cqw #091434,inset 0 .7cqw #69ecff;
+}
+#home-screen.cidade .lobby-avatar[data-frame=sapphire]{border-color:#72e5ff;box-shadow:0 0 0 2px #112757}
+#home-screen.cidade .lobby-avatar[data-frame=ruby]{border-color:#ff747e;box-shadow:0 0 0 2px #66143a}
+#home-screen.cidade .lobby-avatar[data-frame=amber]{border-color:#ffdf55;box-shadow:0 0 0 2px #552c03}
+#home-screen.cidade .level-info{flex:1;max-width:none;gap:.73cqh;align-self:center;padding:0 .3cqw .45cqh}
+#home-screen.cidade #lobby-player{
+  font:700 min(5.7cqw,2.95cqh)/1 var(--heading);white-space:nowrap;padding:0 .4cqw .25cqh;
+  text-transform:none;-webkit-text-stroke:.13em #0b1743;text-shadow:0 .085em #060d2a;
+}
+#home-screen.cidade .impact-level{height:min(5.4cqw,2.85cqh);margin:0 0 0 .7cqw;border:2px solid #061235;background:#25417a}
+#home-screen.cidade :is(#lobby-progress,#lobby-level-count){display:block}
+#home-screen.cidade #lobby-level-count{font:700 min(3.9cqw,2.1cqh)/1 var(--heading);color:white;padding-left:5.7cqw;text-shadow:0 .08em #040c2a}
+#home-screen.cidade .level-badge{
+  left:-.9cqw;top:50%;width:min(9.1cqw,4.7cqh);height:min(9.7cqw,5cqh);color:#fff;
+  font-size:min(4.8cqw,2.56cqh);text-shadow:0 .08em #004ca1;filter:drop-shadow(0 .2cqh #0a174d);
+}
+#home-screen.cidade .level-badge.high-level{font-size:min(3.2cqw,1.8cqh)}
+#home-screen.cidade .impact-coins{
+  position:relative;flex:none;min-height:0;height:min(9cqw,4.9cqh);min-width:19.7cqw;max-width:27cqw;
+  border-radius:2cqw;margin-left:3.9cqw;background:#050e2f;gap:.9cqw;padding:0 2.1cqw 0 0;
+  font-size:min(5.63cqw,3.16cqh);text-shadow:0 .09em #010b24;box-shadow:inset 0 .55cqw #030924,0 .36cqw #ffffff1c;
+}
+#home-screen.cidade .impact-coins:after{
+  content:"";position:absolute;right:calc(100% + 3.9cqw);top:-18%;bottom:-18%;width:.4cqw;
+  background:#7ca8ff82;box-shadow:.33cqw 0 #041849;
+}
+#home-screen.cidade .impact-coins .arena-icon{width:min(10cqw,5.5cqh);margin-left:-2.5cqw}
+#home-screen.cidade #lobby-balance.large-balance{font-size:min(3.9cqw,2cqh);letter-spacing:-.04em}
+#home-screen.cidade #social-link{
+  position:relative;flex:none;display:grid;place-items:center;width:max(10.8cqw,39px);min-height:min(40px,8.6cqh);
+  height:min(10.8cqw,5.9cqh);background:linear-gradient(#56cfff 8%,#168aff 9% 82%,#1157c5 83%);
+  border:var(--borda);border-radius:2.25cqw;box-shadow:0 .62cqw #050e2f;
+}
+#home-screen.cidade #social-link .arena-icon{width:81%;margin-bottom:.5cqw}
+#home-screen.cidade #social-link span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#home-screen.cidade #friend-count{
+  position:absolute;right:-21%;top:-23%;font-size:3.6cqw;background:#ff2148;color:white;border:2px solid var(--ink);
+  padding:.7cqw;line-height:1;border-radius:20px;min-width:6.2cqw;text-shadow:none;-webkit-text-stroke:0;
+}
+
+/* As ilustrações antigas ficam restritas ao início. Os demais menus usam seu próprio atlas. */
+#home-screen.cidade .palco .arena-icon:before{inset:0;background:var(--imagem,var(--art)) center / contain no-repeat}
+#home-screen.cidade .ico-0{--imagem:url("./assets/lobby-shop.webp")}
+#home-screen.cidade .ico-1{--imagem:url("./assets/lobby-cards.webp")}
+#home-screen.cidade .ico-2{--imagem:url("./assets/lobby-home.webp")}
+#home-screen.cidade :is(.ico-3,.ico-9){--imagem:url("./assets/lobby-trophy.webp")}
+#home-screen.cidade .ico-4{--imagem:url("./assets/lobby-gear.webp")}
+#home-screen.cidade .ico-5{--imagem:url("./assets/lobby-coin.webp")}
+#home-screen.cidade .ico-7{--imagem:url("./assets/lobby-online.webp")}
+#home-screen.cidade .ico-8{--imagem:url("./assets/lobby-ranked.webp")}
+#home-screen.cidade .ico-12{--imagem:url("./assets/lobby-book.webp")}
+#home-screen.cidade .palco :is(.ico-10,.ico-11,.ico-14):before{inset:var(--cut);background:var(--art) var(--pos) / var(--dim) no-repeat}
+#home-screen.cidade #social-link[data-open=friends] .arena-icon:before{
+  inset:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke='%2306143b' stroke-width='2.5' stroke-linejoin='round'%3E%3Cg fill='%239aefff'%3E%3Cpath d='M18 32v-4c0-12 20-12 20 0v4z'/%3E%3Ccircle cx='28' cy='12.7' r='6.3'/%3E%3C/g%3E%3Cg fill='white'%3E%3Cpath d='M2 35v-5c0-13.5 24-13.5 24 0v5z'/%3E%3Ccircle cx='14' cy='12' r='8.3'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Ações com uma face iluminada, borda escura e relevo curto. */
+#home-screen.cidade .palco :is(.atalho,.jogar,.retomar,.regulamento){
+  display:flex;align-items:center;justify-content:center;min-height:0;isolation:isolate;
+  position:relative;border:var(--borda);border-radius:3.4cqw;box-shadow:var(--sombra);
+  background:linear-gradient(171deg,#ffffff2a 0 37%,transparent 38%),
+    linear-gradient(var(--luz) 0 6%,var(--topo) 7%,var(--base) 84%,var(--pe) 85% 100%);
+  text-shadow:0 .095em var(--ink);-webkit-text-stroke:.15em var(--ink);paint-order:stroke fill;
+}
+#home-screen.cidade .palco :is(.atalho,.regulamento){--luz:#c3f9ff;--topo:#31c4ff;--base:#0979f3;--pe:#074ac2}
+#home-screen.cidade .palco .atalho.ranked-choice{--luz:#f3dcff;--topo:#b07cff;--base:#7040e9;--pe:#44219f;order:initial;width:auto;height:auto;margin:0}
+#home-screen.cidade .palco .atalho.events-choice{--luz:#fffaaa;--topo:#ffca31;--base:#ff9414;--pe:#ce550b}
+#home-screen.cidade .lobby-modes{
+  position:absolute;inset:13.25cqh var(--m) auto;margin:0;z-index:1;
+  display:grid;grid-template-columns:1fr 1.04fr 1fr;gap:1.75cqw;height:11.85cqh;
+}
+#home-screen.cidade .palco .atalho{
+  flex-direction:column;min-width:0;padding:0 0 .52cqh;gap:.47cqh;
+  font-size:min(4.97cqw,2.69cqh);line-height:1;
+}
+#home-screen.cidade .atalho .arena-icon{width:min(14cqw,6.36cqh);filter:drop-shadow(0 .32cqh #1b064449)}
+#home-screen.cidade .atalho .ico-8{width:min(15.8cqw,7.06cqh);margin-block:-.3cqh}
+#home-screen.cidade .atalho .ico-9{width:min(15cqw,6.95cqh);margin-block:-.25cqh}
+#home-screen.cidade .atalho small{display:none}
+#home-screen.cidade .atalho strong{display:block;font-size:inherit;transform:skew(-4deg)}
+#home-screen.cidade .palco :is(.jogar,.regulamento){position:absolute;top:var(--jogar);height:10.1cqh}
+#home-screen.cidade .palco .jogar{
+  left:3.5cqw;width:65.2cqw;font-size:min(8.3cqw,4.65cqh);
+  --luz:#fffdda;--topo:#ffec57;--base:#ffca10;--pe:#f28a0a;
+}
+#home-screen.cidade .jogar span{transform:skew(-5deg);line-height:1;padding-bottom:.92cqh}
+#home-screen.cidade .palco .regulamento{right:3.5cqw;width:25.4cqw;flex-direction:column;gap:.36cqh;--topo:#49dcff;--base:#049ff4;--pe:#0468c5}
+#home-screen.cidade .regulamento i{width:min(14.3cqw,6.8cqh);margin:-1cqh 0 -.67cqh}
+#home-screen.cidade .regulamento span{font-size:min(4.76cqw,2.42cqh);line-height:1;padding-bottom:.58cqh;transform:skew(-4deg)}
+/* Patente central e as duas medidas de progresso são independentes. */
+#home-screen.cidade .centro{display:contents}
+#home-screen.cidade .league-kicker{display:none}
+#home-screen.cidade #league-emblem-button{
+  position:absolute;isolation:isolate;left:50%;top:var(--eixo);width:var(--selo);height:var(--selo);
+  translate:-50% -50%;display:grid;place-items:center;
+}
+#home-screen.cidade #league-emblem{
+  display:block;width:100%;height:100%;max-height:var(--selo);object-fit:contain;
+  filter:drop-shadow(0 .72cqw #05172eaf) drop-shadow(0 1.45cqw 1.45cqw #00328378);
+}
+#home-screen.cidade #league-emblem-button:before,#home-screen.cidade #league-emblem-button:after{
+  position:absolute;content:"";inset:-22%;z-index:-2;pointer-events:none;
+  background:radial-gradient(closest-side,#fffbd6 18%,#99ffffa6 46%,#4edfff46 65%,transparent);
+}
+#home-screen.cidade #league-emblem-button:after{
+  inset:-34%;z-index:-1;mask-image:radial-gradient(closest-side,#000 10%,transparent 96%);
+  background:repeating-conic-gradient(from 9deg,#ffffffe0 0 7deg,transparent 7.4deg 24deg);opacity:.44;
+}
+#home-screen.cidade .brilho{position:absolute;background:white;width:8%;aspect-ratio:1;clip-path:polygon(50% 0,60% 38%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 38%);pointer-events:none}
+.brilho.a{left:3%;top:17%}.brilho.b{right:6%;top:10%;scale:.78}.brilho.c{right:1%;bottom:15%;scale:1.16}.brilho.d{left:12%;bottom:5%;scale:.62}
+#home-screen.cidade .nivel{
+  position:absolute;top:var(--legenda);left:50%;translate:-50%;
+  display:flex;align-items:center;flex-direction:column;gap:.42cqh;width:max-content;max-width:98%;pointer-events:none;
+}
+#home-screen.cidade #home-title{
+  margin:0;font:700 var(--nome)/1 var(--heading);color:white;transform:skew(-5deg);
+  text-align:center;-webkit-text-stroke:.151em var(--ink);text-shadow:0 .105em var(--ink);
+}
+#home-screen.cidade #league-points{margin:0;font-size:min(5.72cqw,3.04cqh);line-height:1.03;-webkit-text-stroke:.14em var(--ink);text-shadow:0 .085em var(--ink);text-transform:none}
+#home-screen.cidade .progresso{display:grid;gap:.82cqh;align-items:center;text-align:center;margin-top:.5cqh}
+#home-screen.cidade #league-next{font:700 min(4cqw,2.13cqh)/1.05 var(--heading);color:white;-webkit-text-stroke:.15em var(--ink);paint-order:stroke fill;text-shadow:0 .095em var(--ink)}
+#home-screen.cidade #league-progress-bar{
+  appearance:none;display:block;background:#223867;width:55cqw;height:min(4.46cqw,2.3cqh);
+  border:max(1.5px,.4cqw) solid #cef6ff;border-radius:4cqw;overflow:hidden;
+  box-shadow:0 0 0 max(2px,.52cqw) #0a1b4b,0 .85cqw #091a4b;padding:0;margin:auto;
+}
+#league-progress-bar::-webkit-progress-bar{background:linear-gradient(#102458,#334a81)}
+#league-progress-bar::-webkit-progress-value{border-radius:4cqw;background:linear-gradient(#d0ff80 0 26%,#80ed37 28% 75%,#43ba1c 76%)}
+#league-progress-bar::-moz-progress-bar{border-radius:4cqw;background:linear-gradient(#d0ff80 0 26%,#80ed37 28% 75%,#43ba1c 76%)}
+
+/* Rodapé */
+#home-screen.cidade .impact-nav{
+  position:absolute;inset:auto 0 0;width:100%;padding:0;height:var(--rod);margin:0;
+  border-top:2px solid #ffdd59;box-shadow:0 -.48cqw #0a133a;background:linear-gradient(#343d6e,#1a2046);
+}
+#home-screen.cidade .impact-nav button{
+  font-size:min(4.03cqw,2.17cqh);gap:.6cqh;
+  box-shadow:inset 1px 0 #7680b45c,inset -2px 0 #0a102e;
+}
+#home-screen.cidade .impact-nav button .arena-icon{
+  width:min(11.6cqw,5.95cqh);height:min(10.1cqw,5.07cqh);
+  filter:drop-shadow(0 .3cqh #0005);
+}
+#home-screen.cidade .impact-nav button[aria-pressed=true]{color:white}
+#home-screen.cidade .impact-nav button[aria-pressed=true]:before{
+  inset:-2px 0 0;transform:none;border:0;border-inline:2px solid #111537;
+  background:linear-gradient(162deg,#fff4 0 42%,transparent 43%),linear-gradient(#fff7a2 3%,#ffdd2a 4%,#ffa915 100%);
+}
+#home-screen.cidade .impact-nav [data-action=show-home] .arena-icon{
+  position:absolute;top:-2.23cqh;width:min(15.3cqw,7.9cqh);height:min(16.8cqw,8.62cqh);translate:none;scale:1;
+}
+#home-screen.cidade .impact-nav [data-action=show-home] span{margin-top:calc(min(10.1cqw,5.07cqh) + .6cqh)}
+
+/* Em partidas salvas, abrir espaço entre a patente e as ações. */
+#home-screen.cidade .palco:has(.retomar:not([hidden])){
+  --eixo:39.55cqh;--selo:min(49cqw,23.8cqh);--legenda:52.3cqh;--nome:min(8.6cqw,4.58cqh);
+  --retomar:8.2cqh;
+}
+#home-screen.cidade .palco:has(.retomar:not([hidden])) .progresso{gap:.69cqh;margin-top:.38cqh}
+#home-screen.cidade .palco:has(.retomar:not([hidden])) .lobby-modes{top:12.9cqh;height:11.1cqh}
+#home-screen.cidade .palco:has(.retomar:not([hidden])) .atalho .arena-icon{width:min(12.35cqw,6cqh)}
+#home-screen.cidade .palco button.retomar{
+  position:absolute;left:3.5cqw;width:93cqw;gap:2cqw;--luz:#ebffad;--topo:#a0eb38;--base:#58c527;--pe:#31861f;
+  top:calc(var(--jogar) - var(--retomar));height:calc(var(--retomar) - 1.8cqh);font-size:min(5.55cqw,3cqh);
+}
+#home-screen.cidade .retomar span{
+  font:800 min(3.8cqw,2.3cqh)/1 Nunito,sans-serif;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:57%;-webkit-text-stroke:0;text-transform:none;
+}
+@media(prefers-reduced-motion:no-preference){
+  .cidade .brilho{animation:reflexo 3.7s ease-in-out infinite}
+  .cidade .brilho.b,.cidade .brilho.c{animation-delay:-1.83s}
+}
+@keyframes reflexo{0%,100%{opacity:.42;transform:scale(.65)}48%{opacity:1;transform:scale(1.1)}}

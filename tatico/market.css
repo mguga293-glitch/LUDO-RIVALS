@@ -1,0 +1,124 @@
+.arena-icon{display:inline-block;flex:none;position:relative;aspect-ratio:1;width:1.25em;vertical-align:middle;pointer-events:none}
+.arena-icon::before{content:"";position:absolute;inset:var(--cut);background:var(--art) var(--pos) / var(--dim) no-repeat}
+.ico-0{--art:url("./assets/arena/arena1.png");--pos:1.56740% 3.57508%;--dim:422.2222% 456.0000%;--cut:3.7037% 0.0000%}
+.ico-1{--art:url("./assets/arena/arena1.png");--pos:33.57895% 2.88066%;--dim:412.5000% 444.6809%;--cut:3.6184% 0.0000%}
+.ico-2{--art:url("./assets/arena/arena1.png");--pos:66.14256% 2.97436%;--dim:418.0000% 449.4624%;--cut:3.5000% 0.0000%}
+.ico-3{--art:url("./assets/arena/arena1.png");--pos:99.57356% 2.78638%;--dim:396.8354% 440.0000%;--cut:4.9051% 0.0000%}
+.ico-4{--art:url("./assets/arena/arena1.png");--pos:1.56576% 34.66387%;--dim:423.6486% 415.2318%;--cut:0.0000% 0.9934%}
+.ico-5{--art:url("./assets/arena/arena1.png");--pos:33.61082% 34.87395%;--dim:427.9863% 415.2318%;--cut:0.0000% 1.4901%}
+.ico-6{--art:url("./assets/arena/arena1.png");--pos:65.47862% 34.10771%;--dim:461.0294% 408.4691%;--cut:0.0000% 5.7003%}
+.ico-7{--art:url("./assets/arena/arena1.png");--pos:99.89177% 34.20502%;--dim:380.0000% 420.8054%;--cut:4.8485% 0.0000%}
+.ico-8{--art:url("./assets/arena/arena1.png");--pos:2.46914% 67.29758%;--dim:444.6809% 413.8614%;--cut:0.0000% 3.4653%}
+.ico-9{--art:url("./assets/arena/arena1.png");--pos:33.19012% 67.05142%;--dim:388.2353% 416.6113%;--cut:3.4056% 0.0000%}
+.ico-10{--art:url("./assets/arena/arena1.png");--pos:66.42183% 66.98212%;--dim:416.6113% 413.8614%;--cut:0.0000% 0.3300%}
+.ico-11{--art:url("./assets/arena/arena1.png");--pos:99.25926% 66.90947%;--dim:405.8252% 427.9863%;--cut:2.5890% 0.0000%}
+.ico-12{--art:url("./assets/arena/arena1.png");--pos:0.10730% 98.98580%;--dim:389.4410% 467.9104%;--cut:8.3851% 0.0000%}
+.ico-13{--art:url("./assets/arena/arena1.png");--pos:33.92670% 99.17441%;--dim:419.3980% 440.0000%;--cut:2.3411% 0.0000%}
+.ico-14{--art:url("./assets/arena/arena1.png");--pos:65.50308% 100.00000%;--dim:447.8571% 412.5000%;--cut:0.0000% 3.9474%}
+.ico-15{--art:url("./assets/arena/arena1.png");--pos:99.78378% 98.57579%;--dim:381.1550% 462.7306%;--cut:8.8146% 0.0000%}
+.ico-16{--art:url("./assets/arena/arena2.png");--pos:2.69151% 3.03030%;--dim:435.4167% 422.2222%;--cut:0.0000% 1.5152%}
+.ico-17{--art:url("./assets/arena/arena2.png");--pos:33.54565% 6.33663%;--dim:401.9231% 513.9344%;--cut:10.8974% 0.0000%}
+.ico-18{--art:url("./assets/arena/arena2.png");--pos:66.14256% 3.02083%;--dim:418.0000% 426.5306%;--cut:1.0000% 0.0000%}
+.ico-19{--art:url("./assets/arena/arena2.png");--pos:97.79874% 2.61780%;--dim:418.0000% 419.3980%;--cut:0.1667% 0.0000%}
+.ico-20{--art:url("./assets/arena/arena2.png");--pos:4.61847% 34.45026%;--dim:486.0465% 419.3980%;--cut:0.0000% 6.8562%}
+.ico-21{--art:url("./assets/arena/arena2.png");--pos:32.91005% 34.85952%;--dim:405.8252% 427.9863%;--cut:2.5890% 0.0000%}
+.ico-22{--art:url("./assets/arena/arena2.png");--pos:65.61181% 34.45026%;--dim:409.8039% 419.3980%;--cut:1.1438% 0.0000%}
+.ico-23{--art:url("./assets/arena/arena2.png");--pos:98.93617% 34.17989%;--dim:399.3631% 405.8252%;--cut:0.7962% 0.0000%}
+.ico-24{--art:url("./assets/arena/arena2.png");--pos:0.64240% 66.42183%;--dim:391.8750% 416.6113%;--cut:2.9687% 0.0000%}
+.ico-25{--art:url("./assets/arena/arena2.png");--pos:34.16149% 66.28151%;--dim:435.4167% 415.2318%;--cut:0.0000% 2.3179%}
+.ico-26{--art:url("./assets/arena/arena2.png");--pos:64.48413% 66.31799%;--dim:509.7561% 420.8054%;--cut:0.0000% 8.7248%}
+.ico-27{--art:url("./assets/arena/arena2.png");--pos:99.57311% 66.35121%;--dim:395.5836% 413.8614%;--cut:2.2082% 0.0000%}
+.ico-28{--art:url("./assets/arena/arena2.png");--pos:2.39334% 99.79014%;--dim:427.9863% 416.6113%;--cut:0.0000% 1.3289%}
+.ico-29{--art:url("./assets/arena/arena2.png");--pos:33.54430% 99.46865%;--dim:409.8039% 400.6390%;--cut:0.0000% 1.1182%}
+.ico-30{--art:url("./assets/arena/arena2.png");--pos:65.11868% 99.14984%;--dim:440.0000% 400.6390%;--cut:0.0000% 4.4728%}
+.ico-31{--art:url("./assets/arena/arena2.png");--pos:98.39572% 99.78746%;--dim:393.1034% 400.6390%;--cut:0.9404% 0.0000%}
+.lobby-coins .arena-icon{width:9.5cqi;z-index:1}
+.lobby-help .arena-icon,.lobby-dock .arena-icon{width:10cqi}
+.lobby-dock [aria-pressed=true] .arena-icon{position:absolute;top:-3.4cqi;width:14cqi}
+.lobby-mode .arena-icon{width:12cqi}
+#arena-market{display:none}
+#dialog[data-panel="shop"]{position:fixed;inset:0;width:min(100%,540px);height:100dvh;max-height:100dvh;max-width:none;margin:auto;overflow:hidden;padding:0;color:white;background:#082459;box-shadow:0 0 80px #01052299;border:0;border-radius:0;--popup-exit:175ms}
+#dialog[data-panel="shop"]::backdrop{background:#041032dd}
+#dialog[data-panel="shop"]>.dialog-layout{display:none}
+#dialog[data-panel="shop"] #arena-market{
+  --edge:#060d23;--border:solid 2.5px var(--edge);
+  display:flex;flex-direction:column;position:absolute;inset:0;container-type:inline-size;isolation:isolate;
+  background:radial-gradient(ellipse at 40% 36%,#099ef1,#0964dd 56%,#15338f);
+  color:white;font:600 16px/1.15 var(--menu-font);text-align:left
+}
+#arena-market::before{content:"";position:absolute;inset:0;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='107' height='104' viewBox='0 0 107 104'%3E%3Cg fill='%23033590' opacity='.19'%3E%3Cpath d='M74 58h15l-10 13 10-2-21 24 5-17-10 3z'/%3E%3Crect width='25' height='25' x='5' y='15' rx='6' transform='rotate(-22 20 30)'/%3E%3C/g%3E%3Cg fill='%233792fa' opacity='.4'%3E%3Ccircle cx='12' cy='26' r='2.5'/%3E%3Ccircle cx='18' cy='29' r='2.5'/%3E%3Ccircle cx='25' cy='32' r='2.5'/%3E%3C/g%3E%3C/svg%3E")}
+#arena-market button{appearance:none;border:0;background:none;color:white;font:700 4.8cqi/1 var(--heading);letter-spacing:0;text-align:center;padding:0;touch-action:manipulation;transition:transform .1s}
+#arena-market button:focus-visible{outline:3px solid white;outline-offset:-4px}
+#arena-market button:active{transform:scale(.96)}
+#arena-market :is(h2,h3,.market-category,.market-tile strong,.market-cost,.market-buy,.market-back,.market-tabs span,[data-balance],.market-more){font-family:var(--heading);font-weight:700;line-height:1.02;paint-order:stroke fill;-webkit-text-stroke:.155em var(--edge);text-shadow:0 .09em var(--edge);text-transform:uppercase}
+#arena-market :is(h2,h3,.market-tile strong,.market-category,.market-tabs span){transform:skew(-6deg)}
+#arena-market .market-bar{display:flex;align-items:center;gap:3cqi;flex:none;padding:calc(2.5cqi + env(safe-area-inset-top)) 3.2cqi 3cqi;background:#102650;border-bottom:3px solid #050f2a;box-shadow:0 3px #07276588;z-index:2}
+#arena-market #market-title{display:flex;align-items:center;gap:1.7cqi;font-size:7.7cqi;outline:0}
+#market-title .arena-icon{transform:skew(6deg);width:10cqi}
+#arena-market .market-return,#arena-market .market-buy,#arena-market .market-back,#arena-market .market-cost{
+  display:inline-flex;justify-content:center;align-items:center;gap:1.5cqi;border:var(--border);border-radius:2cqi;background:linear-gradient(#6ee0ff 9%,#1da4fe 10% 78%,#0866dc 79%);box-shadow:0 .65cqi var(--edge)}
+#arena-market .market-return{width:12.5cqi;height:11cqi;min-height:39px}
+.market-return svg{width:65%;filter:drop-shadow(0 2px 0 #0a4d9b)}
+#arena-market [data-balance]{margin-left:auto;min-height:37px;display:flex;align-items:center;gap:1cqi;padding:0 2.8cqi 0 0;background:#050f27;border-radius:1.8cqi;font-size:6cqi}
+#arena-market [data-balance] .arena-icon{width:8cqi;margin-left:-2cqi}
+.market-scroll,.market-detail{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#69acff #0844a1;overscroll-behavior:contain;padding:3.5cqi 3.6cqi 7cqi}
+.market-slide{touch-action:pan-y pinch-zoom}
+#arena-market .market-tile,.market-popup{
+ position:relative;isolation:isolate;overflow:hidden;width:100%;border:var(--border);border-radius:2.6cqi;
+ box-shadow:0 1cqi 0 var(--edge),inset 0 .85cqi #ffffff47,inset 0 -1.1cqi #11133844;
+ background:radial-gradient(ellipse at 54% 47%,var(--sun),var(--shade) 80%);height:55cqi}
+.market-tile::before,.market-popup::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 9deg at 50% 41%,#ffffff24 0deg 11deg,transparent 11deg 28deg);z-index:-2}
+.market-tile::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#080a2a3d,#120c3699);clip-path:polygon(0 58%,100% 50%,100% 100%,0 100%)}
+.violet{--sun:#fa84ff;--shade:#6613db}.royal{--sun:#a1bdff;--shade:#1e33b9}.coral{--sun:#ffb948;--shade:#db1850}.lime{--sun:#9be65b;--shade:#009787}.amber{--sun:#ffe86e;--shade:#f26012}.aqua{--sun:#5efbff;--shade:#0175d6}
+#arena-market .market-feature{height:clamp(47cqi,30dvh,61cqi);display:block;background:radial-gradient(ellipse at 73% 51%,var(--sun),var(--shade) 76%)}
+.market-feature::before{background:repeating-conic-gradient(from 8deg at 73% 47%,#ffffff27 0deg 10deg,transparent 10deg 24deg)}
+.market-feature::after{clip-path:polygon(0 60%,64% 37%,36% 99%,0 100%);background:#1a083b47}
+.market-ribbon{position:absolute;left:0;top:6%;background:linear-gradient(to bottom,#ffe137 0 85%,#f1a50d 86%);font:700 4.1cqi/1 var(--heading);text-transform:uppercase;clip-path:polygon(0 0,100% 0,90% 100%,0 100%);color:#10112e;padding:1.25cqi 5cqi 1.6cqi 3cqi}
+.market-picture,.market-view{display:grid;place-items:center;position:absolute;inset:3% 0 45%}
+.market-picture>*{grid-area:1/1}
+.market-hero{display:block;aspect-ratio:1;background:url('./assets/arena/arena3.png') no-repeat 0 0/200% 200%;width:31cqi;filter:drop-shadow(0 .9cqi #11042759)}
+.hero-1{background-position:100% 0}.hero-2{background-position:0 100%}.hero-3{background-position:100% 100%}
+.market-feature .market-picture{inset:0 0 0 42%;display:flex;justify-content:center;align-items:center}
+.market-feature .market-hero{height:95%;width:auto;max-height:51cqi;transform:rotate(-3deg)}
+#arena-market .market-tile strong{position:absolute;left:4%;width:92%;top:59%;height:16%;display:grid;place-items:center;font-size:5cqi;line-height:.94}
+#arena-market .market-tile[data-look="shield-knight"] strong,#arena-market .market-tile[data-look="victory-stars"] strong{font-size:3.9cqi}
+.market-category{display:none}
+#arena-market .market-feature .market-category{display:block;position:absolute;top:32%;left:6%;font-size:4.8cqi;color:#a1f0ff}
+#arena-market .market-feature strong{top:44%;left:5.5%;width:auto;font-size:10.9cqi}
+#arena-market .market-cost{position:absolute;inset:auto 5% 5%;height:17.5%;font-size:5.1cqi;border-width:2px;background:linear-gradient(#e0ff84 9%,#88e232 10% 78%,#39a910 79%)}
+#arena-market .market-cost .arena-icon,#arena-market .market-buy .arena-icon{width:1.25em}
+#arena-market .market-feature .market-cost,#arena-market .market-buy{background:linear-gradient(#fff7a8 9%,#ffdc15 10% 78%,#ff9904 79%);font-size:6cqi;inset:auto 57% 9% 5%;height:21%}
+#arena-market .market-cost.wear{background:#122452;color:#ffdf37}
+#arena-market .market-cost.equip{background:linear-gradient(#80e4ff 10%,#199dfa 11% 77%,#044bb7 78%)}
+.market-paging{display:flex;justify-content:center;padding-top:1.5cqi}
+#arena-market .market-paging button{width:8.6cqi;height:7cqi;display:grid;place-items:center}
+.market-paging b{height:1.8cqi;width:5.9cqi;display:block;background:#09184e88;border-radius:2cqi}
+.market-paging [aria-pressed=true] b{background:#ffeb44;box-shadow:0 2px #141245}
+.market-section{display:flex;align-items:center;justify-content:space-between;min-height:9cqi;margin-bottom:1.8cqi;text-shadow:0 2px #0b3182}
+#arena-market .market-section h3{font-size:6cqi;color:white}
+#arena-market .market-more{font-size:4.2cqi;color:#fff277;min-height:36px}.market-more b{font-size:1.25em}
+.market-grid{display:grid;grid-template-columns:1fr 1fr;gap:3.8cqi 2.6cqi}
+#arena-market .market-picture :is(.avatar,.shop-art,.arena-icon){width:21cqi;height:21cqi;object-fit:contain}
+#arena-market .market-picture .shop-pawn{height:28cqi;max-width:100%;object-fit:contain}
+#arena-market .market-hint{margin:6cqi auto 0;text-align:center;font-size:4.1cqi;line-height:1.3;color:#e5f7ff;text-shadow:0 2px #07338a;max-width:80cqi}
+#arena-market .market-tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:3px solid var(--edge);background:#0b1b43;padding-bottom:env(safe-area-inset-bottom)}
+#arena-market .market-tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqi;height:clamp(58px,10dvh,18cqi);font-size:3.36cqi;text-align:center}
+#arena-market .market-tabs button[aria-pressed=true]{background:linear-gradient(#218afe,#1449bf);box-shadow:inset 0 1cqi #63efff;color:#ffdd36}
+.market-tabs .arena-icon{width:9cqi}
+.market-detail{display:flex;padding:6cqi}
+.market-popup{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;height:auto;padding:7cqi 5cqi;gap:4cqi;flex:none}
+.market-view{position:relative;inset:auto;height:clamp(29cqi,31dvh,54cqi);width:100%;margin-top:4cqi}
+.market-view .shop-pawn{height:100%;max-height:clamp(29cqi,31dvh,54cqi);width:auto;filter:drop-shadow(0 1cqi 0 #0c022866)}
+.market-view :is(.avatar,.arena-icon,.shop-art){height:min(27dvh,40cqi);width:min(27dvh,40cqi);object-fit:contain}
+#arena-market .market-popup h3{font-size:8.6cqi;color:#fff}
+.market-popup p{font-size:4.6cqi;color:#fff;text-shadow:0 2px #05113e;line-height:1.24}
+#arena-market .market-buy,#arena-market .market-back{font-size:5.4cqi;min-height:12.5cqi;width:100%;padding:2cqi}
+#arena-market .market-back{font-size:4.9cqi;min-height:11cqi}
+@media (prefers-reduced-motion:no-preference){
+ .market-slide .market-hero,.market-popup{animation:market-entry .25s cubic-bezier(.28,.75,.42,1.3)}
+ @keyframes market-entry{from{opacity:.6;scale:.87}to{opacity:1;scale:1}}
+}
+@media(min-width:700px){#dialog[data-panel="shop"]{width:min(100vw,690px)}.market-scroll,.market-detail{max-width:510px;align-self:center;width:100%;container-type:inline-size}.market-tabs button{max-height:90px}.market-tabs .arena-icon{max-width:42px}#arena-market .market-bar{padding:10px 18px}#arena-market #market-title{font-size:32px}#arena-market .market-return{width:54px;height:46px}#market-title .arena-icon{width:42px}#arena-market [data-balance]{font-size:24px}#arena-market [data-balance] .arena-icon{width:38px}#arena-market .market-tabs button{font-size:18px}}
+
+#dialog[data-panel="shop"]>.toast{pointer-events:none;bottom:calc(clamp(58px,10dvh,98px) + env(safe-area-inset-bottom) + 14px);text-align:center;border:2px solid #060d23;box-shadow:0 3px #060d23,inset 0 3px #2977f8;background:#0d3997;color:white;font:700 17px/1.2 var(--menu-font);text-shadow:0 2px #041341}
+#dialog[data-panel="shop"]:has(.market-detail)>.toast{display:none}

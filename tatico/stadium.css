@@ -1,0 +1,22 @@
+#dialog[data-club]{inset:0;margin:auto;position:fixed;background:#074aa3;width:min(100%,max(408px,59dvh),548px);height:100dvh;max-width:none;max-height:none;padding:0;overflow:hidden;border:none;border-radius:0}
+#dialog[data-club]::backdrop{background:#041032ee}
+#dialog[data-club]>.dialog-layout{display:none}
+#dialog[data-club] #rivals-menu{position:absolute;inset:0}
+#rivals-menu[hidden]{display:none!important}
+#dialog[data-layout=page] .mode-menu button .mode-art{position:absolute;inset:0 0 22%;height:auto;width:auto;display:grid;place-items:center;container-type:size}
+#dialog[data-layout=page] .mode-menu button .mode-art .mode-glyph{position:static;width:min(97cqi,97cqh);height:auto;translate:none;clip-path:inset(1.3%)}
+#dialog[data-layout=page] .mode-menu button strong{inset:auto 0 0;min-height:22%;display:grid;place-items:center;width:100%;padding:0 .2em;line-height:1.06;background:#061135ce;transform:none}
+#dialog[data-layout=page] .mode-menu button strong::before{display:none}
+#dialog[data-layout] :is(#back-dialog,#close-dialog){min-width:42px;min-height:42px}
+#dialog[data-layout] .emoji-pages{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:2cqi}
+#dialog[data-layout] .emoji-pages button{font-size:26px;min-height:44px}
+#dialog[data-layout] .emoji-pages strong{font-size:4.5cqi}
+#dialog[data-layout] #emoji-picker{display:grid;grid-template-columns:repeat(4,1fr);max-width:min(77cqi,47dvh);margin:1cqi auto;gap:1.2cqi}
+#dialog[data-layout] #emoji-picker .emoji-choice{min-height:0;min-width:0;aspect-ratio:1;display:grid;place-items:center;padding:0;--emoji-size:min(14cqi,9.7dvh)}
+#dialog[data-layout] #emoji-picker .emoji-choice[hidden]{display:none}
+#dialog[data-layout] #emoji-form .identity-actions{margin-top:2cqi}
+#dialog[data-layout] .recent-emojis summary{cursor:pointer;text-align:center;padding:1.3cqi}
+#dialog[data-layout] .lobby-invite{min-height:44px;width:100%;margin:2cqi 0 .8cqi}
+#dialog[data-panel=lobby] #dialog-head:has(.lobby-notice) #dialog-title{display:none}
+#dialog[data-panel=lobby] .lobby-notice{color:#ffed63;font:850 clamp(14px,4.8cqi,22px)/1.1 var(--menu-font);overflow-wrap:anywhere}
+.toast{pointer-events:none}

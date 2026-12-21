@@ -1,10 +1,12 @@
-const CACHE='ludo-rivals-v120.1-'+self.registration.scope;
+const CACHE='ludo-rivals-v129-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
   'close','open-door','check','chat','pawn','duel','crown','pause','flag','clock','plus','arrow','star',
   'table-cards','table-players','table-activity','table-emojis','duel-versus','duel-stand'
 ];
 const FILES=[
+  './club.js','./club.css','./stadium.css','./inicio.css','./mesa.css','./menus.css','./mesa.js',
+  './impact.css','./impact.js','./assets/arena/equipe.png','./market.css','./market.js','./assets/arena/arena1.png','./assets/arena/arena2.png','./assets/arena/arena3.png',
   './','./index.html','./tabuleiros.html','./tabuleiros.js','./style.css','./app.js','./events.js','./events.css','./hosting.js','./game.js','./checkpoint.js','./variants.js','./variant-cards.js','./challenges.js','./season-ui.js','./celebrations.js','./season.css','./tactics.js','./assets/icons/heart.svg','./assets/icons/duplas.svg','./art.js','./cosmetics.js','./motion.js','./ranks.js','./manifest.webmanifest',
   './dialogs.css','./dialog-reading-controls.css','./dialog-progress.css','./dialog-table.css','./dialog-menu.css','./navigation.css','./arena.css','./assets/modos.webp','./assets/fredoka.woff2',
   './assets/brand/rivals.webp','./assets/mesa.webp','./assets/lilita-one.woff2','./assets/nunito.woff2','./assets/icon-192.png?v=115','./assets/icon-512.png?v=115',

@@ -1,3 +1,7 @@
+import {renderTable} from './mesa.js';
+import {club} from './club.js';
+import {badge as impactIcon,mascot,frame,paintMenuIcons} from './impact.js';
+import {initMarket} from './market.js';
 import {cups,eventRows,eventOptions} from './events.js';
 import {advanced,simpleTycoon,legacyGuide,treasureAt,level,buildings,rent,cost,lots,nextIncome,guides,ghost,market,net,revolution,canStand} from './challenges.js';
 import {powers,teamExtras,specialAction,tally,records} from './season-ui.js';
@@ -116,7 +120,8 @@ function renderLeague(){
   $('league-points').textContent=formatPoints(localOnly?points-rankRules.start:points)+' pts';
   $('league-progress-bar').value=percent;
   $('league-next').textContent=next?'Faltam '+formatPoints(next.minimum-points)+' pts para '+next.name:'Liga máxima alcançada';
-  $('league-emblem-button').setAttribute('aria-label','Liga '+tier.name+', '+formatPoints(localOnly?points-rankRules.start:points)+' pontos. Ver divisões.');
+  const division=localOnly?'Liga local':modes[rankMode][0];
+  $('league-emblem-button').setAttribute('aria-label',division+', '+tier.name+', '+formatPoints(localOnly?points-rankRules.start:points)+' pontos. Ver divisões.');
 }
 
 function updateLeague(mode,points){
@@ -134,6 +139,7 @@ function renderProfile(){
   $('lobby-avatar').dataset.frame=wallet.equipped.frames;
   const balance=unlimitedCoins?'∞':wallet.coins;
   $('lobby-balance').textContent=balance;
+  $('lobby-balance').classList.toggle('large-balance',String(balance).length>4);
   $('lobby-wallet').setAttribute('aria-label',unlimitedCoins?'Loja, fichas ilimitadas':'Loja, saldo de '+balance+' fichas');
 
   const ranking=stored('ludo-local-ranking',{});
@@ -145,6 +151,7 @@ function renderProfile(){
   $('lobby-player').textContent=settings.name;
   const level=1+Math.floor(completed/matchesPerLevel);
   $('lobby-level').textContent=level;
+  $('lobby-level').classList.toggle('high-level',level>=100);
   $('lobby-profile').setAttribute('aria-label','Perfil de '+settings.name+', nível '+level+', '+progress+' de '+matchesPerLevel+' partidas.');
   $('lobby-level-count').textContent=progress+'/'+matchesPerLevel;
   $('lobby-progress').max=matchesPerLevel;
@@ -170,7 +177,7 @@ function showScreen(next){
 const defaultNames={red:'Capitão Rubi',green:'Mestre Folha',yellow:'Oliver',blue:'Maré',purple:'Ametista',orange:'Faísca'};
 let setup={mode:'turbo',level:'normal',board:'square',count:4,kind:'bots',color:settings.color};
 let kind='bots', game=localGame(), room=null, localChat=[], tab=localOnly?'local':'online', bookTab='modes', bookMode='classic';
-let deckTab='all',catalogMode='all';
+let deckTab='all',catalogMode='all',bookOverview=false;
 const catalogCards=[...CARDS,...specialCards];
 let modal='', selected=null, selectedCard=null, gameRanked=false, timer=null, toastTimer=null, onlineBusy=false, boardPainted='', prevRoll='', userClosedWin=false;
 let pendingExit=null;
@@ -183,19 +190,26 @@ if(cachedRank?.profile===settings.profile){
   for(const id of Object.keys(rankedModes))if(validPoints(cachedRank.scores?.[id]))rankScores[id]=cachedRank.scores[id];
 }
 let rankSynced=false,boardMode=rankMode,hasLegacy=false,legacyRecord=null;
-let shopTab='pawns';
+const arenaStore=initMarket($('arena-market'),{
+  state:()=>wallet,preview:itemPreview,unlimited:unlimitedCoins,
+  paint:c=>paintPawn(c,getColor(settings.color),c.dataset.previewPawn),
+  purchase:selectItem,back:()=>backPanel(true)
+});
 let drawTimer=null, serverClockOffset=0;
 let deckPreloaded=false, emojisPreloaded=false;
 let presentedSerial=0, movementTimer=null, boardMotion=null, duelRolling=null;
 const pawns=new Map();
 
 if(localOnly){
+  const social=$('social-link');
+  social.dataset.open='records';social.title='Recordes';social.setAttribute('aria-label','Recordes');
+  social.querySelector('i').className='arena-icon ico-14';social.querySelector('span').textContent='Recordes';
   const nav=document.querySelector('.lobby-modes');
   nav.setAttribute('aria-label','Formas de jogar');
   for(const [i,button] of [...nav.children].slice(0,2).entries()){
     button.removeAttribute('data-open');
     button.dataset.action=i?'start-friends':'start-training';
-    button.querySelector('img').src=i?'./assets/lobby-online.webp':'./assets/popup-bot.webp';
+    button.querySelector('.arena-icon').className='arena-icon ico-'+(i?11:10);
     button.querySelector('strong').textContent=i?'Mesa local':'Treino';
     button.querySelector('small').textContent=i?'Com amigos':'Contra bots';
   }
@@ -220,10 +234,30 @@ function avatar(player,look){
   const color=getColor(player.color);
   const equipped=look??player.looks??playerLooks(player);
   const isHuman=player.id===localProfilePlayer()?.id||!!player.looks||!!look||kind==='online'&&!!room?.members.some(m=>m.id===player.id);
-  const asset=isHuman?shopItems[equipped.photos].asset:art(color.avatar);
+  const extraAvatars={orange:'./assets/avatar-robot.webp',purple:'./assets/avatar-owl.webp'};
+  const asset=isHuman?shopItems[equipped.photos].asset:extraAvatars[player.color]??art(color.avatar);
   return '<span class="avatar" data-frame="'+equipped.frames+'" style="--avatar-bg:'+color.light+';--avatar-border:'+color.ink+'"><img src="'+asset+'" alt=""></span>';
 }
+let lobbyNotice;
 function message(text){
+  if($('dialog').open&&$('dialog').hasAttribute('data-club')){
+    communityUI.announce(text);
+    return;
+  }
+  if($('dialog').open&&modal==='lobby'){
+    const head=$('dialog-head');
+    let notice=head.querySelector('.lobby-notice');
+    if(!notice){
+      notice=document.createElement('span');
+      notice.className='lobby-notice';
+      notice.setAttribute('role','status');
+      head.append(notice);
+    }
+    notice.textContent=text;
+    clearTimeout(lobbyNotice);
+    lobbyNotice=setTimeout(()=>notice.remove(),text.length>32?3500:2200);
+    return;
+  }
   const toast=$('toast');
   if($('dialog').open) $('dialog').append(toast);
   else document.body.append(toast);
@@ -529,7 +563,6 @@ function render(){
   if(!emojisPreloaded){
     emojisPreloaded=true;
     for(const group of EMOJI_GROUPS)new Image().src=emojiAsset(group.id);
-    for(const sheet of new Set(Object.values(tablePopupSheets)))loadTablePopupSheet(sheet);
   }
   const hash=[game.board,game.layout,game.rulesVersion,game.mode,game.edition,game.trackVersion,game.offer,game.auction?.tile,game.supreme,...Object.entries(game.buildings||{}),...Object.values(game.plots||{}),...game.players.map(other=>other.color+':'+(other.armored??''))].join('-');
   if(boardPainted!==hash){
@@ -557,7 +590,7 @@ function render(){
   const spec=variantOf(game);
   const titleBar=$('match-title');
   titleBar.classList.remove('variant-title');
-  titleBar.textContent=game.duplas&&teamMe?'Dupla '+teamMe.team+' · '+pairScore(teamMe)+'/8':game.mode==='turbo'?'Modo Turbo':'Modo Clássico';
+  titleBar.textContent=game.duplas&&teamMe?'Dupla '+teamMe.team+' · '+pairScore(teamMe)+'/8':game.mode==='turbo'?'Turbo':'Clássico';
   const chip=$('mode-chip');
   chip.disabled=!game.duplas;
   chip.onclick=game.duplas?()=>teamPanel():null;
@@ -580,9 +613,7 @@ function render(){
   const handAvailable=game.mode==='turbo'||hasVariantCards(game);
   book.dataset.open=handAvailable?'hand':'rules';
   book.querySelector('.table-tool-label').textContent=handAvailable?'Cartas':'Regras';
-  const bookFile=handAvailable?'table-cards':'book';
-  const bookArt=book.querySelector('img');
-  if(!bookArt.src.endsWith('/'+bookFile+'.webp'))bookArt.src='./assets/icons/'+bookFile+'.webp';
+  book.querySelector('.arena-icon').className='arena-icon ico-'+(handAvailable?1:12);
   if(spec)variantBoard(spec,simpleTycoon(game)&&presenting?turnPlayer:actor);
   else $('territory').replaceChildren();
   const canAct=localActor();
@@ -669,6 +700,7 @@ function render(){
     (controls?'<div class="turn-action">'+controls+'</div>':'')+
     (turnHint?'<p class="turn-hint">'+esc(turnHint)+'</p>':
       pairNotice&&!presenting?'<p class="turn-hint pair-hint">'+esc(pairNotice)+'</p>':'')+'</div>';
+  renderTable(game,turnPlayer,{avatar,esc,pair,spec,kind});
   const cards=viewing?.hand?.length??0;
   $('hand-count').textContent=cards;
   $('hand-count').hidden=cards===0;
@@ -754,7 +786,7 @@ function matchReward(){
   return (game.winners??[game.winner]).includes(localProfilePlayer()?.id)?40:20;
 }
 function syncPhoneOrientation(){
-  const editing=document.activeElement?.matches('input,textarea,[contenteditable="true"]');
+  const editing=(document.activeElement?.shadowRoot?.activeElement??document.activeElement)?.matches('input,textarea,[contenteditable="true"]');
   const portraitDevice=window.screen.orientation?.type?.startsWith('portrait')??(window.orientation===0||window.orientation===180);
   const sideways=landscapePhone?.matches&&!(editing&&portraitDevice);
   if(sideways&&!orientationNotice.open){
@@ -788,7 +820,7 @@ function drawPresentation(draw,now){
   const seconds=Math.max(0,Math.ceil((draw.deadline-now)/1000));
   const status=preview?'Memorize as quatro cartas.':ready?'Escolha uma carta · '+seconds+' s':'Embaralhando as cartas…';
   const nextAt=preview?draw.revealUntil:ready?draw.deadline-(seconds-1)*1000:shuffleAt+step*interval;
-  return {preview,ready,order,status,nextAt};
+  return {preview,ready,order,status,nextAt,stage:preview?'reveal':ready?'pick':'shuffle'};
 }
 
 function scheduleDraw(){
@@ -836,6 +868,7 @@ function scheduleDraw(){
       card.setAttribute('aria-pressed',String(pending.selection===slot));
       card.setAttribute('aria-label',frame.preview?CARD[pending.cards[index]].name:'Carta '+(slot+1));
     }
+    $('draw-steps').dataset.stage=frame.stage;
     if($('draw-status').textContent!==frame.status)$('draw-status').textContent=frame.status;
     $('draw-confirm').disabled=!frame.ready||pending.selection===null;
     nextAt=frame.nextAt;
@@ -1003,7 +1036,10 @@ function receiveOnline(msg,data,quiet){
     if(!previousGame){resetPresentation();showScreen('match');}
     else if(previousGame.serial!==msg.game.serial&&(!showingMove||timedChoice))render();
     else if(modal==='players'&&membersChanged)refreshModal();
-  }else if(!before)open('lobby');
+  }else if(!before){
+    open('lobby');
+    if(data.type==='create'&&data.inviteTag)communityUI.sync('invite',data.inviteTag,{code:msg.code,token:msg.token});
+  }
   else if(modal==='lobby'&&membersChanged)refreshModal();
   if(modal==='chat'&&JSON.stringify(msg.chat)!==JSON.stringify(before?.chat))refreshChat();
   if(msg.game&&screen==='match')presentRoomEmojis(before,data,membersChanged);
@@ -1024,13 +1060,13 @@ function send(data,quiet=false){
       if(generation!==networkGeneration)return;
       if(!quiet&&!sendingEmoji)onlineBusy=false;
       receiveOnline(msg,data,quiet);
-      if(msg.type==='error'&&!quiet&&['setup','online','ranked','confirm','cup','eventList'].includes(modal))refreshModal();
+      if(msg.type==='error'&&!quiet&&['setup','online','ranked','confirm','cup','eventList','friends','events'].includes(modal))refreshModal();
     }catch(error){
       if(generation!==networkGeneration)return;
       if(!sendingEmoji)onlineBusy=false;
       if(!quiet){
         message(error.message);
-        if(['setup','online','ranked','confirm','cup','eventList'].includes(modal))refreshModal();
+        if(['setup','online','ranked','confirm','cup','eventList','friends','events'].includes(modal))refreshModal();
       }
     }finally{
       if(generation===networkGeneration){
@@ -1041,47 +1077,7 @@ function send(data,quiet=false){
   }).catch(()=>{});
 }
 
-const dialogs={events:'Torneio',cup:'Criar torneio',eventList:'Torneios abertos',eventScore:'Placar',records:'Meus recordes',shop:'Loja',profile:'Meu perfil',ranked:'Ranqueada',leagues:'Divisões',setup:'Nova partida',online:'Online',lobby:'Sala de espera',catalog:'Catálogo de cartas',hand:'Suas cartas',players:'Jogadores',activity:'Atividade',emojis:'Emojis da mesa',card:'Carta',draw:'Casa Estrela',fortune:'Sorte ou Azar',rules:'Livro de regras',ranking:'Classificação',settings:'Configurações',chat:'Chat da mesa',duel:'Duelo',win:'Classificação final',confirm:'Sair da sala'};
-const dialogArt={events:'tournament',cup:'tournament',eventList:'tournament',eventScore:'tournament',records:'dialog-art-ranking',setup:'icons/dice',lobby:'popup-local',card:'dialog-art-catalog','card-choice':'dialog-art-catalog',
-  draw:'icons/table-cards',win:'dialog-art-ranking',fortune:'icons/dice'};
-const boardPopupArt={
-  hand:'dialog-art-catalog',players:'popup-local',activity:'icons/table-activity',emojis:'emoji-face',
-  settings:'lobby-gear',confirm:'icons/open-door'
-};
-const tablePopupSheets={
-  emojis:'emojis-cartas',hand:'emojis-cartas',players:'jogadores-atividade',activity:'jogadores-atividade',
-  settings:'configuracoes-saida',confirm:'configuracoes-saida',draw:'casa-estrela',duel:'duelo',win:'classificacao-final'
-};
-const lobbyPopupSheets={
-  setup:'partida-rivals',
-  events:'copa-rivals',cup:'copa-rivals',eventList:'copa-rivals',eventScore:'copa-rivals',
-  shop:'loja-catalogo',catalog:'loja-catalogo',online:'online-rivals',lobby:'online-rivals',ranked:'online-ranqueada',
-  ranking:'classificacao-regras-perfil',rules:'classificacao-regras-perfil',profile:'classificacao-regras-perfil'
-};
-const illustratedMenuActions={
-  ranked:['rank-search'],profile:['profile-shop','profile-settings']
-};
-const tablePopupImages=new Map();
-const highContrast=window.matchMedia('(forced-colors: active)');
-function loadTablePopupSheet(sheet){
-  if(!tablePopupImages.has(sheet)){
-    const image=new Image();
-    tablePopupImages.set(sheet,image);
-    image.onload=syncTablePopupArt;
-    image.onerror=()=>tablePopupImages.delete(sheet);
-    image.src='./assets/paineis/'+sheet+'.webp';
-  }
-  return tablePopupImages.get(sheet);
-}
-function syncTablePopupArt(){
-  const dialog=$('dialog');
-  const sheet=modal==='confirm'&&!pendingExit?.playing?null:
-    tablePopupSheets[modal]??lobbyPopupSheets[modal]??(dialog.classList.contains('menu-frame')?'online-ranqueada':null);
-  const image=sheet&&!highContrast.matches?loadTablePopupSheet(sheet):null;
-  if(image?.complete&&image.naturalWidth)dialog.dataset.tableArt=sheet;
-  else delete dialog.dataset.tableArt;
-}
-highContrast.addEventListener?.('change',syncTablePopupArt);
+const dialogs={friends:'Amigos',events:'Torneio',cup:'Criar torneio',eventList:'Torneios abertos',eventScore:'Placar',records:'Meus recordes',shop:'Loja',profile:'Meu perfil',ranked:'Ranqueada',leagues:'Divisões',setup:'Nova partida',online:'Online',lobby:'Sala de espera',catalog:'Catálogo de cartas',hand:'Suas cartas',players:'Jogadores',activity:'Atividades',emojis:'Emojis da mesa',card:'Carta',draw:'Casa Estrela',fortune:'Sorte ou Azar',rules:'Livro de regras',ranking:'Ranking',settings:'Configurações',chat:'Chat da mesa',duel:'Duelo',win:'Classificação final',confirm:'Sair da sala'};
 function syncDocks(){
   const panel=modal==='card'?selectedCard?.origin??modal:modal;
   const buttons=[...document.querySelectorAll('.lobby-dock button')];
@@ -1261,12 +1257,14 @@ document.addEventListener('change',e=>{
   cupDraft.mode=e.target.value;cupDraft.count=4;
   refreshModal();$('cup-mode').focus({preventScroll:true});
 });
-function modeMenu(){
-  return '<nav class="mode-menu" aria-label="Escolha o modo">'+Object.entries(modes).map(([id,[name,description]])=>
-    '<button type="button" data-option="mode" data-value="'+id+'"'+(onlineBusy&&modal==='online'?' disabled':'')+'>'+
-    '<span class="mode-art">'+modeIcon(id)+'</span><span class="mode-info"><strong>'+name+'</strong><small>'+description+'</small></span>'+
-    '<span aria-hidden="true" class="mode-next"></span></button>'
-  ).join('')+'</nav>';
+function modeMenu(read=false){
+  const option=read?'book':'mode';
+  return '<nav class="rival-modes '+(read?'book-index':'mode-grid')+'" aria-label="Escolha o modo">'+
+    Object.entries(modes).map(([id,[name,description]])=>
+      '<button type="button" data-art="'+id+'" data-option="'+option+'" data-value="'+id+'"'+(onlineBusy&&modal==='online'?' disabled':'')+'>'+
+      modeIcon(id)+'<span class="rival-caption"><strong>'+name+'</strong><small>'+description+'</small></span>'+
+      (read?'<i class="next-mark" aria-hidden="true"></i>':'')+'</button>'
+    ).join('')+'</nav>';
 }
 // Somente a navegação entre menus entra no histórico. Eventos da partida abrem uma nova raiz.
 const trail=[];
@@ -1281,7 +1279,10 @@ function drill(name,button){
     action:button.dataset.action,card:button.dataset.card});
   open(name,true);
 }
-function backPanel(){
+function backPanel(fromShop=false){
+  if(communityUI.back())return;
+  if(modal==='rules'&&!bookOverview&&!trail.length&&screen==='home'){bookOverview=true;refreshModal(true);$('dialog-title').focus();return;}
+  if(modal==='shop'&&!fromShop){arenaStore.back();return;}
   if(configuring&&(modal==='setup'||modal==='online')){
     configuring=false;
     refreshModal(true);
@@ -1307,6 +1308,7 @@ function open(name,nested=false){
     modeListScroll=0;
     roomCodeDraft='';
   }
+  if(name==='emojis')emojiPage=0;
   if(name==='events'){
     if(queueMode||liveRanked()){open('ranked');return;}
     if(room&&!room.game){open('lobby');return;}
@@ -1335,7 +1337,8 @@ function open(name,nested=false){
     syncPhoneOrientation();
     animatePopup(dialog,'enter');
   }else if(changedView){
-    $('dialog-title').focus({preventScroll:true});
+    if(dialog.hasAttribute('data-club'))communityUI.focusHeading();
+    else $(modal==='shop'?'market-title':'dialog-title').focus({preventScroll:true});
     animatePopup(dialog,'switch');
   }
   icons(dialog);
@@ -1345,6 +1348,7 @@ function open(name,nested=false){
   if(['ranked','leagues','ranking'].includes(modal)&&!localOnly&&!(isNative&&!settings.server)&&!queueMode&&(!rankSynced||name==='ranking'))send({type:'profile',mode:rankMode},true);
 }
 function close(){
+  communityUI.hide();
   if(modal==='win')userClosedWin=true;
   const wasChoosing=modal==='card-choice';
   if(wasChoosing)selected=null;
@@ -1409,9 +1413,8 @@ function confirmContent(){
     btn(leaveLabel,'confirm-leave','identity-exit','',onlineBusy)+'</div>';
 }
 function btn(text,action,tone='',symbol='',disabled=false){
-  const artwork=illustratedMenuActions[modal]?.includes(action)?' data-art-action="'+action+'"':'';
-  return '<button type="button" data-action="'+action+'" class="btn '+tone+'"'+artwork+(disabled?' disabled':'')+'>'+
-    (action==='setup-start'&&symbol==='arrow'?'<span class="play-symbol" aria-hidden="true"></span>':symbol?icon(symbol):'')+esc(text)+'</button>';
+  return '<button type="button" data-action="'+action+'" class="btn '+tone+'"'+(disabled?' disabled':'')+'>'+
+    (action==='setup-start'&&symbol==='arrow'?impactIcon(6):symbol?icon(symbol):'')+esc(text)+'</button>';
 }
 const setupIcons={kind:{bots:'bot',local:'local',online:'globe'}};
 function popupImage(id,style){
@@ -1423,7 +1426,7 @@ function setupChoice(key,title,values){
     const active=setup[key]===id;
     const picture=setupIcons[key]?.[id];
     const artwork=key==='color'?'<canvas class="setup-icon" data-pawn-color="'+id+'" aria-hidden="true"></canvas>':
-      picture?popupImage(picture,'setup-icon'):'';
+      picture?impactIcon({bot:10,local:11,globe:7}[picture]):'';
     return '<button type="button" data-option="'+key+'" data-value="'+id+'" class="option setup-option'+
       (active?' selected':'')+'" aria-pressed="'+active+'"'+(key==='color'?' title="'+esc(label)+'"':'')+'>'+
       artwork+'<span class="choice-name">'+esc(label)+'</span>'+
@@ -1467,31 +1470,8 @@ function itemPreview(id){
     return avatar({color:settings.color},equipped);
   }
   if(item.category==='pawns')return '<canvas class="shop-pawn" data-preview-pawn="'+id+'" aria-hidden="true"></canvas>';
-  return item.asset?'<img class="shop-art" src="'+item.asset+'" alt="">':icon('pawn');
+  return item.asset?'<img class="shop-art" src="'+item.asset+'" alt="">':'<i class="arena-icon ico-26" aria-hidden="true"></i>';
 }
-function shopContent(){
-  const tabs=Object.entries(categories).map(([cat,label])=>tabButton(label,'shop-'+cat,shopTab===cat)).join('');
-  const cards=Object.entries(shopItems).filter(([,item])=>item.category===shopTab).map(([id,item])=>{
-    const equipped=wallet.equipped[item.category]===id;
-    const owned=wallet.owned.includes(id);
-    const canBuy=coinBalance(wallet)>=item.price;
-    const label=equipped?'Em uso':owned?'Equipar':item.price+' fichas';
-    const disabled=equipped||(!owned&&!canBuy);
-    const unavailable=!owned&&!canBuy;
-    return '<article class="shop-product" aria-labelledby="shop-'+id+'"'+(equipped?' data-equipped':'')+'>'+
-      '<div class="product-preview">'+itemPreview(id)+'</div>'+
-      '<h3 id="shop-'+id+'">'+item.name+'</h3>'+
-      '<button type="button" class="btn '+(owned?'identity-secondary':'identity-primary')+'" data-action="item-'+id+'" aria-label="'+
-      item.name+' · '+label+(unavailable?' · Saldo insuficiente':'')+'"'+(unavailable?' title="Saldo insuficiente"':'')+
-      (disabled?' disabled':'')+'>'+(!owned?icon('coin'):'')+label+'</button></article>';
-  });
-  const earnNote=unlimitedCoins?'':'<p class="quiet-note shop-earn">Ganhe 20 fichas ao concluir uma partida local ou 40 ao vencer.</p>';
-  return '<div class="market-purse"><img src="./assets/icons/coin.webp" alt="">'+
-    '<div><span>Seu saldo</span><strong>'+formatPoints(coinBalance(wallet))+' fichas</strong></div></div>'+
-    '<nav class="progress-tabs progress-tabs-shop" aria-label="Itens da loja">'+tabs+'</nav>'+
-    '<div class="identity-content progress-scroll"><div class="shop-grid">'+cards.join('')+'</div>'+earnNote+'</div>';
-}
-
 async function selectItem(id){
   const item=shopItems[id];
   if(!item)return;
@@ -1506,7 +1486,7 @@ async function selectItem(id){
     return item.name+' em uso.';
   });
   render();
-  if(modal==='shop')refreshModal();
+
   if(result)message(result);
 }
 
@@ -1532,18 +1512,21 @@ window.addEventListener('storage',event=>{
 });
 
 function setupContent(){
-  if(!configuring)return '<div class="identity-content mode-picker"><h3 class="picker-heading">Escolha o modo</h3>'+modeMenu()+'</div>';
+  if(!configuring)return '<div class="identity-content mode-picker mode-shelf"><h3 class="picker-heading">Escolha o modo</h3>'+modeMenu()+'</div>';
   const inRoomMenu=modal==='online';
   const online=inRoomMenu||setup.kind==='online';
   const gameKinds=[['bots','Contra bots'],['local','Local']];
   if(!localOnly)gameKinds.push(['online','Online']);
-  const how='<button type="button" class="mode-help" data-action="mode-help" aria-label="Como jogar '+modes[setup.mode][0]+'"><img src="./assets/lobby-book.webp" alt="">Como jogar</button>';
-  const summary='<div class="mode-summary">'+(inRoomMenu?modeIcon(setup.mode)+'<strong>'+modes[setup.mode][0]+'</strong>':
-    '<strong>Forma de jogar</strong>')+how+'</div>';
+  const [name,objective]=modes[setup.mode];
+  const summary='<section class="rival-banner" data-art="'+setup.mode+'">'+modeIcon(setup.mode)+
+    '<div><h3>'+name+'</h3><p>'+objective+'</p><div class="banner-actions">'+
+    '<button type="button" data-action="mode-help" aria-label="Como jogar '+name+'">'+impactIcon(12)+'Regras</button>'+
+    (setup.mode==='classic'?'':'<button type="button" data-action="mode-cards" aria-label="Catálogo de cartas de '+name+'">'+impactIcon(1)+'Cartas</button>')+
+    '</div></div></section>';
   const players=inRoomMenu?'':setupChoice('kind','Forma de jogar',gameKinds);
   const level=!online&&setup.kind==='bots'?setupChoice('level','Nível dos bots',Object.entries(levels).map(([id,[name]])=>[id,name])):'';
   const tips={easy:'Os bots exploram jogadas e usam menos cartas.',normal:'Os bots priorizam capturas e objetivos.',expert:'Os bots preveem ameaças e protegem os peões.'};
-  const info=inRoomMenu?modes[setup.mode][1]:online?'Crie a sala e envie o código aos amigos.':setup.kind==='local'?'Passem o aparelho a cada turno.':tips[setup.level];
+  const info=online?'Crie a sala e envie o código aos amigos.':setup.kind==='local'?'Passem o aparelho a cada turno.':tips[setup.level];
   return '<div class="identity-content match-config"><div class="setup-fields">'+summary+players+level+
     '<p class="setup-tip">'+info+'</p>'+configFields()+'</div></div>'+
     '<div class="dialog-actions identity-actions'+(inRoomMenu?' online-actions':'')+'">'+
@@ -1611,14 +1594,25 @@ function leagueRange(index){
   return formatPoints(current.minimum)+'–'+formatPoints(next.minimum-1)+' pts';
 }
 function leaguesContent(){
-  const {tier}=rankProgress(leaguePoints());
-  const caption=localOnly?'':'<div class="rank-regulation"><b>'+modes[rankMode][0]+'</b><span>'+formatPoints(leaguePoints())+' pts</span></div>';
-  return '<div class="identity-content progress-scroll">'+caption+'<ul class="league-cards">'+rankTiers.map((entry,index)=>{
-    const active=tier.id===entry.id;
-    return '<li class="'+(active?'active':'')+'"'+(active?' aria-current="true"':'')+'><img src="'+emblemPath(entry)+'" alt="">'+
-      '<strong>'+entry.name+'</strong><small>'+leagueRange(index)+'</small>'+(active?'<span>Sua liga</span>':'')+'</li>';
-  }).join('')+'</ul></div><div class="dialog-actions identity-actions">'+
-    (localOnly?btn('Ver ranking local','local-board','identity-primary','trophy'):btn('Ranqueada','back-ranked','identity-primary','trophy')+btn('Ranking','rank-list','identity-secondary'))+'</div>';
+  const points=leaguePoints();
+  const {tier,next,percent}=rankProgress(points);
+  const choose=!localOnly&&!queueMode&&!liveRanked();
+  const mode=localOnly?'Liga local':modes[rankMode][0];
+  const picker='<div class="division-mode">'+(localOnly?impactIcon(11):modeIcon(rankMode))+
+    '<strong>'+mode+'</strong>'+(choose?'<i class="next-mark" aria-hidden="true"></i>'+
+    '<select id="division-mode" aria-label="Divisões por modo">'+Object.keys(rankedModes).map(id=>
+      '<option value="'+id+'"'+(id===rankMode?' selected':'')+'>'+modes[id][0]+'</option>').join('')+'</select>':'')+'</div>';
+  return '<div class="identity-content divisions">'+picker+
+    '<section class="division-current" aria-live="polite"><img src="'+emblemPath(tier)+'" alt="">'+
+    '<div><small>Divisão atual</small><h3>'+tier.name+'</h3><b>'+formatPoints(localOnly?points-rankRules.start:points)+' pts</b>'+
+    '<div class="division-bar" role="progressbar" aria-valuenow="'+percent+'" aria-label="Progresso na divisão"><span style="width:'+percent+'%"></span></div>'+
+    '<p>'+(next?'Faltam '+formatPoints(next.minimum-points)+' pts para '+next.name:'Divisão máxima alcançada!')+'</p></div></section>'+
+    '<ul class="division-tiers">'+rankTiers.map((entry,index)=>{
+      const active=tier.id===entry.id;
+      return '<li data-tier="'+entry.id+'"'+(active?' aria-current="true"':'')+'><img src="'+emblemPath(entry)+'" alt="">'+
+        '<strong>'+entry.name+'</strong><small>'+leagueRange(index)+'</small></li>';
+    }).join('')+'</ul></div><div class="dialog-actions identity-actions">'+
+    (localOnly?btn('Ver ranking local','local-board','identity-primary','trophy'):btn('Ranqueada','back-ranked','identity-primary','ranked')+btn('Ranking','rank-list','identity-secondary','trophy'))+'</div>';
 }
 function lobbyContent(){
   if(!room)return '<p>Aguardando conexão…</p>';
@@ -1651,6 +1645,7 @@ function lobbyContent(){
     '<section class="identity-roster" aria-labelledby="room-participants"><div class="roster-heading">'+
     '<h3 id="room-participants">Participantes</h3><span>'+connected+' de '+room.options.count+'<span class="roster-connected"> conectados</span></span></div>'+
     '<ul class="identity-seats'+(count>=4?' two-columns':'')+(paired?' paired-seats':'')+'">'+seats+'</ul></section>'+
+    (room.members.length<count?btn('Convidar amigos','room-invite','identity-secondary lobby-invite','people'):'')+
     '<p class="quiet-note identity-room-note">'+(connected<2?'Aguardando mais um jogador. ':host?'Você já pode começar. ':'Aguarde o anfitrião iniciar. ')+
     (room.members.length<count?'Bots completam a mesa.':'')+'</p></div>'+
     '<div class="dialog-actions identity-actions identity-lobby-actions">'+
@@ -1675,6 +1670,16 @@ function catalogRules(){
   if(Object.hasOwn(variantDecks,catalogMode))return {mode:catalogMode,variantDeckVersion:1,rulesVersion:currentRulesVersion};
   return screen==='match'&&game.mode==='turbo'?game:null;
 }
+function modeFilter(value,options,deck=false){
+  const name=options.find(([id])=>id===value)?.[1]??modes[value]?.[0];
+  return '<div class="rival-filter" data-art="'+value+'">'+
+    (value==='all'?impactIcon(1):modeIcon(value))+
+    '<span><small>'+(deck?'Baralho':'Regras do modo')+'</small><strong>'+name+'</strong></span>'+
+    (deck?'<b>'+deckIds(value).length+' cartas</b>':'')+'<i class="next-mark" aria-hidden="true"></i>'+
+    '<select id="'+(deck?'deck-mode':'rule-mode')+'" aria-label="'+(deck?'Cartas por modo':'Regras do modo')+'">'+
+    options.map(([id,label])=>'<option value="'+id+'"'+(id===value?' selected':'')+'>'+label+
+      (deck?' · '+deckIds(id).length:'')+'</option>').join('')+'</select></div>';
+}
 function catalogContent(){
   const filter=deckFilters[deckTab];
   const deck=deckIds(catalogMode).map(id=>cardInfo(id,catalogRules()));
@@ -1682,9 +1687,7 @@ function catalogContent(){
   const cards=categories&&filter.types?deck.filter(card=>filter.types.includes(card.type)):deck;
   const tabs=Object.entries(deckFilters).map(([id,item])=>tabButton(item.label,'deck-'+id,deckTab===id)).join('');
   const choices=[['all','Todos os modos'],...Object.entries(modes).filter(([id])=>id!=='classic').map(([id,[label]])=>[id,label])];
-  const picker='<div class="rule-picker deck-picker">'+(catalogMode==='all'?icon('cards'):modeIcon(catalogMode))+
-    '<select id="deck-mode" aria-label="Cartas por modo">'+choices.map(([id,label])=>
-      '<option value="'+id+'"'+(id===catalogMode?' selected':'')+'>'+label+' · '+deckIds(id).length+'</option>').join('')+'</select></div>';
+  const picker=modeFilter(catalogMode,choices,true);
   return picker+(categories?'<nav class="catalog-tabs" aria-label="Categorias das cartas">'+tabs+'</nav>':'')+
     '<div class="identity-book catalog-album"><div class="identity-content"><div class="catalog">'+
     cards.map(c=>smallCard(c,'catalog')).join('')+'</div></div></div>';
@@ -1757,7 +1760,8 @@ function teamPanel(view='all'){
   const panel=$('team-panel');
   panel.dataset.view=view;
   const button=(type,label,ok,index=0,art='')=>'<button data-team="'+type+'" data-index="'+index+'"'+(active&&ok?'':' disabled')+'>'+
-    (art?'<img src="./assets/icons/'+art+'.webp" alt="">':'')+esc(label)+'</button>';
+    (view==='gift'&&type==='gift'&&CARD[me.hand[index]]?cardImage(CARD[me.hand[index]])+'<span class="gift-label">'+esc(label)+'</span>':
+      (type==='signal'?impactIcon([25,1,20][index]??21):art?impactIcon(art==='dice'?6:1):'')+esc(label))+'</button>';
   const badge=p=>'<div class="ally">'+avatar(p)+'<div><b>'+esc(p.name)+'</b><small>'+getColor(p.color).name+' · '+arrivedCount(p)+'/4</small></div></div>';
   const dots=[me,ally].map(p=>'<div style="--ally:'+getColor(p.color).hex+'">'+
     p.pawns.map(x=>'<i'+(x.pos===maxProgress(game)?' class="home"':'')+'></i>').join('')+'</div>').join('');
@@ -1791,7 +1795,8 @@ function teamPanel(view='all'){
     '<p><b>Antes de rolar</b> · Presentear ou proteger o parceiro usa a ação de carta do turno.</p>'+
     '<p><b>Fortaleza</b> · Peões dos dois parceiros na mesma casa resistem a capturas comuns. O anel dourado indica a proteção.</p>'+
     '<p><b>Combo</b> · Se os dois capturarem na mesma rodada, cada um ganha uma rolagem extra.</p><p>'+guides.duplas+'</p></details>';
-  panel.innerHTML='<header><h2 id="team-heading"><img src="./assets/icons/duplas.svg" alt="">'+title+'</h2><button class="team-close" aria-label="Fechar"><img src="./assets/icons/close.webp" alt=""></button></header>'+
+  const crest=view==='all'?mascot('duplas'):impactIcon({gift:23,signal:21,cover:25}[view]);
+  panel.innerHTML='<header><span class="impact-crest" aria-hidden="true">'+crest+'</span><h2 id="team-heading">'+title+'</h2><button class="team-close" aria-label="Fechar"><img src="./assets/icons/close.webp" alt=""></button></header>'+
     '<div class="team-body">'+body+'</div>';
   const serial=game.serial;
   panel.onclick=e=>{
@@ -1852,15 +1857,14 @@ function playersContent(){
   return '<div class="identity-content table-sheet"><ol id="players" class="players" aria-label="Jogadores na mesa">'+list+'</ol></div>';
 }
 function activityContent(){
-  const illustratedEvents=['pawn','star','dice'];
-  const rows=[...game.history].reverse().map(event=>{
-    const artwork=illustratedEvents.includes(event.icon)
-      ? '<span data-activity-icon="'+event.icon+'" aria-hidden="true"></span>'
-      : icon(event.icon);
-    return '<li>'+artwork+'<span>'+esc(event.text)+'</span></li>';
+  const rows=[...game.history].reverse().map((event,index)=>{
+    const symbol={dice:6,pawn:26,duel:24,cards:1,shield:25,bolt:20,coin:5,crown:13,trophy:3,star:31}[event.icon];
+    const artwork=symbol===undefined?icon(event.icon):impactIcon(symbol);
+    return '<li><span class="log-badge">'+artwork+'</span><div>'+(index?'':'<strong>Última jogada</strong>')+esc(event.text)+'</div></li>';
   }).join('');
-  return '<div class="identity-content table-sheet"><ol id="activity" class="activity" aria-label="Histórico de jogadas">'+
-    rows+'</ol></div>'+
+  return '<div class="log-round">'+modeIcon(game.duplas?'duplas':game.mode)+'<span>'+modes[game.duplas?'duplas':game.mode][0]+'</span><b>Rodada '+game.round+'</b></div>'+
+    '<div class="identity-content log-scroll"><ol id="activity" class="rival-log" aria-label="Histórico de jogadas">'+
+    (rows||'<li>Aguardando a primeira jogada.</li>')+'</ol></div>'+
     '<div class="dialog-actions identity-actions">'+btn('Abrir chat','chat-open','identity-secondary','chat')+'</div>';
 }
 function cardFeature(card,description,showTitle=false){
@@ -1931,7 +1935,7 @@ function drawContent(){
         cardImage(held)+'<span>'+esc(held.name)+'</span></button>';
     }).join('');
     return '<div class="identity-content draw-result">'+cardFeature(card,card.text,true)+
-      '<p class="quiet-note">Qual carta sai da sua mão?</p><div class="draw-offers">'+offers+'</div></div>'+
+      '<p class="quiet-note">Qual carta sai da sua mão?</p><div class="draw-offers" style="--offers:'+current(game).hand.length+'">'+offers+'</div></div>'+
       '<div class="dialog-actions identity-actions">'+btn('Recusar nova carta','draw-decline','identity-secondary')+'</div>';
   }
   const frame=drawPresentation(game.draw,gameNow());
@@ -1945,15 +1949,19 @@ function drawContent(){
       '<span class="draw-face">'+cardImage(card)+(card.artwork?'':'<strong>'+esc(card.name)+'</strong>')+'</span>'+
       '<span class="draw-back"><img src="./assets/cartas/verso.webp" alt=""></span></span></button>';
   }).join('');
-  return '<div class="identity-content draw-stage"><div class="draw-grid" style="--draw-swap:'+
+  return '<div id="draw-steps" data-stage="'+frame.stage+'" aria-hidden="true"><b>Memorize</b><b>Observe</b><b>Escolha</b></div>'+
+    '<div class="identity-content draw-stage"><div class="draw-grid" style="--draw-swap:'+
     drawSwapDuration(game.draw)+'ms" aria-label="Cartas da casa Estrela">'+cards+'</div></div>'+
-    '<div class="dialog-actions identity-actions"><p class="draw-status" id="draw-status">'+esc(frame.status)+'</p>'+
+    '<div class="dialog-actions identity-actions"><p class="draw-status" id="draw-status" role="status">'+esc(frame.status)+'</p>'+
     '<button type="button" id="draw-confirm" class="btn identity-primary" data-action="draw-confirm" disabled>Confirmar carta</button></div>';
 }
 function tabButton(text,action,active){
   return '<button type="button" class="option '+(active?'selected':'')+'" aria-pressed="'+active+'" data-action="'+action+'">'+text+'</button>';
 }
 function rulesContent(){
+  if(bookOverview)return '<div class="identity-content mode-picker mode-shelf"><h3 class="picker-heading">Como jogar</h3>'+modeMenu(true)+'</div>'+
+    '<div class="identity-actions">'+btn('Regras das cartas','read-cards','identity-primary','cards')+'</div>';
+
   const oldMatch=screen==='match'&&!followsRegulation(game);
   const rulesVersion=screen==='match'?game.rulesVersion:currentRulesVersion;
   const latest=referenceRules({rulesVersion});
@@ -2011,11 +2019,10 @@ function rulesContent(){
     '<li>No Turbo, a mão comporta cinco cartas. A estrela dá uma carta, o raio aciona um evento e as espadas iniciam um duelo.</li>'+
     '<li>Leve os quatro peões à chegada para vencer.</li></ul></div>';
   const isMode=bookTab==='modes';
-  const chaptersNav=[['modes','Modos'],['cards','Cartas'],['table','Tabuleiros']];
-  const tabs='<nav class="identity-chapters" aria-label="Capítulos">'+chaptersNav.map(([id,title])=>
-    tabButton(title,'rules-'+id,bookTab===id)).join('')+'</nav>';
-  const filter=isMode||bookTab==='cards'?'<div class="rule-picker">'+modeIcon(bookMode)+'<select id="rule-mode" aria-label="Regras do modo">'+
-    Object.entries(modes).map(([id,[name]])=>'<option value="'+id+'"'+(id===bookMode?' selected':'')+'>'+name+'</option>').join('')+'</select></div>':'';
+  const chaptersNav=[['modes','Modos',11],['cards','Cartas',1],['table','Tabuleiros',6]];
+  const tabs='<nav class="identity-chapters" aria-label="Capítulos">'+chaptersNav.map(([id,title,art])=>
+    tabButton(impactIcon(art)+title,'rules-'+id,bookTab===id)).join('')+'</nav>';
+  const filter=isMode||bookTab==='cards'?modeFilter(bookMode,Object.entries(modes).map(([key,[label]])=>[key,label])):'';
   const spec=variants[bookMode];
   const oldDeck=screen==='match'&&game.mode===bookMode&&spec&&!hasVariantCards(game);
   const variantGuide=oldDeck?'<p>Esta partida começou sem cartas e mantém as regras originais.</p>':
@@ -2030,8 +2037,8 @@ function rulesContent(){
   const extra=isMode&&guides[bookMode]&&!(screen==='match'&&!advanced(game))?'<h4>Jogadas especiais</h4><p>'+guides[oldTycoon?'legacyTycoon':bookMode]+'</p>':'';
   const content=chapter?chapter.body:'<p>'+(oldTycoon?legacyGuide:spec.guide)+'</p><h4>Movimento dos peões</h4><p>'+circuitGuide+
     '</p><h4>Cartas</h4>'+variantGuide;
-  const heading=isMode?'':'<div class="chapter-heading"><h3>'+chapter.title+'</h3><span class="chapter-art" data-chapter="'+bookTab+'" aria-hidden="true"></span></div>';
-  return tabs+filter+'<div class="identity-book"><div class="identity-content"><article class="identity-page">'+heading+
+  const heading=isMode?'<h4 class="book-goal">'+impactIcon(3)+modes[bookMode][1]+'</h4>':'<h3>'+chapter.title+'</h3>';
+  return tabs+filter+'<div class="identity-book"><div class="identity-content"><article class="identity-page rules-text">'+heading+
     content+extra+'</article></div></div>';
 }
 function rankSummary(item){
@@ -2087,8 +2094,13 @@ function remoteRanking(){
     }
   });
 }
+function soundSymbol(symbol){
+  const path=symbol==='music'?'M9 4L22 1V18a4 4 0 1 1-3-4V7L12 9v10a4 4 0 1 1-3-4Z':
+    'M2 8h4l6-5v18l-6-5H2Z M15 8Q19 12 15 16l-1-2q2-2 0-4Z M18 4Q27 12 18 20l-1.5-2Q23 12 16.5 6Z';
+  return '<svg class="sound-icon" viewBox="0 0 25 25" aria-hidden="true"><path d="'+path+'"/></svg>';
+}
 function volumeField(id,label,value,symbol){
-  return '<div class="volume-row"><label for="'+id+'">'+icon(symbol)+label+'</label>'+
+  return '<div class="volume-row"><label for="'+id+'">'+soundSymbol(symbol)+label+'</label>'+
     '<input type="range" id="'+id+'" name="'+id+'" min="0" max="100" value="'+value+'" style="--volume:'+value+'%">'+
     '<output for="'+id+'">'+value+'%</output></div>';
 }
@@ -2098,8 +2110,8 @@ function settingsContent(){
   const downloads=file||manual?'<p class="settings-download">'+
     (manual?'<a class="text-btn" href="'+esc(manual)+'" target="_blank" rel="noopener">Manual do jogo (PDF)</a>':'')+
     (file?'<a class="text-btn" href="'+esc(file)+'" download>Baixar versão offline</a>':'')+'</p>':'';
-  return '<form id="settings-form"><div class="identity-content settings-sheet"><div class="settings-identity">'+
-    avatar({color:settings.color},wallet.equipped)+'<div><label for="name-input">Nome de jogador</label>'+
+  return '<form id="settings-form"><div class="identity-content settings-sheet"><h3>Perfil de jogador</h3><div class="settings-identity">'+
+    avatar({color:settings.color},wallet.equipped)+'<div><label for="name-input">Nome no jogo</label>'+
     '<input id="name-input" name="name" maxlength="24" required value="'+esc(settings.name)+'"></div></div>'+
     '<fieldset class="audio-sheet"><legend>Som e vibração</legend>'+volumeField('musicVolume','Música',settings.musicVolume,'music')+
     volumeField('effectsVolume','Efeitos',settings.effectsVolume,'sound')+
@@ -2148,10 +2160,10 @@ function emojiRecipientChoices(players,selected){
   const choices=players.map(player=>{
     const color=getColor(player.color);
     return choice(player.id,player.name,player.name+' · '+color.name+(player.bot?' · Bot':''),
-      '<canvas data-pawn-color="'+color.id+'" aria-hidden="true"></canvas>',color.dark);
+      avatar(player),color.hex);
   });
   choices.push(choice('all','Todos','Todos os jogadores · Sua base',
-    '<img src="./assets/icons/table-players.webp" alt="">','#587492'));
+    impactIcon(11),'#30c9ff'));
   const columns=choices.length>4?3:choices.length;
   return '<div class="emoji-recipient-grid" style="--recipient-columns:'+columns+'">'+choices.join('')+'</div>';
 }
@@ -2184,21 +2196,24 @@ function ghostSender(){
   const q=viewer();
   return ghost(game,q)?q:null;
 }
+let emojiPage=0;
 function emojiChoices(){
   return Object.entries(EMOJIS).filter(([,item])=>item.group!=='ghost'||ghostSender())
-    .sort(([,a],[,b])=>Number(b.group==='ghost')-Number(a.group==='ghost')).map(([id,emoji])=>'<label class="emoji-choice" title="'+emoji.name+'"><input type="radio" name="emoji" value="'+id+
+    .sort(([,a],[,b])=>Number(b.group==='ghost')-Number(a.group==='ghost')).map(([id,emoji],i)=>'<label class="emoji-choice" '+(Math.floor(i/12)===emojiPage?'':'hidden ')+'title="'+emoji.name+'"><input type="radio" name="emoji" value="'+id+
     '" aria-label="'+emoji.name+'" required>'+emojiArt(emoji)+'</label>').join('');
 }
 function emojisContent(){
   const players=emojiRecipients();
-  const recipient=players.length<=1?(players[0]?.id??'all'):'';
+  const recipient=players.length===1?players[0].id:'all';
   return '<form id="emoji-form"><div class="identity-content table-sheet emoji-sheet">'+
     '<fieldset class="emoji-targets" aria-describedby="emoji-visibility"><legend>Enviar para</legend>'+
     '<div id="emoji-recipients">'+emojiRecipientChoices(players,recipient)+'</div>'+
     '<small class="quiet-note" id="emoji-visibility">Todos na mesa veem a reação.</small></fieldset>'+
-    '<fieldset><legend>'+(ghostSender()?'Torcida fantasma':'Escolha um emoji')+'</legend><div class="emoji-picker" id="emoji-picker">'+emojiChoices()+'</div></fieldset>'+
-    '<section class="recent-emojis" aria-labelledby="emoji-history-title"><h3 id="emoji-history-title">Emojis recentes</h3>'+
-    '<ol id="emoji-history" class="emoji-history">'+emojiHistory()+'</ol></section></div>'+
+    '<fieldset aria-label="Escolha um emoji"><div class="emoji-pages"><button type="button" class="btn" data-action="emoji-prev" aria-label="Anterior">‹</button>'+
+    '<strong id="emoji-page" aria-live="polite">Emojis · '+(emojiPage+1)+'/'+Math.ceil(Object.values(EMOJIS).filter(e=>e.group!=='ghost'||ghostSender()).length/12)+'</strong>'+
+    '<button type="button" class="btn" data-action="emoji-next" aria-label="Próxima">›</button></div><div class="emoji-picker" id="emoji-picker">'+emojiChoices()+'</div></fieldset>'+
+    '<details class="recent-emojis"><summary>Emojis recentes</summary>'+
+    '<ol id="emoji-history" class="emoji-history">'+emojiHistory()+'</ol></details></div>'+
     '<div class="dialog-actions identity-actions"><button type="submit" class="btn identity-primary" disabled>'+icon('arrow')+'Enviar emoji</button></div></form>';
 }
 function syncEmojiSendButton(){
@@ -2314,30 +2329,24 @@ function duelContent(){
   const players=[d.attacker,d.defender].map(id=>game.players.find(p=>p.id===id));
   const actor=actorFor(game);
   const winner=!duelRolling&&d.outcome&&d.a!==d.d?(d.a>d.d?d.attacker:d.defender):null;
-  const [left,right]=players.map((p,index)=>{
+  const sides=players.map((p,index)=>{
     const color=getColor(p.color);
     const n=index===0?d.a:d.d;
     const rolling=duelRolling===p.id;
-    const tone='--participant:'+color.ink+';--participant-dark:'+color.dark+';--participant-light:'+color.light+
-      ';--participant-face:'+color.hex;
+    const active=!d.outcome&&p.id===actor.id;
+    const won=p.id===winner;
     const label=p.name+' · '+color.name;
-    const body='<div class="identity-duelist" role="group" aria-label="'+esc(label)+'" style="'+tone+'"'+
-      (!d.outcome&&p.id===actor.id?' data-turn':'')+'><div class="duelist-profile">'+
-      avatar(p)+'<h3 title="'+esc(label)+'">'+esc(p.name)+'</h3></div>'+
-      '<div class="duelist-roll">'+(n===null?'<div class="duelist-pending" role="img" aria-label="Aguardando rolagem"><span aria-hidden="true">?</span></div>':diceScene(n,rolling))+
-      '</div></div>';
-    const scoreLabel=rolling?'rolando o dado':n===null?'aguardando rolagem':String(n);
-    const score='<b class="duel-score" role="img" aria-label="'+esc(p.name+' · '+scoreLabel)+'" style="'+tone+'"'+
-      (p.id===winner?' data-won-roll':'')+'>'+(rolling?'…':n??'–')+'</b>';
-    return {body,score};
+    const state=won?' data-victory':active?' data-turn':'';
+    return '<section class="face-off" aria-label="'+esc(label)+'" style="--player:'+color.hex+';--shade:'+color.dark+'"'+state+'>'+
+      '<div class="fighter">'+avatar(p)+(won?impactIcon(13):'')+'</div>'+
+      '<h3 title="'+esc(label)+'"><span>'+esc(p.name)+'</span></h3>'+
+      '<div class="roll-box">'+(n==null?'<b aria-label="Aguardando rolagem">?</b>':diceScene(n,rolling))+'</div></section>';
   });
   const status=duelRolling?'Rolando o dado…':d.final?('Final · '+d.score.join(' × ')+' · '+(d.outcome?esc(d.outcome):'Melhor de três')):
     d.outcome?esc(d.outcome):
-    (game.mode==='king'?'Coroa '+d.tile+' · ':game.mode==='survival'?'Duelo Mortal · ':'')+'Vez de <strong>'+esc(actor.name)+'</strong> rolar.';
-  return '<div class="identity-content"><div class="identity-duel-stage">'+left.body+
-    '<div class="duel-scoreboard"><img class="identity-duel-vs" src="./assets/icons/duel-versus.webp" alt="Versus">'+
-    '<div class="duel-scores" role="group" aria-label="Placar do duelo">'+left.score+right.score+'</div></div>'+
-    right.body+'</div></div>'+
+    (game.mode==='king'?'Coroa '+d.tile+' · ':game.mode==='survival'?'Duelo Mortal · ':'')+(localActor()&&kind!=='local'?'Sua vez de rolar!':'Vez de <strong>'+esc(actor.name)+'</strong> rolar.');
+  return '<div class="identity-content clash"><div class="clash-stage">'+sides[0]+
+    '<b aria-label="Versus" class="clash-vs">VS</b>'+sides[1]+'</div></div>'+
     '<div class="dialog-actions identity-actions"><p class="duel-turn" role="status">'+
     icon(winner?'trophy':'dice')+'<span>'+status+'</span></p>'+
     btn(d.repeat?'Repetir duelo':d.outcome?'Continuar':'Rolar no duelo',
@@ -2395,7 +2404,33 @@ function winContent(){
 }
 
 function refreshModal(resetScroll=false){
-  const types={events:cupHub,cup:cupForm,eventList:cupDirectory,eventScore:cupBoard,records:()=>records(readStats(),modes,recordMode),shop:shopContent,profile:profileContent,ranked:rankedContent,leagues:leaguesContent,setup:setupContent,online:onlineContent,lobby:lobbyContent,catalog:catalogContent,hand:handContent,players:playersContent,activity:activityContent,emojis:emojisContent,card:cardContent,'card-choice':cardChoiceContent,fortune:fortuneContent,draw:drawContent,rules:rulesContent,ranking:rankingContent,settings:settingsContent,chat:chatContent,duel:duelContent,win:winContent,confirm:confirmContent};
+  const popup=$('dialog');
+  if(modal==='shop'||competitionPages.has(modal))popup.removeAttribute('data-arcade');
+  const clubView=competitionPages.has(modal)&&!(modal==='online'&&configuring)&&
+    !(localOnly&&['ranked','online','friends'].includes(modal));
+  popup.toggleAttribute('data-club',clubView);
+  if(clubView){
+    popup.dataset.panel=modal;
+    delete popup.dataset.layout;delete popup.dataset.mode;
+    popup.removeAttribute('aria-labelledby');popup.removeAttribute('aria-describedby');
+    popup.setAttribute('aria-label',dialogs[modal]);
+    $('dialog-body').replaceChildren();
+    communityUI.show(modal);
+    return;
+  }
+  communityUI.hide();
+  popup.removeAttribute('aria-label');
+  popup.setAttribute('aria-labelledby',modal==='shop'?'market-title':'dialog-title');
+  if(modal==='shop'){
+    const same=popup.open&&popup.dataset.panel==='shop';
+    popup.dataset.panel='shop';
+    delete popup.dataset.layout;
+    delete popup.dataset.mode;
+    popup.removeAttribute('aria-describedby');
+    if(same)arenaStore.refresh();else arenaStore.show();
+    return;
+  }
+  const types={events:cupHub,cup:cupForm,eventList:cupDirectory,eventScore:cupBoard,records:()=>records(readStats(),modes,recordMode),profile:profileContent,ranked:rankedContent,leagues:leaguesContent,setup:setupContent,online:onlineContent,lobby:lobbyContent,catalog:catalogContent,hand:handContent,players:playersContent,activity:activityContent,emojis:emojisContent,card:cardContent,'card-choice':cardChoiceContent,fortune:fortuneContent,draw:drawContent,rules:rulesContent,ranking:rankingContent,settings:settingsContent,chat:chatContent,duel:duelContent,win:winContent,confirm:confirmContent};
   if(!types[modal])return;
   const draft=modal==='chat'?$('chat-form')?.elements.text.value:null;
   const dialog=$('dialog');
@@ -2407,29 +2442,18 @@ function refreshModal(resetScroll=false){
   dialog.dataset.panel=modal;
   if(configuring&&(modal==='setup'||modal==='online'))dialog.dataset.mode=setup.mode;
   else delete dialog.dataset.mode;
-  dialog.classList.toggle('menu-frame',['setup','online','lobby','leagues','card','chat','records','events','cup','eventList','eventScore'].includes(modal));
-  const boardArtwork=boardPopupArt[modal];
-  dialog.toggleAttribute('data-board-popup',Boolean(boardArtwork));
-  syncTablePopupArt();
   const picking=configuring&&(modal==='setup'||modal==='online');
   const back=$('back-dialog');
   back.hidden=!picking&&!trail.length;
   back.title=picking?'Trocar modo':trail.length?'Voltar para '+dialogs[trail.at(-1).name]:'Voltar';
   back.setAttribute('aria-label',back.title);
-  const title=modal==='cup'&&cupDraft.preset?'Jogar copa':modal==='win'&&game.event?'Resultado final':picking?(modal==='online'?'Criar sala':modes[setup.mode][0]):modal==='card'?CARD[selectedCard.id].name:modal==='card-choice'?CARD[selected.id].name:
+  const title=modal==='cup'&&cupDraft.preset?'Jogar copa':modal==='win'&&game.event?'Resultado final':picking?(modal==='online'?'Criar sala':'Nova partida'):modal==='card'?CARD[selectedCard.id].name:modal==='card-choice'?CARD[selected.id].name:
     modal==='confirm'&&pendingExit?.playing?'Sair da partida':dialogs[modal];
-  const artwork=boardArtwork??dialogArt[modal]??'dialog-art-'+modal;
-  const head=$('dialog-head');
-  if(head.dataset.artwork!==artwork||$('dialog-title')?.textContent!==title){
-    head.dataset.artwork=artwork;
-    const picture=artwork==='tournament'?'<span class="identity-heading-art cup-art">'+modeIcon('tournament')+'</span>':
-      modal==='setup'||modal==='leagues'?'<span class="identity-heading-art">'+modeIcon(modal==='leagues'?'league':picking?setup.mode:'new')+'</span>':modal==='emojis'?'<span class="identity-heading-art emoji-heading-art" aria-hidden="true">'+emojiArt(EMOJIS.smile)+
-      '<span class="emoji-heading-heart">'+emojiArt(EMOJIS.heart)+'</span></span>':
-      '<img class="identity-heading-art" src="./assets/'+artwork+'.webp" alt="">';
-    head.innerHTML='<div class="identity-heading">'+picture+
-      '<div class="title-caption"><h2 id="dialog-title" tabindex="-1">'+esc(title)+'</h2></div></div>';
-  }
+  frame(dialog,{panel:modal,title,mode:picking?setup.mode:null,back:!back.hidden,
+    navigate:screen==='home'&&!room,balance:unlimitedCoins?'∞':formatPoints(wallet.coins),
+    preset:modal==='cup'&&cupDraft.preset,exchange:modal==='draw'&&game.phase==='exchange'});
   body.innerHTML=types[modal]();
+  paintMenuIcons(body);
   $('close-dialog').disabled=modal==='confirm'&&onlineBusy;
   if(modal==='confirm'&&$('exit-note'))dialog.setAttribute('aria-describedby','exit-note');
   else dialog.removeAttribute('aria-describedby');
@@ -2440,7 +2464,6 @@ function refreshModal(resetScroll=false){
   icons(dialog);
   body.querySelectorAll('[data-pawn-color]').forEach(canvas=>paintPawn(canvas,getColor(canvas.dataset.pawnColor)));
   if(modal==='players')body.querySelectorAll('[data-estate]').forEach(canvas=>paintEstate(canvas,Number(canvas.dataset.estate)));
-  if(modal==='shop')body.querySelectorAll('[data-preview-pawn]').forEach(canvas=>paintPawn(canvas,getColor(settings.color),canvas.dataset.previewPawn));
   if(modal==='ranking'&&tab==='online')remoteRanking();
   if(modal==='chat'){
     $('chat-stream').scrollTop=$('chat-stream').scrollHeight;
@@ -2503,10 +2526,15 @@ document.addEventListener('click',e=>{
     return;
   }
   if(button.id==='back-dialog'){backPanel();return;}
-  if(button.id==='close-dialog'){dismissDialog();return;}
+  if(button.id==='close-dialog'){
+    if(modal==='rules'&&!bookOverview&&!trail.length&&screen==='home')backPanel();
+    else dismissDialog();
+    return;
+  }
   const {open:name,option,value,card,origin,pawn,action,mode}=button.dataset;
   if(name){
     if(name==='catalog'){catalogMode='all';deckTab='all';}
+    if(name==='rules')bookOverview=screen==='home';
     if(name==='rules'&&screen==='match'){
       bookTab='modes';bookMode=game.duplas?'duplas':game.mode;
     }
@@ -2514,12 +2542,18 @@ document.addEventListener('click',e=>{
     if(name==='setup'&&(mode==='classic'||mode==='turbo'))setup.mode=mode;
     open(name);return;
   }
+  if((option==='book'||action==='read-cards')&&modal==='rules'){
+    bookOverview=false;
+    bookTab=option==='book'?'modes':'cards';
+    bookMode=option==='book'?value:'turbo';
+    refreshModal(true);$('dialog-title').focus();return;
+  }
   if(option){
     if((modal==='setup'||modal==='online')&&option==='mode'){
       modeListScroll=$('dialog-body').querySelector('.identity-content').scrollTop;
       if($('room-input'))roomCodeDraft=$('room-input').value;
       setup.mode=value;configuring=true;normalizeSetup(modal==='online'||setup.kind==='online');
-      refreshModal(true);$('dialog-title').focus({preventScroll:true});return;
+      refreshModal(true);$(modal==='shop'?'market-title':'dialog-title').focus({preventScroll:true});return;
     }
     setup[option]=['count','target'].includes(option)?Number(value):value;
     normalizeSetup(modal==='online'||setup.kind==='online');
@@ -2579,6 +2613,14 @@ document.addEventListener('click',e=>{
   }
   if(action.startsWith('draw-pick-')){if(localActor())take({type:'draw-pick',index:Number(action.slice(10))});return;}
   if(action.startsWith('draw-swap-')){if(localActor())take({type:'draw-exchange',index:Number(action.slice(10))});return;}
+  if(action==='emoji-next'||action==='emoji-prev'){
+    const inputs=[...$('emoji-picker').querySelectorAll('label')];
+    const pages=Math.ceil(inputs.length/12);
+    emojiPage=(emojiPage+(action==='emoji-next'?1:pages-1))%pages;
+    inputs.forEach((el,i)=>{el.hidden=Math.floor(i/12)!==emojiPage;el.querySelector('input').checked=false;});
+    $('emoji-page').textContent='Emojis · '+(emojiPage+1)+'/'+pages;
+    syncEmojiSendButton();return;
+  }
   if(action.startsWith('rules-') || action.startsWith('deck-') || ['rank-local','rank-online'].includes(action)){
     if(action.startsWith('rules-'))bookTab=action.slice(6);
     if(action.startsWith('deck-'))deckTab=action.slice(5);
@@ -2588,16 +2630,15 @@ document.addEventListener('click',e=>{
     return;
   }
   if(action.startsWith('react-')){postChat('',action.slice(6));return;}
-  if(action.startsWith('item-')){void selectItem(action.slice(5));return;}
-  if(action.startsWith('shop-')||action.startsWith('rankmode-')){
-    if(action.startsWith('shop-'))shopTab=action.slice(5);
-    else updateLeague(action.slice(9));
-    refreshModal(action.startsWith('shop-'));
+  if(action.startsWith('rankmode-')){
+    updateLeague(action.slice(9));
+    refreshModal();
     $('dialog-body').querySelector('[data-action="'+action+'"]')?.focus();
     return;
   }
   switch(action){
-    case 'mode-help':bookMode=setup.mode;bookTab='modes';drill('rules',button);break;
+    case 'mode-cards':catalogMode=setup.mode;deckTab='all';drill('catalog',button);break;
+    case 'mode-help':bookOverview=false;bookMode=setup.mode;bookTab='modes';drill('rules',button);break;
     case 'local-board':tab='local';drill('ranking',button);break;
     case 'start-training':case 'start-friends':
       setup.kind=action==='start-friends'?'local':'bots';open('setup');break;
@@ -2640,6 +2681,7 @@ document.addEventListener('click',e=>{
     case 'rank-search':onlineRequest({type:'rank-join',mode:rankMode});break;
     case 'rank-stop':onlineRequest({type:'rank-cancel',mode:queueMode});break;
     case 'rank-forfeit':if(liveRanked())requestExit();break;
+    case 'room-invite':drill('friends',button);break;
     case 'lobby-open':open('lobby');break;
     case 'chat-open':drill('chat',button);break;
     case 'create':createRoom();break;
@@ -2675,7 +2717,7 @@ document.addEventListener('click',e=>{
       break;
     case 'win-open':open('win');break;
     case 'match-rules':
-      bookMode=game.mode;bookTab='modes';drill('rules',button);break;
+      bookOverview=false;bookMode=game.mode;bookTab='modes';drill('rules',button);break;
     case 'catalog-open':
       catalogMode=modal==='rules'?(bookMode==='classic'?'all':bookMode):(game.duplas?'duplas':game.mode);
       deckTab='all';drill('catalog',button);break;
@@ -2722,6 +2764,12 @@ $('dialog-body').addEventListener('change',e=>{
     recordMode=e.target.value;refreshModal(true);
     $('record-mode').focus({preventScroll:true});return;
   }
+  if(e.target.id==='division-mode'){
+    if(!queueMode&&!liveRanked())updateLeague(e.target.value);
+    refreshModal(true);
+    $('division-mode')?.focus({preventScroll:true});
+    return;
+  }
   if(e.target.id==='deck-mode'){
     catalogMode=e.target.value;
     deckTab='all';
@@ -2766,7 +2814,7 @@ document.addEventListener('submit',e=>{
       effectsVolume:volume(form.elements.effectsVolume.value),
       musicVolume:volume(form.elements.musicVolume.value)
     });
-    keep('ludo-settings',settings);music();
+    keep('ludo-settings',settings);music();communityUI.presence();
     if(kind!=='online')game.players[0].name=name;
     if(trail.length)backPanel();else close();
     render();return;
@@ -2810,6 +2858,60 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();sound('roll');take({type:'roll'});
   }
 });
+
+const competitionPages=new Set(['ranking','friends','events','eventList','online','ranked']);
+const communityUI=club($('rivals-menu'),{
+  modes,post:postOnline,message,
+  state:()=>({offline:localOnly||isNative&&!settings.server,home:screen==='home',room,
+    busy:onlineBusy,queue:queueMode,live:liveRanked(),waiting:queueWaiting,rankMode,
+    points:leaguePoints(),rules:rankSettings(rankMode),name:settings.name,photo:wallet.equipped.photos,
+    legacy:hasLegacy,locals:stored('ludo-local-ranking',{})}),
+  notify(n){
+    const el=$('friend-count');
+    el.textContent=n>99?'99+':String(n);el.hidden=!n;
+    if(!localOnly)$('social-link').setAttribute('aria-label',n?'Amigos, '+n+' notificações':'Abrir amigos');
+  },
+  act(action,value){
+    const link={dataset:{action}};
+    switch(action){
+      case 'back':backPanel();break;
+      case 'home':close();break;
+      case 'setup':open('setup');break;
+      case 'my-profile':drill('profile',link);break;
+      case 'go':open(value);break;
+      case 'leagues':drill('leagues',link);break;
+      case 'lobby':open('lobby');break;
+      case 'match':showScreen('match');break;
+      case 'forfeit':if(liveRanked())requestExit();break;
+      case 'mode':if(!queueMode&&!liveRanked())updateLeague(value);break;
+      case 'rank-play':
+        if(!queueMode&&!liveRanked())updateLeague(value);
+        open('ranked');break;
+      case 'search':onlineRequest({type:'rank-join',mode:rankMode});break;
+      case 'stop':onlineRequest({type:'rank-cancel',mode:queueMode});break;
+      case 'cup':cupAction('cup-mode-'+value,link);break;
+      case 'create-cup':cupAction('cup-create',link);break;
+      case 'directory':drill('eventList',link);break;
+      case 'enter':
+        if(queueMode||liveRanked()){open('ranked');return;}
+        if(room&&!room.game?.winner){open(room.game?'online':'lobby');return;}
+        if(room)leaveRoom();
+        onlineRequest({type:'join',code:value});break;
+      case 'create-room':case 'quick':
+        if(queueMode||liveRanked()){open('ranked');return;}
+        if(room?.game?.winner)leaveRoom();
+        if(room){open(room.game?'online':'lobby');return;}
+        setup.mode=action==='quick'?value.mode:value;
+        setup.count=4;normalizeSetup(true);
+        if(action==='quick')onlineRequest({type:'create',...setup,inviteTag:value.tag});
+        else{configuring=true;refreshModal(true);}
+        break;
+    }
+  }
+});
+communityUI.presence();
+
+
 render();
 syncPhoneOrientation();
 const startup=$('startup');
@@ -2817,7 +2919,11 @@ const query=new URLSearchParams(location.search);
 const openTournament=query.has('torneio')||query.has('eventos');
 const openOnline=!localOnly&&query.has('online');
 const openSetup=query.has('nova-partida');
-if(openTournament||openOnline||openSetup||query.has('modo')||query.has('ranqueada')||stored('ludo-room',null,sessionStore)){
+const menuLinks=new Map([...(localOnly?[]:[['amigos','friends'],['ranqueada','ranked'],['online','online']]),['torneio','events'],['cartas','catalog'],['regras','rules'],['perfil','profile'],['recordes','records'],
+  ['ajustes','settings'],['divisoes','leagues'],['ranking','ranking']]);
+const linkedMenu=menuLinks.get(query.get('menu'));
+
+if(linkedMenu||query.has('loja')||openTournament||openOnline||openSetup||query.has('modo')||query.has('ranqueada')||stored('ludo-room',null,sessionStore)){
   startup.remove();
 }else{
   const dismissStartup=()=>{
@@ -2831,21 +2937,18 @@ if(openTournament||openOnline||openSetup||query.has('modo')||query.has('ranquead
     setTimeout(()=>{startup.classList.add('leaving');setTimeout(dismissStartup,205);},1000);
   });
 }
-setTimeout(()=>{
-  if(!highContrast.matches){
-    for(const sheet of new Set(Object.values(lobbyPopupSheets)))loadTablePopupSheet(sheet);
-  }
-},400);
 const session=stored('ludo-room',null,sessionStore);
 if(!localOnly&&session)send({type:'join',...session},true);
 else if(!localOnly&&query.has('ranqueada'))open('ranked');
 else{
-  const modeParam=query.get('modo');
-  if(openTournament)open('events');
+  const modeParam=new Map([['turbo','turbo'],['classico','classic'],['duplas','duplas'],['rei','king'],['sobrevivencia','survival'],['magnata','tycoon']]).get(query.get('modo'));
+  if(query.has('loja'))open('shop');
+  else if(linkedMenu){bookOverview=linkedMenu==='rules';open(linkedMenu);}
+  else if(openTournament)open('events');
   else if(openOnline)open('online');
   else if(openSetup)open('setup');
-  else if(modeParam==='magnata'||modeParam==='duplas'){
-    setup.mode=modeParam==='magnata'?'tycoon':'duplas';
+  else if(modeParam){
+    setup.mode=modeParam;
     configuring=true;
     open('setup',true);
   }
