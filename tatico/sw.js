@@ -1,4 +1,4 @@
-const CACHE='ludo-rivals-v129-'+self.registration.scope;
+const CACHE='ludo-rivals-v130-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
   'close','open-door','check','chat','pawn','duel','crown','pause','flag','clock','plus','arrow','star',
@@ -37,7 +37,7 @@ const FILES=[
 ];
 const pathOf=file=>new URL(file,self.registration.scope).pathname;
 const paths=new Set(FILES.map(pathOf));
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(file=>new Request(new URL(file,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&(k.startsWith('ludo-tatico-')||k.startsWith('ludo-rivals-'))&&k.endsWith(self.registration.scope)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const url=new URL(e.request.url);

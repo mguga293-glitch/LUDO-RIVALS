@@ -258,7 +258,7 @@ export const hexArtwork={size:1254,edge:68,center:[627,623],radius:553,
   angles:[0,59,121,180,239,301].map(deg=>deg*Math.PI/180)};
 const hexArms=hexArtwork.angles;
 // Centros das quatro cavidades em cada base da referência.
-const starBases=[[243,410],[627,193],[1011,410],[1011,883],[627,1054],[243,883]].map(([cx,cy],i)=>{
+const starBases=[[244,411],[627,194],[1010,411],[1006,844],[627,1054],[248,844]].map(([cx,cy],i)=>{
   const a=(i-1)*Math.PI/3;
   return [[-44,-44],[44,-44],[-44,44],[44,44]].map(([x,y])=>[
     (cx+x*Math.cos(a)-y*Math.sin(a))/hexArtwork.size,

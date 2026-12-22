@@ -1154,18 +1154,18 @@ body[data-screen="home"]::after {
 .league-change img {width:45px;height:43px;object-fit:contain}
 #mode-chip:enabled{cursor:pointer;background:linear-gradient(#9763ed,#53239e);border:2px solid #ffe398;box-shadow:0 3px #31195b}
 #mode-chip:disabled{opacity:1}
-#team-panel,#life-choice,#replace-save {
+#team-panel,#life-choice {
   margin:auto;width:min(94vw,410px);max-height:92dvh;overflow:auto;
   border:3px solid #ffce57;border-radius:26px;background:linear-gradient(#fff9e6,#ffe8b8);
   color:#312047;padding:0;box-shadow:0 4px #aa5d18,0 0 0 6px #181447,0 12px 34px #08112680;
   font-weight:800;font-size:15px;line-height:1.3
 }
-#team-panel::backdrop,#life-choice::backdrop,#replace-save::backdrop{background:#050f39ab;backdrop-filter:blur(3px)}
+#team-panel::backdrop,#life-choice::backdrop{background:#050f39ab;backdrop-filter:blur(3px)}
 #team-panel header{
   position:sticky;top:0;z-index:2;background:linear-gradient(#994df4,#6021c1);color:white;
   padding:9px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #3b1682
 }
-#team-panel h2,#replace-save h2{font:400 26px var(--heading);margin:0}
+#team-panel h2{font:400 26px var(--heading);margin:0}
 #team-panel h2{text-shadow:0 3px #3c137c}
 #team-panel button {
   cursor:pointer;display:flex;gap:4px;align-items:center;justify-content:center;
@@ -1201,10 +1201,6 @@ body[data-screen="home"]::after {
 #team-panel summary{cursor:pointer;color:#511e98;font:400 17px var(--heading);padding:5px}
 #team-panel details p,.pair-note{margin:6px 0;font-size:14px;overflow-wrap:anywhere}
 .pair-note{background:#ffdd75;border-radius:10px;padding:6px 9px}
-#replace-save{padding:20px}
-#replace-save p{margin:12px 0}
-#replace-save form{display:flex;gap:10px;justify-content:center}
-#replace-save .btn{font-size:18px;padding-inline:12px}
 .pawn[data-fortress] .fortress-ring{content:"";position:absolute;inset:14% 4% 2%;border-radius:50%;border:2px solid #fff6a2;box-shadow:0 0 0 2px #eb9811,0 0 7px 2px #ffdc38;pointer-events:none}
 .lobby-resume{font-size:5cqi;min-height:12cqi;--top:#48ba90;--bottom:#008264;--rim:#045243}
 @media(max-width:380px){
@@ -1219,7 +1215,7 @@ body[data-screen="home"]::after {
 #team-heading img{width:39px;height:40px}
 #team-panel button.team-close{width:44px;min-height:44px}
 #team-panel .team-signals button,#team-panel .gifts button,#team-panel .pair-tools button{min-height:44px}
-#team-panel :focus-visible,#replace-save :focus-visible,#mode-chip:focus-visible,.mode-menu button:focus-visible{outline:3px solid #ffce57;outline-offset:2px;box-shadow:0 0 0 6px #102358}
+#team-panel :focus-visible,#mode-chip:focus-visible,.mode-menu button:focus-visible{outline:3px solid #ffce57;outline-offset:2px;box-shadow:0 0 0 6px #102358}
 .ally b{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
 .ally small{white-space:normal}
 #mode-chip:enabled{min-height:36px}

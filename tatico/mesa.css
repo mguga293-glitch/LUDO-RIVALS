@@ -245,7 +245,14 @@ body[data-screen=match]::before,body[data-screen=match]::after{display:none}
 #match-screen.estrela #sul .competidor.vez::after{top:auto;bottom:calc(100% - .3cqw);rotate:180deg}
 #match-screen .board-frame{container-type:inline-size}
 #match-screen .board-frame .pawn{--pawn-width:5.9cqi}
-#match-screen .board-frame.star-route .pawn{--pawn-width:5.1cqi}
+#match-screen .board-frame.star-route .pawn{
+  --pawn-width:4.65cqi;
+  /* Centraliza o corpo e a área de toque na cavidade, inclusive durante o movimento. */
+  transform:translate(-50%,-48%);
+}
+#match-screen .board-frame.star-route .pawn[data-position="-1"]{--pawn-width:5cqi}
+#match-screen .board-frame.star-route .pawn[data-stack]{--pawn-width:3.15cqi;--piece-width:3.4%}
+#match-screen .board-frame.star-route .pawn[data-stack].legal::before{inset:-1px;border-width:1px}
 #match-screen .board-frame.hex:not(.star-route) .pawn{--pawn-width:4.45cqi}
 
 /* Ações específicas do modo */

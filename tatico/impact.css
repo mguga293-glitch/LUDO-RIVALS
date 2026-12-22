@@ -407,7 +407,7 @@
 #dialog[data-layout] .podium-step b{color:#091330;text-shadow:none}
 #dialog[data-layout] :is(.duel-turn,.draw-status){background:none;border:none}
 /* Janelas independentes da dupla e de confirmação */
-dialog.impact-mini:is(#replace-save,#life-choice,#team-panel,#orientation-notice){
+dialog.impact-mini:is(#life-choice,#team-panel,#orientation-notice){
   --crest:min(33vw,15dvh,132px);--title:min(16vw,8.4dvh,69px);
   position:fixed;inset:calc(var(--crest) + var(--top-safe)) 0 var(--bottom-safe);margin:auto;max-width:none;
   width:min(89vw,409px);max-height:calc(96dvh - var(--crest) - var(--top-safe) - var(--bottom-safe));
@@ -415,7 +415,7 @@ dialog.impact-mini:is(#replace-save,#life-choice,#team-panel,#orientation-notice
   border-radius:12px;box-shadow:0 0 0 3px var(--ink),0 6px var(--ink);background:var(--pop);font:600 16px/1.25 var(--menu-font);text-align:center;
 }
 dialog.impact-mini[open]{display:flex;flex-direction:column;align-items:stretch;justify-content:start}
-dialog.impact-mini:is(#replace-save,#life-choice,#team-panel,#orientation-notice) h2{
+dialog.impact-mini:is(#life-choice,#team-panel,#orientation-notice) h2{
   flex:none;margin:-3px -1.95cqi 2cqi;width:calc(100% + 3.9cqi);height:var(--title);
   font:700 min(7.8cqi,4.8dvh)/1 var(--heading);text-transform:uppercase;justify-content:center;color:white;
   -webkit-text-stroke:.15em var(--ink);text-shadow:0 .1em var(--ink);paint-order:stroke fill;
@@ -436,11 +436,11 @@ dialog.impact-mini .impact-crest{bottom:100%}
 #team-panel[data-view=gift] .team-body .gifts button img{width:100%;height:auto}
 #team-panel .team-body .team-signals button{flex-basis:100%;font-size:4.5cqi}
 #team-panel .team-body .team-signals .arena-icon{width:1.4em}
-dialog.impact-mini:is(#replace-save,#orientation-notice) p{padding:3cqi 6cqi;text-shadow:0 2px #12204b}
-#life-choice.impact-mini form,#replace-save.impact-mini form{padding:0 4cqi 3cqi;gap:2.6cqi;overflow:auto}
+dialog.impact-mini:is(#orientation-notice) p{padding:3cqi 6cqi;text-shadow:0 2px #12204b}
+#life-choice.impact-mini form{padding:0 4cqi 3cqi;gap:2.6cqi;overflow:auto}
 #life-choice.impact-mini form{grid-template-columns:1fr 1fr}
 #life-choice.impact-mini .btn-purple{grid-column:1/-1}
-#replace-save.impact-mini .btn{flex:1}
+
 #orientation-notice.impact-mini{width:min(80vw,60dvh,390px);--crest:min(23dvh,100px);--title:min(11dvh,55px);padding-bottom:2dvh}
 #orientation-notice.impact-mini>img{height:min(28dvh,130px);width:auto;object-fit:contain;align-self:center}
 #home-screen .lobby-mode::before,#home-screen .lobby-mode::after,#dialog[data-layout] #back-dialog::before,#dialog[data-layout] #back-dialog::after{display:none}

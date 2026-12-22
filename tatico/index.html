@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-download="./Ludo-Rivals-Jogar-v129.zip" data-manual="./manual.pdf?v=116">
+<html lang="pt-BR" data-download="./Ludo-Rivals-Jogar-v130.zip" data-manual="./manual.pdf?v=116">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -18,23 +18,23 @@
   <link rel="preload" href="./assets/dado-classico.webp" as="image" type="image/webp">
   <link rel="preload" href="./assets/modos.webp" as="image">
   <link rel="preload" href="./assets/fredoka.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=129">
+  <link rel="stylesheet" href="./style.css?v=130">
   <link rel="stylesheet" href="./dialogs.css">
   <link rel="stylesheet" href="./dialog-reading-controls.css">
   <link rel="stylesheet" href="./dialog-progress.css">
 
 
   <link rel="stylesheet" href="./navigation.css">
-  <link rel="stylesheet" href="./arena.css?v=129">
+  <link rel="stylesheet" href="./arena.css?v=130">
   <link rel="stylesheet" href="./season.css">
-  <link rel="stylesheet" href="./events.css?v=129">
-  <link rel="stylesheet" href="./market.css?v=129">
-  <link rel="stylesheet" href="./impact.css?v=129">
-  <link rel="stylesheet" href="./stadium.css?v=129">
+  <link rel="stylesheet" href="./events.css?v=130">
+  <link rel="stylesheet" href="./market.css?v=130">
+  <link rel="stylesheet" href="./impact.css?v=130">
+  <link rel="stylesheet" href="./stadium.css?v=130">
   <link rel="preload" href="./assets/lobby-arena.webp" as="image">
-  <link rel="stylesheet" href="./inicio.css?v=129">
-  <link rel="stylesheet" href="./mesa.css?v=129">
-  <link rel="stylesheet" href="./menus.css?v=129">
+  <link rel="stylesheet" href="./inicio.css?v=130">
+  <link rel="stylesheet" href="./mesa.css?v=130">
+  <link rel="stylesheet" href="./menus.css?v=130">
 </head>
 <body data-screen="home">
   <div id="startup" class="startup" aria-hidden="true"><img src="./assets/brand/rivals.webp" alt="Ludo Rivals" width="1412" height="1114" fetchpriority="high"><div class="load-track"></div></div>
@@ -84,7 +84,6 @@
          </div>
        </div>
       </section>
-      <button id="resume-match" class="retomar" data-action="show-match" hidden>Continuar partida</button>
       <button class="jogar" data-open="setup" aria-label="Nova partida"><span>Nova partida</span></button>
       <button class="regulamento" data-open="rules"><i class="arena-icon ico-12" aria-hidden="true"></i><span>Regras</span></button>
       <nav class="lobby-dock impact-nav" aria-label="Menu do jogo">
@@ -178,14 +177,11 @@
   <dialog class="impact-mini" id="life-choice" aria-labelledby="life-title">
     <i class="impact-crest" aria-hidden="true"><i class="arena-icon ico-26"></i></i><h2 id="life-title">Escolha um peão</h2><form method="dialog"></form>
   </dialog>
-  <dialog class="impact-mini" id="replace-save" aria-labelledby="replace-title">
-    <i class="impact-crest" aria-hidden="true"><i class="arena-icon ico-27"></i></i><h2 id="replace-title">Começar de novo?</h2>
-    <p>A nova partida vai substituir a que você salvou neste dispositivo.</p>
-    <form method="dialog"><button class="btn btn-green" value="cancel" autofocus>Voltar</button>
-      <button class="btn btn-gold" value="new">Substituir</button></form>
-  </dialog>
   <dialog class="impact-mini" id="team-panel" aria-labelledby="team-heading"></dialog>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="./app.js?v=129"></script>
+  <script type="importmap">
+    {"imports":{"./game.js":"./game.js?v=130","./impact.js":"./impact.js?v=130"}}
+  </script>
+  <script type="module" src="./app.js?v=130"></script>
 </body>
 </html>

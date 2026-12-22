@@ -24,7 +24,7 @@ const orientationNotice=$('orientation-notice');
 const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer: coarse) and (hover: none)');
 const icon=id=>'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=130';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';
 const esc=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function browserStorage(name){
@@ -160,7 +160,7 @@ function renderProfile(){
 }
 
 function showScreen(next){
-  if(next==='match'&&!matchStarted){resumeLocal();return;}
+  if(next==='match'&&!matchStarted){open('setup');return;}
   if(next==='home')stopPresentation();
   screen=next;
   document.body.dataset.screen=next;
@@ -341,11 +341,20 @@ function paintPieces(locked,recordPositions){
   const targets=locked?[]:activeTarget();
   const sprites=new Map();
   const countAt=new Map();
+  const onStar=game.board==='hex'&&game.layout===currentBoardLayout;
+  const totals=new Map();
+  if(onStar)for(const player of game.players)for(const [index,pawn] of player.pawns.entries()){
+    if(player.withdrawn||pawn.life===0)continue;
+    const place=positionOf(game,player,index).join(',');
+    totals.set(place,(totals.get(place)||0)+1);
+  }
   for(const player of game.players) for(const [index,pawn] of player.pawns.entries()){
     const key=player.id+':'+index;
     const [x,y]=positionOf(game,player,index);
     const place=x+','+y;
-    const overlap=countAt.get(place)||0;countAt.set(place,overlap+1);
+    const overlap=countAt.get(place)||0;
+    const hidden=!!player.withdrawn||pawn.life===0;
+    if(!onStar||!hidden)countAt.set(place,overlap+1);
     keepKeys.add(key);
     let piece=pawns.get(key);
     const look=playerLooks(player);
@@ -387,8 +396,19 @@ function paintPieces(locked,recordPositions){
     piece.dataset.effect=look.effects;
     const legal=(player.id===p.id&&valid.has(index))||targets.some(t=>t.player===player.id&&t.index===index);
     const arrived=!circuit(game)&&pawn.pos===maxProgress(game);
-    const offX=overlap ? [-.012,.014,-.021,.022][(overlap-1)%4] : 0;
-    const offY=overlap ? .013+Math.floor((overlap-1)/2)*.011 : 0;
+    let offX=0,offY=0;
+    const total=totals.get(place)||1;
+    piece.toggleAttribute('data-stack',onStar&&total>1);
+    if(onStar&&total>1){
+      // A pilha permanece centrada na casa, mesmo quando há mais de uma cor.
+      const cols=Math.ceil(Math.sqrt(total)),rows=Math.ceil(total/cols);
+      const row=Math.floor(overlap/cols),inRow=Math.min(cols,total-row*cols);
+      offX=(overlap%cols-(inRow-1)/2)*.022/(cols-1);
+      offY=rows>1?(row-(rows-1)/2)*.017/(rows-1):0;
+    }else if(!onStar&&overlap){
+      offX=[-.012,.014,-.021,.022][(overlap-1)%4];
+      offY=.013+Math.floor((overlap-1)/2)*.011;
+    }
     const point=[x+offX,y+offY];
     if(recordPositions&&piece.style.left){
       const previous=[Number.parseFloat(piece.style.left)/100,Number.parseFloat(piece.style.top)/100];
@@ -405,7 +425,7 @@ function paintPieces(locked,recordPositions){
     piece.style.top=(point[1]*100)+'%';
     piece.style.setProperty('--piece-depth',Math.round((y+offY)*1000));
     piece.disabled=!legal;
-    piece.hidden=!!player.withdrawn||pawn.life===0;
+    piece.hidden=hidden;
     if(pawn.life&&game.target>1&&(pawn.pos>=0||pawn.life<game.target))piece.dataset.life=pawn.life;
     else delete piece.dataset.life;
     const shielded=pawn.shield==='shield'||houseShielded(player,pawn);
@@ -524,16 +544,6 @@ function render(){
   const consecutive=serial===presentedSerial+1;
   if(changed){$('life-choice').close();stopPresentation();presentedSerial=serial;}
   if(screen!=='match'||!game){
-    const resume=$('resume-match');
-    const saved=!room&&!queueMode&&restore(localSave);
-    const live=matchStarted&&!game?.winner;
-    resume.hidden=!live&&!saved;
-    if(!resume.hidden){
-      const match=live?game:saved.game;
-      const id=match.duplas?'duplas':match.mode;
-      resume.innerHTML='<strong>Continuar</strong><span class="resume-note">'+
-        (match.event?esc(match.event.name)+' · Partida '+cupIndex(match)+'/'+match.event.rounds:modes[id][0]+' · Rodada '+esc(match.round))+'</span>';
-    }
     icons();
     scheduleDraw();
     return;
@@ -558,7 +568,7 @@ function render(){
   if((game.mode==='turbo'||hasVariantCards(game))&&!deckPreloaded){
     deckPreloaded=true;
     for(const card of catalogCards)new Image().src=cardArt(card);
-    new Image().src='./assets/cartas/verso.webp';
+    new Image().src='./assets/cartas/verso.webp?v=130';
   }
   if(!emojisPreloaded){
     emojisPreloaded=true;
@@ -918,19 +928,21 @@ function saveLocal(){
     return true;
   }catch{return false;}
 }
-function resumeLocal(){
+// Todas as entradas de Nova partida passam pela mesma verificação, inclusive os atalhos.
+function resumeMatch(){
+  if(matchStarted&&!game.winner){showScreen('match');return true;}
+  if(queueMode){open('ranked');return true;}
+  if(room&&!room.game){open('lobby');return true;}
   const saved=restore(localSave);
-  if(!saved||room||queueMode){open('setup');return;}
+  if(!saved)return false;
   const mine=saved.game.players.find(p=>p.id==='p0');
   setup={kind:saved.kind,level:saved.game.level||'normal',mode:saved.game.duplas?'duplas':saved.game.mode,
     target:saved.game.target,board:saved.game.board,count:saved.game.players.length,color:mine.color};
   startLocal(saved.game);
+  return true;
 }
-$('replace-save').addEventListener('close',()=>{
-  const cup=pendingCup;pendingCup=null;
-  if($('replace-save').returnValue==='new'){if(cup)startCup(cup);else startLocal();}
-});
 function startLocal(savedGame,event){
+  if(!savedGame&&resumeMatch())return;
   if(liveRanked()||queueMode){open('ranked');return;}
   leaveRoom();close();
   game=savedGame||localGame(event);
@@ -1104,7 +1116,7 @@ function modeIcon(id){
   return '<span class="mode-glyph" data-art="'+id+'" aria-hidden="true"></span>';
 }
 // As copas usam o mesmo tabuleiro, objetivos e cartas de uma partida normal.
-let cupDraft, pendingCup, cupList=[], cupNotice='', cupRequest=0;
+let cupDraft, cupList=[], cupNotice='', cupRequest=0;
 const cupIndex=match=>match.event.results.length+Number(!['eventBreak','won'].includes(match.phase));
 function competitionModes(tournament=false){
   const choices=Object.keys(tournament?cups:rankedModes).map(id=>{
@@ -1215,10 +1227,7 @@ function cupAction(action,button){
     try{options=eventOptions(mode,cupDraft,count);}
     catch(e){message(e.message);$('cup-name')?.focus();return;}
     if(kind==='online'){onlineRequest({type:preset?'event-enter':'create',mode,count,event:options.event});return;}
-    if(restore(localSave)){
-      pendingCup={options,kind};
-      $('replace-save').returnValue='';$('replace-save').showModal();
-    }else startCup({options,kind});
+    if(!resumeMatch())startCup({options,kind});
   }
 }
 function startCup({options,kind}){
@@ -1302,6 +1311,7 @@ function backPanel(fromShop=false){
   body.querySelector(selector)?.focus({preventScroll:true});
 }
 function open(name,nested=false){
+  if(name==='setup'&&resumeMatch())return;
   if(!nested){
     trail.length=0;
     configuring=false;
@@ -1405,9 +1415,9 @@ function confirmContent(){
   if(!pendingExit)return '<p class="identity-note">A sala foi encerrada.</p>';
   const {ranked,playing,local}=pendingExit;
   const reason=ranked?(room?.game?.duplas?'Se você sair, sua dupla perde a partida.':'Abandonar a partida conta como derrota.'):
-    local?'A partida salva será apagada.\nVocê voltará à tela inicial.':
+    local?'Você perderá o progresso desta partida.\nVocê voltará à tela inicial.':
     playing?'Você vai sair desta partida online.':'Você vai deixar a sala de espera.';
-  const leaveLabel=onlineBusy?'Saindo…':playing?'Sair da partida':'Sair da sala';
+  const leaveLabel=onlineBusy?'Saindo…':playing?'Abandonar':'Sair da sala';
   return '<p id="exit-note" class="identity-note exit-note">'+esc(reason)+'</p><div class="dialog-actions identity-actions exit-actions">'+
     btn(playing?'Continuar jogando':'Ficar na sala','confirm-keep','identity-primary','',onlineBusy)+
     btn(leaveLabel,'confirm-leave','identity-exit','',onlineBusy)+'</div>';
@@ -1494,16 +1504,51 @@ function profileContent(){
   const key=settings.name.toLocaleLowerCase('pt-BR');
   const ranking=stored('ludo-local-ranking',{});
   const record=Object.hasOwn(ranking,key)?ranking[key]:null;
-  const stats=[['Pontos locais',localPoints(record),'star'],['Fichas',coinBalance(wallet),'coin'],['Vitórias locais',record?.vitórias??0,'trophy']];
-  return '<div class="identity-content progress-scroll"><div class="profile-sheet">'+
-    avatar({color:settings.color},wallet.equipped)+'<h3>'+esc(settings.name)+'</h3></div>'+
-    '<dl class="profile-stats">'+stats.map(([label,value,symbol])=>'<div>'+icon(symbol)+'<dt>'+label+'</dt><dd>'+formatPoints(value)+'</dd></div>').join('')+'</dl>'+
-    '<button type="button" data-action="records" class="records-open">'+icon('trophy')+'Estatísticas e recordes<span>›</span></button>'+
-    '<dl class="profile-cosmetics">'+Object.entries(categories).map(([category,name])=>'<div><dt>'+name+'</dt><dd>'+shopItems[wallet.equipped[category]].name+'</dd></div>').join('')+'</dl></div>'+
-    '<div class="dialog-actions identity-actions">'+btn('Personalizar','profile-shop','identity-primary','star')+
-    btn('Editar nome','profile-settings','identity-secondary')+'</div>';
+  const completed=record?.partidas??0,progress=completed%matchesPerLevel;
+  const level=1+Math.floor(completed/matchesPerLevel);
+  const points=leaguePoints(),{tier,next,percent}=rankProgress(points);
+  const stats=[['Partidas',completed,6],['Vitórias',record?.vitórias??0,3],['Pontos',localPoints(record),14]];
+  const equipment=Object.entries(categories).map(([category,name])=>{
+    const id=wallet.equipped[category];
+    const look=category==='frames'?'<span class="avatar frame-swatch" data-frame="'+id+'"></span>':category==='effects' &&id==='no-effect'?impactIcon(20):itemPreview(id);
+    return '<div class="kit-slot"><div>'+look+'</div><span><small>'+name+'</small><strong>'+shopItems[id].name+'</strong></span></div>';
+  }).join('');
+  return `<div class="identity-content rival-profile">
+    <section class="player-banner">
+      <span class="avatar" data-frame="${wallet.equipped.frames}"><img src="${esc($('lobby-photo').getAttribute('src'))}" alt=""></span>
+      <div class="player-info">
+        <div class="player-handle"><strong>${esc(settings.name)}</strong>
+          <button type="button" data-action="profile-settings" title="Editar nome" aria-label="Editar nome">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16 15 4l5 5L8 21l-6 1ZM16 3l2-2q1-1 2 0l3 3q1 1 0 2l-2 2Z" fill="white" stroke="#101c40" stroke-width="1.4"/></svg>
+          </button>
+        </div>
+        <div class="player-level">Nível ${level}<span>${progress}/${matchesPerLevel} partidas</span></div>
+        <progress value="${progress}" max="${matchesPerLevel}" aria-label="Progresso do nível"></progress>
+      </div>
+    </section>
+    <button class="division-pass" type="button" data-action="profile-leagues" aria-label="Ver divisões, ${tier.name}">
+      <img src="${emblemPath(tier)}" alt="">
+      <span><small>${localOnly?'Liga local':modes[rankMode][0]}</small>
+        <strong>${tier.name}</strong>
+        <b>${formatPoints(localOnly?points-rankRules.start:points)} pts</b>
+        <progress max="100" value="${percent}" aria-label="Progresso na divisão"></progress>
+        <small>${next?'Faltam '+formatPoints(next.minimum-points)+' pts para '+next.name:'Liga máxima alcançada'}</small>
+      </span><i aria-hidden="true">›</i>
+    </button>
+    <section class="profile-run">
+      <h3>Desempenho local</h3>
+      <div class="run-numbers">${stats.map(([label,value,n])=>`<div>${impactIcon(n)}<strong>${formatPoints(value)}</strong><span>${label}</span></div>`).join('')}</div>
+      <button type="button" data-action="records">${impactIcon(19)}Estatísticas e recordes<i aria-hidden="true">›</i></button>
+    </section>
+    <section class="profile-look"><h3>Em uso</h3><div class="kit-grid">${equipment}</div></section>
+  </div>
+  <div class="dialog-actions identity-actions profile-footer">
+    <span>${impactIcon(5)}${unlimitedCoins?'∞':formatPoints(coinBalance(wallet))}</span>
+    <button type="button" class="btn identity-primary" data-action="profile-shop">${impactIcon(0)}Personalizar</button>
+  </div>`;
 }
 window.addEventListener('storage',event=>{
+  if(event.key===saveKey&&!matchStarted){localSave=stored(saveKey,null);return;}
   if(event.key==='ludo-local-ranking'){renderProfile();return;}
   if(event.key!==walletKey)return;
   wallet=readWallet();
@@ -1832,29 +1877,42 @@ function handContent(){
     '<div class="dialog-actions identity-actions">'+btn('Catálogo de cartas','catalog-open','identity-secondary','book')+'</div>';
 }
 function playersContent(){
-  if(variantOf(game))return '<div class="identity-content table-sheet">'+powers(game,localActor()&&!selected&&movementTimer===null,viewer())+
-    variantTable()+'<p class="variant-help">'+(game.mode==='tycoon'&&!simpleTycoon(game)?legacyGuide:variantOf(game).guide)+'</p></div>';
-  const viewing=viewer();
+  const viewing=viewer(),variant=variantOf(game),mode=game.duplas?'duplas':game.mode;
   const active=game.winner?null:actorFor(game).id;
   const goal=maxProgress(game);
-  const list=game.players.map(player=>{
-    const color=getColor(player.color);
+  const list=(variant?standing(game):game.players).map((player,i)=>{
+    const color=getColor(player.color),turn=player.id===active;
     const arrived=player.pawns.filter(pawn=>pawn.pos===goal).length;
     const place=(game.placements?.indexOf(player.id)??-1)+1;
     const member=room?.members.find(other=>other.id===player.id);
     const status=[color.name];
     if(game.duplas)status.push('Dupla '+player.team);
     if(player.withdrawn)status.push('Abandonou');
-    else if(place)status.push(game.duplas?'Concluiu':place+'º lugar');
+    else if(place&&!variant)status.push(game.duplas?'Concluiu':place+'º lugar');
     else if(member&&!member.connected)status.push('Desconectado');
     else if(player.bot)status.push('Bot');
-    else if(player.id===viewing?.id&&kind!=='local')status.push('Você');
-    if(player.id===active)status.push('Jogando agora');
-    return '<li'+(player.id===active?' class="active"':'')+'>'+avatar(player)+
-      '<div><span class="player-name">'+esc(player.name)+'</span><span class="player-role">'+esc(status.join(' · '))+'</span></div>'+
-      '<span class="player-score" style="--player-color:'+color.light+'" aria-label="'+arrived+' de 4 peões na chegada">'+icon('pawn')+arrived+'/4</span></li>';
+    else if(player.id===viewing?.id&&kind!=='local'&&player.name!=='Você')status.push('Você');
+    const pieces=player.pawns.map(pawn=>'<i class="'+(pawn.pos===goal?'home':pawn.pos>=0?'out':'')+'"></i>').join('');
+    const score=variant?`<strong>${esc(variantScore(game,player))}</strong>`:
+      `<strong>${arrived}/4</strong><span class="piece-track" aria-hidden="true">${pieces}</span>`;
+    return `<li style="--seat:${color.hex};--tint:${color.light};--deep:${color.ink}" ${turn?'aria-current="true"':''}>
+      ${variant?'<b class="seat-rank">'+(i+1)+'º</b>':''}${avatar(player)}
+      <div class="seat-info"><strong>${esc(player.name)}</strong>
+        <small>${esc(status.join(' · '))}</small>
+        ${variant&&!player.withdrawn?'<small>'+esc(variantDetail(game,player))+'</small>':''}
+      </div>
+      <div class="seat-points" ${variant?'':'aria-label="'+arrived+' de 4 peões na chegada"'}>${turn?'<b>Na vez</b>':''}${score}</div>
+    </li>`;
   }).join('');
-  return '<div class="identity-content table-sheet"><ol id="players" class="players" aria-label="Jogadores na mesa">'+list+'</ol></div>';
+  const info=variant?powers(game,localActor()&&!selected&&movementTimer===null,viewing)+
+    '<p class="variant-help">'+(game.mode==='tycoon'&&!simpleTycoon(game)?legacyGuide:variant.guide)+'</p>':'';
+  return `<div class="log-round">${modeIcon(mode)}<span>${modes[mode][0]}</span><b>Rodada ${game.round}</b></div>
+    <div class="identity-content seats-scroll">
+      ${variant?'<div class="seat-goal">Objetivo · '+modeGoal(game)+'</div>':''}
+      <ol id="players" class="match-seats" aria-label="Jogadores na mesa">${list}</ol>
+      ${info}
+    </div>
+    ${variant?'':'<div class="track-key"><span><i></i>Base</span><span><i class="out"></i>Na pista</span><span><i class="home"></i>Chegada</span></div>'}`;
 }
 function activityContent(){
   const rows=[...game.history].reverse().map((event,index)=>{
@@ -1947,7 +2005,7 @@ function drawContent(){
       '" data-draw-card="'+i+'" data-action="draw-pick-'+slot+'" style="'+location+'" aria-pressed="'+(game.draw.selection===slot)+
       '" aria-label="'+esc(frame.preview?card.name:'Carta '+(slot+1))+'"'+(frame.ready?'':' disabled')+'><span class="draw-visual" aria-hidden="true">'+
       '<span class="draw-face">'+cardImage(card)+(card.artwork?'':'<strong>'+esc(card.name)+'</strong>')+'</span>'+
-      '<span class="draw-back"><img src="./assets/cartas/verso.webp" alt=""></span></span></button>';
+      '<span class="draw-back"><img src="./assets/cartas/verso.webp?v=130" alt=""></span></span></button>';
   }).join('');
   return '<div id="draw-steps" data-stage="'+frame.stage+'" aria-hidden="true"><b>Memorize</b><b>Observe</b><b>Escolha</b></div>'+
     '<div class="identity-content draw-stage"><div class="draw-grid" style="--draw-swap:'+
@@ -2448,12 +2506,13 @@ function refreshModal(resetScroll=false){
   back.title=picking?'Trocar modo':trail.length?'Voltar para '+dialogs[trail.at(-1).name]:'Voltar';
   back.setAttribute('aria-label',back.title);
   const title=modal==='cup'&&cupDraft.preset?'Jogar copa':modal==='win'&&game.event?'Resultado final':picking?(modal==='online'?'Criar sala':'Nova partida'):modal==='card'?CARD[selectedCard.id].name:modal==='card-choice'?CARD[selected.id].name:
-    modal==='confirm'&&pendingExit?.playing?'Sair da partida':dialogs[modal];
+    modal==='confirm'&&pendingExit?.playing?'Abandonar partida?':dialogs[modal];
   frame(dialog,{panel:modal,title,mode:picking?setup.mode:null,back:!back.hidden,
     navigate:screen==='home'&&!room,balance:unlimitedCoins?'∞':formatPoints(wallet.coins),
     preset:modal==='cup'&&cupDraft.preset,exchange:modal==='draw'&&game.phase==='exchange'});
   body.innerHTML=types[modal]();
   paintMenuIcons(body);
+  if(modal==='profile')for(const canvas of body.querySelectorAll('[data-preview-pawn]'))paintPawn(canvas,getColor(settings.color),canvas.dataset.previewPawn);
   $('close-dialog').disabled=modal==='confirm'&&onlineBusy;
   if(modal==='confirm'&&$('exit-note'))dialog.setAttribute('aria-describedby','exit-note');
   else dialog.removeAttribute('aria-describedby');
@@ -2657,15 +2716,12 @@ document.addEventListener('click',e=>{
       if(!matchStarted||kind==='online'||game.winner)return;
       const ok=saveLocal();
       returnToLobby();
-      message(ok?'Partida salva neste dispositivo.':'Partida pausada só nesta aba. Armazenamento indisponível.');
+      message(ok?'Toque em Nova partida para voltar à mesa.':'Partida pausada só nesta aba. Armazenamento indisponível.');
       break;
     }
     case 'setup-start':
       if(setup.kind==='online')createRoom();
-      else if(restore(localSave)){
-        $('replace-save').returnValue='';
-        $('replace-save').showModal();
-      }else startLocal();
+      else startLocal();
       break;
     case 'back-setup':open('setup');break;
     case 'back-ranked':if(modal==='leagues')drill('ranked',button);else open('ranked');break;
@@ -2677,6 +2733,7 @@ document.addEventListener('click',e=>{
     case 'records':recordMode='all';drill('records',button);break;
     case 'deal-open':open('players');break;
     case 'profile-settings':drill('settings',button);break;
+    case 'profile-leagues':drill('leagues',button);break;
     case 'profile-shop':drill('shop',button);break;
     case 'rank-search':onlineRequest({type:'rank-join',mode:rankMode});break;
     case 'rank-stop':onlineRequest({type:'rank-cancel',mode:queueMode});break;

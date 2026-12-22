@@ -11,7 +11,7 @@ export const badge=n=>'<i class="arena-icon ico-'+n+'" aria-hidden="true"></i>';
 export const mascot=id=>'<span aria-hidden="true" class="mode-glyph" data-art="'+id+'"></span>';
 
 export function frame(dialog, {panel,title,mode,back,navigate,balance,preset,exchange}){
-  const custom=['leagues','setup','catalog','rules','settings','activity','emojis','duel','draw','card'].includes(panel)||!!mode;
+  const custom=['profile','players','hand','leagues','setup','catalog','rules','settings','activity','emojis','duel','draw','card'].includes(panel)||!!mode;
   dialog.toggleAttribute('data-arcade',custom);
   const page=pages.has(panel)||panel==='settings';
   dialog.dataset.layout=page?'page':'popup';
@@ -31,13 +31,13 @@ export function frame(dialog, {panel,title,mode,back,navigate,balance,preset,exc
   close.setAttribute('aria-label',page?'Voltar':'Fechar');
   close.title=page?'Voltar':'Fechar';
   const wallet=document.getElementById('impact-wallet');
-  wallet.hidden=!page||!!mode||panel==='leagues'||!navigate||title.length>10||panel==='setup';
+  wallet.hidden=panel==='profile'||!page||!!mode||panel==='leagues'||!navigate||title.length>10||panel==='setup';
   if(!wallet.hidden){
     wallet.querySelector('span').textContent=balance;
     wallet.setAttribute('aria-label','Loja, saldo de '+balance+' fichas');
   }
   const nav=document.getElementById('impact-nav');
-  nav.hidden=!page||!navigate||!!mode||panel==='settings'||panel==='leagues'||(custom&&back);
+  nav.hidden=panel==='profile'||!page||!navigate||!!mode||panel==='settings'||panel==='leagues'||(custom&&back);
   if(!nav.hidden){
     if(!nav.childElementCount){
       nav.innerHTML=document.querySelector('#home-screen .lobby-dock').innerHTML;
