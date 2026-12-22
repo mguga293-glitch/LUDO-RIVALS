@@ -37,7 +37,7 @@ export const CARDS = [
 ];
 // Cartas que ainda podem estar na mão ou no sorteio de uma partida salva.
 const retiredCards = [
-  {id:'treasure', name:'Tesouro', type:'Sorte', image:8, tone:'yellow', text:'Compre até duas cartas. A mão comporta três cartas.'}
+  {id:'treasure', name:'Tesouro', type:'Sorte', artwork:'tesouro', image:8, tone:'yellow', text:'Compre até duas cartas. A mão comporta três cartas.'}
 ];
 export const CARD = Object.fromEntries([...CARDS,...specialCards,...retiredCards].map(c => [c.id,c]));
 const previousCardRules={

@@ -24,7 +24,9 @@ const orientationNotice=$('orientation-notice');
 const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer: coarse) and (hover: none)');
 const icon=id=>'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=130';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=131';
+const cardBack=cardArt({artwork:'verso'});
+const backImage='<img src="'+cardBack+'" alt="" width="525" height="815" draggable="false">';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';
 const esc=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function browserStorage(name){
@@ -568,7 +570,7 @@ function render(){
   if((game.mode==='turbo'||hasVariantCards(game))&&!deckPreloaded){
     deckPreloaded=true;
     for(const card of catalogCards)new Image().src=cardArt(card);
-    new Image().src='./assets/cartas/verso.webp?v=130';
+    new Image().src=cardBack;
   }
   if(!emojisPreloaded){
     emojisPreloaded=true;
@@ -733,7 +735,8 @@ function render(){
 }
 function cardImage(card,lazy=false){
   const src=card.artwork?cardArt(card):art(card.image);
-  return '<img src="'+src+'" alt=""'+(lazy?' loading="lazy"':'')+'>';
+  const size=card.artwork?' width="525" height="815"':'';
+  return '<img src="'+src+'" alt="" draggable="false"'+size+(lazy?' loading="lazy"':'')+'>';
 }
 function smallCard(card,origin){
   return '<button type="button" class="play-card '+(card.artwork?'illustrated':card.tone)+'" data-card="'+card.id+
@@ -1870,7 +1873,7 @@ function handContent(){
     '<div class="hand-caption"><span>'+esc(caption)+'</span><b>'+hand.length+' / '+handLimit(game)+'</b>'+
     (variant?'<button type="button" class="deck-rules" data-action="match-rules" aria-label="Regras do modo">'+icon('book')+'Regras</button>':'')+'</div>'+
     '<div id="hand" class="hand">'+(hand.length?hand.map(id=>id?smallCard(CARD[id],'hand'):
-      '<div class="play-card back" aria-label="Carta oculta">'+icon('cards')+'</div>').join(''):
+      '<div class="play-card illustrated back" role="img" aria-label="Carta oculta">'+backImage+'</div>').join(''):
       '<p class="identity-note">'+empty+'</p>')+'</div>'+
     (variant&&hand.length?'<p class="deck-note">'+tip+'</p>':'')+
     (effects.length?'<p class="deck-note active">'+effects.join(' · ')+'</p>':'')+'</div>'+
@@ -2005,7 +2008,7 @@ function drawContent(){
       '" data-draw-card="'+i+'" data-action="draw-pick-'+slot+'" style="'+location+'" aria-pressed="'+(game.draw.selection===slot)+
       '" aria-label="'+esc(frame.preview?card.name:'Carta '+(slot+1))+'"'+(frame.ready?'':' disabled')+'><span class="draw-visual" aria-hidden="true">'+
       '<span class="draw-face">'+cardImage(card)+(card.artwork?'':'<strong>'+esc(card.name)+'</strong>')+'</span>'+
-      '<span class="draw-back"><img src="./assets/cartas/verso.webp?v=130" alt=""></span></span></button>';
+      '<span class="draw-back">'+backImage+'</span></span></button>';
   }).join('');
   return '<div id="draw-steps" data-stage="'+frame.stage+'" aria-hidden="true"><b>Memorize</b><b>Observe</b><b>Escolha</b></div>'+
     '<div class="identity-content draw-stage"><div class="draw-grid" style="--draw-swap:'+

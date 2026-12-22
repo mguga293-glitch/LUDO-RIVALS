@@ -6,9 +6,13 @@
 
 Jogue com amigos pela internet, compartilhe um aparelho ou enfrente os bots. Escolha entre Clássico, Turbo, Duplas, Rei do Tabuleiro, Sobrevivência e Magnata. Cada modo tem sua própria classificação ranqueada.
 
+## Baralho da v131
+
+Abra o [catálogo de cartas](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=cartas&v=131) para ver as novas ilustrações. O verso tem um peão vermelho em uma estrela dourada. As regras e os efeitos das cartas continuam os mesmos.
+
 ## Novidades da v130
 
-As cartas ganharam novas ilustrações e os peões foram realinhados nas bases do tabuleiro Estrela. Abra [Meu perfil](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=perfil&v=130) para editar seu nome ou personalizar seus itens. Na mesa, **Jogadores** mostra de quem é a vez e quantos peões estão na base, na pista e na chegada.
+As cartas ganharam novas ilustrações e os peões foram realinhados nas bases do tabuleiro Estrela. Abra [Meu perfil](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=perfil&v=131) para editar seu nome ou personalizar seus itens. Na mesa, **Jogadores** mostra de quem é a vez e quantos peões estão na base, na pista e na chegada.
 
 **Nova partida** retoma a partida local em andamento no mesmo navegador. Para iniciar outra, termine a atual ou use a porta na mesa e confirme **Abandonar**.
 
@@ -18,4 +22,4 @@ Abra **Torneio** para disputar uma copa de três partidas em qualquer modo. Em *
 
 Em Duplas, os parceiros somam pontos juntos. A classificação do torneio fica separada das ligas ranqueadas.
 
-A versão atual do jogo fica em [tatico/](./tatico/). Para jogar sem internet, [baixe o ZIP](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/Ludo-Rivals-Jogar-v130.zip), extraia os arquivos e abra `index.html`.
+A versão atual do jogo fica em [tatico/](./tatico/). Para jogar sem internet, [baixe o ZIP](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/Ludo-Rivals-Jogar-v131.zip), extraia os arquivos e abra `index.html`.
