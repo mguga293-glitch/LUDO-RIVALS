@@ -5,7 +5,7 @@ const art = {
   setup:6, online:7, ranked:8, events:9, catalog:1, ranking:19, settings:4, profile:26,
   rules:12, leagues:8, records:14, lobby:16, cup:9, eventList:9, eventScore:19,
   hand:1, players:11, activity:30, emojis:22, chat:21, draw:31, card:1,
-  'card-choice':31, fortune:15, duel:24, win:13, confirm:28
+  'card-choice':31, fortune:15, duel:24, win:19, confirm:28
 };
 export const badge=n=>'<i class="arena-icon ico-'+n+'" aria-hidden="true"></i>';
 export const mascot=id=>'<span aria-hidden="true" class="mode-glyph" data-art="'+id+'"></span>';

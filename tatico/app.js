@@ -24,7 +24,7 @@ const orientationNotice=$('orientation-notice');
 const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer: coarse) and (hover: none)');
 const icon=id=>'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=135';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=136';
 const cardBack=cardArt({artwork:'verso'});
 const backImage='<img src="'+cardBack+'" alt="" width="525" height="815" draggable="false">';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';
@@ -1197,8 +1197,10 @@ function cupBoard(){
   const last=rows.find(row=>row.key===event.results.at(-1)?.[0]);
   const result=done?'<strong>'+names(rows[0])+'</strong><small>'+(game.duplas?'Dupla campeã':'Campeão do torneio')+' · '+rows[0].points+' pts</small>':
     '<strong>'+esc(event.name)+'</strong><small>'+modes[mode][0]+' · Partida '+cupIndex(game)+' de '+event.rounds+'</small>';
+  const podium=done?matchPodium(rows.map(row=>({players:row.players,score:row.points+' pts'})),
+    game.duplas?'Dupla '+rows[0].key+' venceu a copa!':names(rows[0])+' venceu a copa!'):'';
   const headings=Array.from({length:event.rounds},(_,i)=>'<th scope="col">'+(i+1)+'</th>').join('');
-  return '<div class="identity-content cup-content"><div class="cup-banner">'+modeIcon(done?'tournament':mode)+'<div>'+result+'</div></div>'+
+  return '<div class="identity-content cup-content">'+podium+'<div class="cup-banner">'+modeIcon(done?'tournament':mode)+'<div>'+result+'</div></div>'+
     (last&&pause?'<p class="cup-note"><b>Vitória na partida '+event.results.length+'</b><br>'+names(last)+'</p>':'')+
     '<table class="cup-standings"><caption>'+(done?esc(event.name):'Pontos por partida')+'</caption><thead><tr><th scope="col">'+(game.duplas?'Dupla':'Jogador')+'</th>'+headings+'<th scope="col">Pts</th></tr></thead><tbody>'+
     rows.map((row,i)=>'<tr><th scope="row">'+(event.results.length?(i+1)+'º ':'')+names(row)+'</th>'+
@@ -2424,6 +2426,30 @@ function duelContent(){
     btn(d.repeat?'Repetir duelo':d.outcome?'Continuar':'Rolar no duelo',
       d.outcome?'duel-close':'duel-roll','identity-primary',d.outcome&&!d.repeat?'check':'dice',!localActor()||movementTimer!==null)+'</div>';
 }
+function matchPodium(entries,headline){
+  const places=entries.slice(0,3).map(({players,score},i)=>{
+    const names=players.map(p=>p.name).join(' e ');
+    const label=players.length>1?'Dupla '+players[0].team:names;
+    const pieces=players.map(p=>
+      `<canvas width="368" height="400" data-pawn-color="${esc(p.color)}" data-skin="${esc(playerLooks(p).pawns)}"></canvas>`
+    ).join('');
+    return `<li class="podium-player" data-place="${i+1}" aria-label="${i+1}º lugar · ${esc(names)} · ${esc(score)}">
+      <div class="podium-art" aria-hidden="true">
+        <div class="podium-pieces">${pieces}</div>
+        <div class="podium-step"></div>
+      </div>
+      <div class="podium-label" title="${esc(names)}">
+        <strong class="podium-name"${label.length>12?' data-long':''}>${esc(label)}</strong>
+        <small class="podium-arrived">${esc(score)}</small>
+      </div>
+    </li>`;
+  }).join('');
+  return `<section class="match-podium">
+    <h3 class="podium-winner"${headline.length>15?' data-long':''}>${impactIcon(3)}<span>${esc(headline)}</span></h3>
+    <ol class="podium-places" aria-label="Pódio da partida">${places}</ol>
+  </section>`;
+}
+
 function winContent(){
   if(game.event)return cupBoard();
   const order=standing(game);
@@ -2438,40 +2464,38 @@ function winContent(){
     'Suas capturas · '+lastResult.captures)+'</p>':'';
   const reward=detail+(change?'<p>'+modes[room.options.mode][0]+(change.reason==='abandono'?' · Abandono':'')+'<br>'+(change.delta>=0?'+':'')+change.delta+' pts · Total '+formatPoints(change.points)+' pts</p>'+leagueChange:
     kind==='online'?'':'<p>Você recebeu <strong>'+matchReward()+' fichas</strong> e <strong>'+(matchReward()===40?30:10)+' pontos locais</strong>.</p>');
-  const arrived=player=>player.pawns.filter(pawn=>pawn.pos===maxProgress(game)).length;
-  if(variantOf(game))return '<div class="identity-content progress-scroll"><div class="podium-winner">'+icon('trophy')+
-    '<h3>'+esc(order[0].name)+' venceu!</h3></div>'+variantTable()+reward+'</div><div class="dialog-actions identity-actions">'+
-    again+btn('Voltar ao início','show-home','identity-secondary')+'</div>';
+  const arrived=p=>p.pawns.filter(pawn=>pawn.pos===maxProgress(game)).length;
+  const variant=variantOf(game);
+  const score=p=>variant?variantScore(game,p):arrived(p)+'/4 peões';
+  const entries=[];
+  let rest='';
   if(game.duplas){
-    const rows=order.filter((_,i)=>i%2===0).map((p,i)=>{
-      const q=order[2*i+1];
-      return '<tr><td>'+(i+1)+'º</td><th>'+esc(p.name)+' + '+esc(q.name)+'</th><td>'+(arrived(p)+arrived(q))+'/8</td></tr>';
-    }).join('');
-    return '<div class="identity-content progress-scroll"><div class="podium-winner">'+icon('trophy')+'<h3>Dupla '+order[0].team+' venceu!</h3></div>'+
-      '<table class="progress-table"><tbody>'+rows+'</tbody></table>'+reward+'</div><div class="dialog-actions identity-actions">'+
-      again+btn('Voltar ao início','show-home','identity-secondary')+'</div>';
+    for(let i=0;i<order.length;i+=2){
+      const players=order.slice(i,i+2);
+      entries.push({players,score:(arrived(players[0])+arrived(players[1]))+'/8 peões'});
+    }
+    const rows=entries.map(({players,score},i)=>
+      '<tr><td>'+(i+1)+'º</td><th scope="row">'+players.map(p=>esc(p.name)).join(' + ')+'</th><td>'+score+'</td></tr>').join('');
+    rest='<table class="progress-table team-results" aria-label="Classificação das duplas"><tbody>'+rows+'</tbody></table>';
+  }else{
+    for(const p of order.filter(player=>!player.withdrawn).slice(0,3))entries.push({players:[p],score:score(p)});
+    if(variant)rest=variantTable();
+    else{
+      const rows=order.slice(entries.length).map((p,i)=>{
+        const place=i+entries.length+1;
+        const result=p.withdrawn?'Abandonou':arrived(p)+'/4<small>'+p.captures+(p.captures===1?' captura':' capturas')+'</small>';
+        return '<tr data-position="'+place+'"><td><b class="progress-position">'+(p.withdrawn?'–':place+'º')+'</b></td>'+
+          '<th scope="row"><div class="progress-player">'+avatar(p)+'<strong>'+esc(p.name)+'</strong></div></th>'+
+          '<td class="progress-points">'+result+'</td></tr>';
+      }).join('');
+      if(rows)rest='<table class="progress-table" aria-label="Demais colocações"><thead><tr><th scope="col" abbr="Posição">Pos.</th>'+
+        '<th scope="col">Jogador</th><th scope="col">Chegada</th></tr></thead><tbody>'+rows+'</tbody></table>';
+    }
   }
-  const podiumPlayers=order.slice(0,3).filter(player=>!player.withdrawn);
-  const podium=podiumPlayers.map((player,i)=>
-    '<li class="podium-player" data-place="'+(i+1)+'">'+
-    '<strong class="podium-name">'+esc(player.name)+'</strong>'+avatar(player)+
-    '<span class="podium-step"><b>'+(i+1)+'º</b></span><small class="podium-arrived">'+arrived(player)+'/4 peões'+'</small></li>'
-  ).join('');
-  const rankedRows=change?order.slice(podiumPlayers.length).map((player,i)=>
-    '<li><strong>'+(player.withdrawn?'–':(i+4)+'º')+'</strong><b>'+esc(player.name)+'</b><span>'+
-    (player.withdrawn?'Abandonou':arrived(player)+'/4 peões')+'</span></li>').join(''):'';
-  const results=change?'':order.slice(3).map((player,i)=>'<tr data-position="'+(i+4)+'"><td><b class="progress-position">'+(i+4)+'º</b></td>'+
-    '<th scope="row"><div class="progress-player">'+avatar(player)+'<strong>'+esc(player.name)+'</strong></div></th>'+
-    '<td class="progress-points">'+arrived(player)+'/4'+
-    '<small>'+player.captures+' capturas</small></td></tr>').join('');
-  return '<div class="identity-content progress-scroll"><div class="match-podium">'+
-    '<div class="podium-winner"><img src="./assets/icons/trophy.webp" alt=""><h3>'+esc(order[0].name)+' venceu!</h3></div>'+
-    '<ol class="podium-places" aria-label="Pódio da partida">'+podium+'</ol>'+
-    (rankedRows?'<ul class="rank-finishers" aria-label="Demais participantes">'+rankedRows+'</ul>':'')+'</div>'+
+  const winner=game.duplas?'Dupla '+order[0].team:order[0].name;
+  return '<div class="identity-content progress-scroll">'+matchPodium(entries,winner+' venceu!')+
     (reward?'<div class="reward-sheet">'+icon(change?'trophy':'coin')+'<div>'+reward+'</div></div>':'')+
-    (results?'<table class="progress-table" aria-label="Demais colocações"><thead><tr><th scope="col" abbr="Posição">Pos.</th>'+
-    '<th scope="col">Jogador</th><th scope="col">Chegada</th></tr></thead><tbody>'+results+'</tbody></table>':'')+'</div>'+
-    '<div class="dialog-actions identity-actions">'+again+
+    rest+'</div><div class="dialog-actions identity-actions">'+again+
     btn('Voltar ao início','show-home','identity-secondary')+'</div>';
 }
 
@@ -2535,7 +2559,10 @@ function refreshModal(resetScroll=false){
   if(focusedCard)body.querySelector('[data-card="'+focusedCard+'"]')?.focus({preventScroll:true});
   if(roomDraft&&$('room-input'))$('room-input').value=roomDraft;
   icons(dialog);
-  body.querySelectorAll('[data-pawn-color]').forEach(canvas=>paintPawn(canvas,getColor(canvas.dataset.pawnColor),canvas.classList.contains('setup-icon')?wallet.equipped.pawns:defaults.pawns));
+  for(const canvas of body.querySelectorAll('[data-pawn-color]')){
+    const skin=canvas.dataset.skin??(canvas.classList.contains('setup-icon')?wallet.equipped.pawns:defaults.pawns);
+    paintPawn(canvas,getColor(canvas.dataset.pawnColor),skin);
+  }
   if(modal==='players')body.querySelectorAll('[data-estate]').forEach(canvas=>paintEstate(canvas,Number(canvas.dataset.estate)));
   if(modal==='ranking'&&tab==='online')remoteRanking();
   if(modal==='chat'){

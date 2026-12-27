@@ -276,14 +276,14 @@
 #dialog[data-layout=page] .online-join-row .online-enter{font-size:5.8cqi}
 #dialog[data-layout] #join-help{color:#ffed83;font-size:4cqi}
 /* Dados do jogador, dos torneios e da mesa */
-#dialog[data-layout] :is(.rank-summary,.rule-picker,.rank-filter,.record-grid>div,.profile-stats>div,.profile-cosmetics>div,.league-cards li,.identity-ticket,.identity-seat,.cup-banner,.cup-ticket,.players li,.activity li,.tycoon-setup,.settings-identity,.audio-sheet,.volume-row,.switch-row,.chat-bubble,.emoji-recipient,.emoji-history li,.identity-note,.identity-turn,.power-panel,.match-podium,.winner-sheet,.reward-sheet,.feature-card,.rank-waiting,.rank-regulation,.card-unavailable){
+#dialog[data-layout] :is(.rank-summary,.rule-picker,.rank-filter,.record-grid>div,.profile-stats>div,.profile-cosmetics>div,.league-cards li,.identity-ticket,.identity-seat,.cup-banner,.cup-ticket,.players li,.activity li,.tycoon-setup,.settings-identity,.audio-sheet,.volume-row,.switch-row,.chat-bubble,.emoji-recipient,.emoji-history li,.identity-note,.identity-turn,.power-panel,.winner-sheet,.reward-sheet,.feature-card,.rank-waiting,.rank-regulation,.card-unavailable){
   color:white;background:var(--blue-row);border:2px solid #081741;border-radius:1.9cqi;box-shadow:0 2px #081741;
   text-shadow:0 1.5px #071641
 }
 #dialog[data-layout] :is(.league-cards li.active,.players li.active,.emoji-recipient:has(input:checked),.identity-seat[data-seat=connected]){
   border-color:#ffeb4a;background:#0d84ca
 }
-#dialog[data-layout] :is(.profile-stats,.profile-cosmetics,.league-cards,.personal,.record-grid,.rank-filter,.rank-summary,.seat-player,.tycoon-setup,.room-summary,.roster-heading,.identity-ticket,.cup-banner,.hand-caption,.players,.activity,.chat-bubble,.feature-effect,.volume-row,.settings-identity,.winner-sheet,.match-podium,.reward-sheet,.rank-waiting,.rank-regulation,.power-panel,.identity-page,.progress-table,.cup-standings) :is(strong,b,span,dd,dt,code,p,small,th,td,summary,label,output){
+#dialog[data-layout] :is(.profile-stats,.profile-cosmetics,.league-cards,.personal,.record-grid,.rank-filter,.rank-summary,.seat-player,.tycoon-setup,.room-summary,.roster-heading,.identity-ticket,.cup-banner,.hand-caption,.players,.activity,.chat-bubble,.feature-effect,.volume-row,.settings-identity,.winner-sheet,.reward-sheet,.rank-waiting,.rank-regulation,.power-panel,.identity-page,.progress-table,.cup-standings) :is(strong,b,span,dd,dt,code,p,small,th,td,summary,label,output){
   color:#fff;text-shadow:0 1.5px #061744
 }
 #dialog[data-layout] :is(.personal .record-grid dd,.profile-stats dd,.profile-cosmetics dd,.rank-summary strong,.league-cards li small,.identity-ticket code,.cup-banner b,.rank-filter strong,.seat-status,.progress-table .progress-points,.cup-standings td:last-child,.volume-row output,.hand-caption b,.reward-sheet strong){
@@ -386,9 +386,7 @@
 #dialog[data-layout] .exit-actions{grid-template-columns:1fr 1fr}
 #dialog[data-layout] .exit-actions .btn{font-size:4.6cqi}
 #dialog[data-layout] .exit-actions .identity-primary{background:var(--blue-face)}
-#dialog[data-layout] :is(.podium-name,.personal-result,.duel-turn,.draw-status,.card-unavailable){color:white;text-shadow:0 1.4px var(--ink)}
-#dialog[data-layout] .match-podium{padding:3cqi}
-#dialog[data-layout] .podium-step b{color:#091330;text-shadow:none}
+#dialog[data-layout] :is(.personal-result,.duel-turn,.draw-status,.card-unavailable){color:white;text-shadow:0 1.4px var(--ink)}
 #dialog[data-layout] :is(.duel-turn,.draw-status){background:none;border:none}
 /* Janelas independentes da dupla e de confirmação */
 dialog.impact-mini:is(#life-choice,#team-panel,#orientation-notice){container-type:inline-size;color:white;font:600 16px/1.25 var(--menu-font);text-align:center}
