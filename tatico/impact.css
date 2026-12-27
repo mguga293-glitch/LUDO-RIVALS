@@ -160,23 +160,7 @@
 #dialog[data-layout=popup] .dialog-layout{--crest:clamp(52px,16.5dvh,35cqi);--title:clamp(43px,8.1dvh,18cqi);padding-top:var(--crest)}
 #dialog[data-layout=popup] .dialog-cover{background:var(--pop);border:4px solid #16abff;border-top:0;border-radius:0 0 3cqi 3cqi;margin:0 1cqi 2cqi;box-shadow:0 0 0 3px var(--ink),0 2cqi var(--ink);overflow:hidden}
 #dialog[data-layout=popup] #dialog-body{padding:3.3cqi 4.1cqi 3.8cqi}
-#dialog[data-layout=popup] #dialog-head,dialog.impact-mini h2{
-  position:relative;width:100%;height:var(--title);justify-content:center;
-  background:transparent;overflow:visible;display:flex;align-items:center;isolation:isolate;
-}
-#dialog[data-layout=popup] #dialog-head::before,dialog.impact-mini h2::before{
-  content:"";position:absolute;inset:-2px -1.2cqi -2px;z-index:-1;
-  background:linear-gradient(177deg,#83e6ff 0 20%,#068bf8 21%);transform:rotate(-1.1deg);
-  border:3px solid var(--ink);border-radius:1.3cqi;box-shadow:0 1px var(--ink)
-}
-#dialog[data-layout=popup] #dialog-title{transform:skew(-5deg);font-size:min(8.8cqi,calc(128cqi / var(--len)),4.9dvh);white-space:nowrap}
-#dialog[data-layout=popup] .impact-crest,dialog.impact-mini .impact-crest{position:absolute;left:50%;translate:-50% 0;bottom:calc(100% - 1cqi);height:var(--crest);width:var(--crest);display:grid;place-items:end center;isolation:isolate}
-#dialog[data-layout=popup] .impact-crest>:is(i,span),dialog.impact-mini .impact-crest>:is(i,span){width:94%;height:auto;z-index:2}
-#dialog[data-layout=popup] .impact-crest::before,dialog.impact-mini .impact-crest::before{content:"";position:absolute;inset:20% -30% 13%;z-index:-1;background:#ffc81f;clip-path:polygon(8% 100%,0 40%,10% 69%,4% 5%,27% 91%,73% 91%,96% 5%,90% 69%,100% 40%,92% 100%,70% 84%,30% 84%)}
-#dialog[data-layout=popup] :is(#back-dialog,#close-dialog),dialog.impact-mini .team-close{
-  top:var(--crest);left:-1.6cqi;transform:translateY(-53%);width:clamp(36px,12cqi,52px);height:clamp(35px,11cqi,48px)
-}
-#dialog[data-layout=popup] #close-dialog,dialog.impact-mini .team-close{left:auto;right:-1.65cqi;background:var(--red-face)}
+#dialog[data-layout=popup] #close-dialog,dialog.impact-mini .team-close{left:auto;background:var(--red-face)}
 #dialog[data-layout=popup] #close-dialog::before,dialog.impact-mini .team-close::before{
   content:"";width:67%;height:74%;background:white;clip-path:polygon(0 17%,17% 0,50% 33%,83% 0,100% 17%,67% 50%,100% 83%,83% 100%,50% 67%,17% 100%,0 83%,33% 50%);filter:drop-shadow(0 2px #5e1424)
 }
@@ -407,41 +391,20 @@
 #dialog[data-layout] .podium-step b{color:#091330;text-shadow:none}
 #dialog[data-layout] :is(.duel-turn,.draw-status){background:none;border:none}
 /* Janelas independentes da dupla e de confirmação */
-dialog.impact-mini:is(#life-choice,#team-panel,#orientation-notice){
-  --crest:min(33vw,15dvh,132px);--title:min(16vw,8.4dvh,69px);
-  position:fixed;inset:calc(var(--crest) + var(--top-safe)) 0 var(--bottom-safe);margin:auto;max-width:none;
-  width:min(89vw,409px);max-height:calc(96dvh - var(--crest) - var(--top-safe) - var(--bottom-safe));
-  container-type:inline-size;overflow:visible;padding:0 0 3cqi;color:white;border:4px solid #16abff;
-  border-radius:12px;box-shadow:0 0 0 3px var(--ink),0 6px var(--ink);background:var(--pop);font:600 16px/1.25 var(--menu-font);text-align:center;
-}
+dialog.impact-mini:is(#life-choice,#team-panel,#orientation-notice){container-type:inline-size;color:white;font:600 16px/1.25 var(--menu-font);text-align:center}
 dialog.impact-mini[open]{display:flex;flex-direction:column;align-items:stretch;justify-content:start}
-dialog.impact-mini:is(#life-choice,#team-panel,#orientation-notice) h2{
-  flex:none;margin:-3px -1.95cqi 2cqi;width:calc(100% + 3.9cqi);height:var(--title);
-  font:700 min(7.8cqi,4.8dvh)/1 var(--heading);text-transform:uppercase;justify-content:center;color:white;
-  -webkit-text-stroke:.15em var(--ink);text-shadow:0 .1em var(--ink);paint-order:stroke fill;
-}
-dialog.impact-mini .impact-crest{bottom:100%}
-#team-panel.impact-mini header{overflow:visible;background:none;border:0;padding:0;position:relative;display:block}
-#team-panel.impact-mini .team-close{position:absolute;top:0;right:-2cqi;background:var(--red-face);box-shadow:0 3px var(--ink);min-width:37px;min-height:36px;border:2px solid #050c20;border-radius:7px;display:grid;place-items:center}
-#team-panel.impact-mini .team-close img{display:none}
 #team-panel .team-body{overflow:auto;min-height:0;scrollbar-width:thin;text-align:left}
-#team-panel .team-body :is(section,.power-panel){background:var(--blue-row);box-shadow:0 2px var(--ink);border:2px solid var(--ink);border-radius:8px}
 #team-panel .team-body :is(h3,.team-tip,p,small,summary,label){color:white;text-shadow:0 1px #11234e}
-#team-panel .team-body h3{font:700 5.2cqi/1.08 var(--heading)}
 #team-panel .team-body :is(button,button[data-special]){font:700 4.4cqi/1 var(--heading);background:var(--blue-face);border:2px solid var(--ink);box-shadow:0 3px var(--ink);border-radius:7px}
 #team-panel .team-body :is(button,button[data-special]):disabled{filter:saturate(.45);opacity:.77}
 #team-panel .team-body button[data-special]{background:var(--yellow-face)}
 #team-panel[data-view=gift] .team-body .gifts{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4cqi}
-#team-panel[data-view=gift] .team-body .gifts button{border:0;background:none;box-shadow:none;padding:0;align-self:start}
-#team-panel[data-view=gift] .team-body .gifts button img{width:100%;height:auto}
 #team-panel .team-body .team-signals button{flex-basis:100%;font-size:4.5cqi}
 #team-panel .team-body .team-signals .arena-icon{width:1.4em}
 dialog.impact-mini:is(#orientation-notice) p{padding:3cqi 6cqi;text-shadow:0 2px #12204b}
 #life-choice.impact-mini form{padding:0 4cqi 3cqi;gap:2.6cqi;overflow:auto}
 #life-choice.impact-mini form{grid-template-columns:1fr 1fr}
 #life-choice.impact-mini .btn-purple{grid-column:1/-1}
-
-#orientation-notice.impact-mini{width:min(80vw,60dvh,390px);--crest:min(23dvh,100px);--title:min(11dvh,55px);padding-bottom:2dvh}
 #orientation-notice.impact-mini>img{height:min(28dvh,130px);width:auto;object-fit:contain;align-self:center}
 #home-screen .lobby-mode::before,#home-screen .lobby-mode::after,#dialog[data-layout] #back-dialog::before,#dialog[data-layout] #back-dialog::after{display:none}
 #home-screen .lobby-mode{min-height:0;flex-direction:row;min-width:0;align-items:center;justify-content:center}
@@ -544,15 +507,12 @@ dialog.impact-mini:is(#orientation-notice) p{padding:3cqi 6cqi;text-shadow:0 2px
 #dialog[data-layout] .profile-stats{margin:0 0 1.9cqi}
 #dialog[data-layout] .impact-crest::before,dialog.impact-mini .impact-crest::before{pointer-events:none}
 #dialog[data-layout=popup]::backdrop{transition-duration:90ms;background:#030c29c7;backdrop-filter:blur(2px)}
-#dialog[data-layout=popup] #dialog-head .impact-crest::before,dialog.impact-mini .impact-crest::before{inset:33% -24% 17%;clip-path:polygon(8% 100%,0 35%,9% 59%,2% 4%,24% 95%,76% 95%,98% 4%,91% 59%,100% 35%,92% 100%,72% 84%,28% 84%)}
+
 #team-panel.impact-mini .team-close::before{display:block;content:"";width:65%;height:auto;aspect-ratio:1;background:white}
-#team-panel.impact-mini .team-close{display:grid;grid-template:1fr/1fr;justify-items:center;align-items:center}
-#team-panel.impact-mini .team-close:focus{outline-offset:2px}
 #team-panel[data-view=gift] .team-body .gifts button{width:100%;min-width:0;overflow:hidden}
 #team-panel .gift-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #team-panel .team-body .team-tip{color:#fff;text-align:center}
 #team-panel .team-body .power-panel{padding:2.7cqi}
-#team-panel .team-body .gifts .arena-icon{width:1.25em}
 #dialog[data-layout] .progress-scroll>.profile-sheet .avatar img{object-fit:cover}
 #dialog[data-layout] .match-config .setup-color [data-value].selected{background:radial-gradient(circle at 30% 22%,#fffd 0 5%,transparent 9%),linear-gradient(135deg,#fff3,#0002),var(--ball)}
 #dialog[data-layout] .identity-content .mode-summary .arena-icon{width:6cqi}
@@ -577,6 +537,4 @@ dialog.impact-mini:is(#orientation-notice) p{padding:3cqi 6cqi;text-shadow:0 2px
   #dialog[data-layout] .draw-offers .btn {min-width:0}
 }
 @media(max-height:390px){
-  #orientation-notice.impact-mini{--crest:21dvh;--title:13dvh;width:min(80vw,75dvh);padding-bottom:1dvh}
-  #orientation-notice.impact-mini p{margin:0;padding:1dvh 2dvh;font-size:4.25dvh}
 }

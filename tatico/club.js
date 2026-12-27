@@ -3,7 +3,7 @@ import {items,rankRules,localPoints} from './cosmetics.js';
 import {cups} from './events.js';
 export function club(host,api){
  const root=host.attachShadow({mode:'open'});
- root.innerHTML='<link rel="stylesheet" href="./club.css"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
+ root.innerHTML='<link rel="stylesheet" href="./club.css?v=135"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
  const $=q=>root.querySelector(q),app=$('#app'),topbar=$('#top'),screenBox=$('#screen'),nav=$('#nav'),pop=$('#pop');
 const clean=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const art=n=>`<i aria-hidden="true" class="arena-icon ico-${n}"></i>`;
@@ -18,9 +18,9 @@ const hero=(i,cls='')=>`<i class="hero ${cls} h${i}" aria-hidden="true"></i>`;
 const nf=n=>n.toLocaleString('pt-BR');
 const stars='<b class="shine" aria-hidden="true">✦</b><b class="shine s2" aria-hidden="true">✦</b><b class="shine s3" aria-hidden="true">✦</b>';
 const tabs=(names,ix,cmd)=>`<div class="tabs">${names.map((s,i)=>btn(cmd+':'+i,label(s),'','','aria-pressed="'+(i===ix)+'"')).join('')}</div>`;
-function modal(title,html,classes=''){
+function modal(title,html,classes='',symbol=11){
  pop.className=classes;
- pop.innerHTML=`<div class="pophead"><h2 id="pop-title">${title}</h2>${btn('close',svg('close'),'square red','Fechar')}</div><div class="inside">${html}</div>`;
+ pop.innerHTML=`<div class="pophead">${art(symbol)}<h2 id="pop-title">${title}</h2>${btn('close',svg('close'),'square red','Fechar')}</div><div class="inside">${html}</div>`;
  if(!pop.open)pop.showModal();pop.querySelector('.inside').scrollTop=0;
 }
 
@@ -44,7 +44,7 @@ const pick=()=>{
 };
 function chooser(){
  modal('Escolha o modo','<div class="modes">'+slots.map((id,i)=>btn('mode:'+id,hero(i)+label(modeText(id)),'mode-tile tile'+i,'','aria-pressed="'+(id===rankMode())+'"')).join('')+'</div>'+
- (page==='ranking'&&scope===0&&api.state().legacy?action('mode:legacy','Histórico geral','blue'):''));
+ (page==='ranking'&&scope===0&&api.state().legacy?action('mode:legacy','Histórico geral','blue'):''),'',6);
 }
 let feedback='',feedbackTimer;
 function announce(text){
@@ -62,7 +62,7 @@ function render(reset=false){
  app.dataset.page=styles[page]||page;
  const title=sections[page][0];
  topbar.innerHTML=btn('back',svg('back'),'square blue','Voltar')+
- `<h1 tabindex="-1" class="label ${title.length>10?'smalltitle':''}">${title}</h1><span id="feedback" role="status">${clean(feedback)}</span>`+
+ `${art(sections[page][1])}<h1 tabindex="-1" class="label ${title.length>10?'smalltitle':''}">${title}</h1><span id="feedback" role="status">${clean(feedback)}</span>`+
  (s.room?btn('lobby',label('Sala'),'preview'):btn('home',art(2),'preview home-key','Início'));
  nav.hidden=s.offline||!!s.room;
  nav.innerHTML=Object.keys(sections).slice(0,5).map(k=>btn('go:'+k,art(sections[k][1])+label(sections[k][0]),'','','aria-pressed="'+(k===page||page==='eventList'&&k==='events')+'"')).join('');
@@ -135,7 +135,7 @@ function rankProfile(index){
  const rows=scope===2?localRows(api.state()):rank?.rows||[];
  const p=index==='self'?(scope===2?rows.find(r=>r.mine):rank?.personal):rows[Number(index)];
  if(!p)return;
- modal('Perfil',`<div class="player-card">${avatar(p)}<div><h3>${person(p)}</h3><p>${p.position}º · ${scope===2?'Local':modeText(mode)}</p></div></div><div class="detail">${scope===2?art(3):badge(p.points)}<div><h3>${nf(p.points)} pontos</h3><p>${p.wins} vitórias · ${p.played} partidas</p></div></div>${p.mine?action('my-profile','Meu perfil','blue'):p.tag?contactActions(p):''}`);
+ modal('Perfil',`<div class="player-card">${avatar(p)}<div><h3>${person(p)}</h3><p>${p.position}º · ${scope===2?'Local':modeText(mode)}</p></div></div><div class="detail">${scope===2?art(3):badge(p.points)}<div><h3>${nf(p.points)} pontos</h3><p>${p.wins} vitórias · ${p.played} partidas</p></div></div>${p.mine?action('my-profile','Meu perfil','blue'):p.tag?contactActions(p):''}`,'',26);
 }
 function league(s){
  const n=s.points,{tier,next,percent}=rankProgress(n);
@@ -235,7 +235,7 @@ function profile(tag){
  const friend=people.friends.find(p=>p.tag===tag);
  const p=friend||[...people.requests,...people.sent].find(x=>x.tag===tag);
  if(!p)return;
- modal('Perfil',account(p)+(friend?(friend.status==='online'&&!api.state().room?.game?inviteButton(friend):notice(status[friend.status]))+action('confirm-remove:'+tag,'Remover amigo','plain'):contactActions(p)));
+ modal('Perfil',account(p)+(friend?(friend.status==='online'&&!api.state().room?.game?inviteButton(friend):notice(status[friend.status]))+action('confirm-remove:'+tag,'Remover amigo','plain'):contactActions(p)),'',26);
 }
 function friends(s){
  const tag=people.me?.tag;
@@ -263,7 +263,7 @@ function online(s){
  ${action('add','Adicionar amigo','blue',art(11))}</div>`;
 }
 function join(){
- modal('Entrar com código',`<form data-form="join"><label for="code">Código da sala</label><input id="code" maxlength="5" minlength="5" required autocomplete="off" placeholder="Ex. P6D4K" autocapitalize="characters"><button class="btn gold">${label('Entrar')}</button></form>`);
+ modal('Entrar com código',`<form data-form="join"><label for="code">Código da sala</label><input id="code" maxlength="5" minlength="5" required autocomplete="off" placeholder="Ex. P6D4K" autocapitalize="characters"><button class="btn gold">${label('Entrar')}</button></form>`,'',16);
 }
 root.addEventListener('submit',e=>{
  e.preventDefault();
@@ -303,7 +303,7 @@ root.addEventListener('click',async e=>{
  case 'confirm-remove':return modal('Remover amigo?',action('remove:'+id,'Remover','red')+action('close','Cancelar','blue'));
  case 'invite':{
    const r=api.state().room;
-   if(!r||r.game?.winner)return modal('Convidar para jogar',notice('Crie uma sala de '+modeText(selected)+' para enviar o convite.')+action('quick:'+id,'Criar e convidar','gold',art(11)));
+   if(!r||r.game?.winner)return modal('Convidar para jogar',notice('Crie uma sala de '+modeText(selected)+' para enviar o convite.')+action('quick:'+id,'Criar e convidar','gold',art(11)),'',17);
    return sync('invite',id,{code:r.code,token:r.token});
  }
  case 'quick':return api.act('quick',{tag:id,mode:selected});

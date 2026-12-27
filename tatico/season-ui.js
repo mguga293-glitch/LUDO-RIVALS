@@ -2,7 +2,7 @@ import {advanced,simpleTycoon,nextIncome,management,market,net,rent,income,level
 import {getColor,actorFor,pairChoices} from './game.js';
 
 const color=p=>getColor(p.color).name;
-const picture=id=>'<img src="./assets/icons/'+id+'.webp" alt="">';
+const picture=id=>'<span data-icon="'+(id==='ranked'?'shield':id)+'" aria-hidden="true"></span>';
 const action=(id,text,symbol,disabled=false)=>'<button type="button" data-special="'+id+'"'+(disabled?' disabled':'')+'>'+picture(symbol)+text+'</button>';
 const picker=(id,title,options)=>'<label>'+title+'<select data-choice="'+id+'">'+options.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+'</select></label>';
 const section=(title,body)=>'<section class="power-panel"><h3>'+title+'</h3>'+body+'</section>';

@@ -24,7 +24,7 @@ const orientationNotice=$('orientation-notice');
 const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer: coarse) and (hover: none)');
 const icon=id=>'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=134';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=135';
 const cardBack=cardArt({artwork:'verso'});
 const backImage='<img src="'+cardBack+'" alt="" width="525" height="815" draggable="false">';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';
@@ -1419,11 +1419,11 @@ function confirmContent(){
   if(!pendingExit)return '<p class="identity-note">A sala foi encerrada.</p>';
   const {ranked,playing,local}=pendingExit;
   const reason=ranked?(room?.game?.duplas?'Se você sair, sua dupla perde a partida.':'Abandonar a partida conta como derrota.'):
-    local?'Você perderá o progresso desta partida.\nVocê voltará à tela inicial.':
+    local?'Você perderá o progresso desta partida e voltará à tela inicial.':
     playing?'Você vai sair desta partida online.':'Você vai deixar a sala de espera.';
   const leaveLabel=onlineBusy?'Saindo…':playing?'Abandonar':'Sair da sala';
   return '<p id="exit-note" class="identity-note exit-note">'+esc(reason)+'</p><div class="dialog-actions identity-actions exit-actions">'+
-    btn(playing?'Continuar jogando':'Ficar na sala','confirm-keep','identity-primary','',onlineBusy)+
+    btn(playing?'Continuar jogando':'Ficar na sala','confirm-keep','identity-primary','check',onlineBusy)+
     btn(leaveLabel,'confirm-leave','identity-exit','',onlineBusy)+'</div>';
 }
 function btn(text,action,tone='',symbol='',disabled=false){
@@ -1792,6 +1792,7 @@ function renderPairBar(pair){
     shortcut('gift','cards','Presentear','Presentear '+color+' com uma carta')+
     shortcut('cover','shield','Proteger','Proteger um peão de '+color))+
     shortcut('signal','chat',game.signaled&&me===game.players[game.turn]?'Enviado':'Recado','Enviar recado para '+color);
+  paintMenuIcons(bar);
   return notice;
 }
 $('pair-bar').addEventListener('click',e=>{
@@ -1807,10 +1808,13 @@ function teamPanel(view='all'){
   if(!pair)return;
   const {me,ally,opts,active,signalOk,wait,combo}=pair;
   const panel=$('team-panel');
+  const sameView=panel.open&&panel.dataset.view===view;
+  const scroll=sameView?panel.querySelector('.team-body').scrollTop:0;
+  const expanded=sameView?[...panel.querySelectorAll('details[open] summary')].map(el=>el.textContent):[];
   panel.dataset.view=view;
-  const button=(type,label,ok,index=0,art='')=>'<button data-team="'+type+'" data-index="'+index+'"'+(active&&ok?'':' disabled')+'>'+
-    (view==='gift'&&type==='gift'&&CARD[me.hand[index]]?cardImage(CARD[me.hand[index]])+'<span class="gift-label">'+esc(label)+'</span>':
-      (type==='signal'?impactIcon([25,1,20][index]??21):art?impactIcon(art==='dice'?6:1):'')+esc(label))+'</button>';
+  const button=(type,label,ok,index=0)=>'<button data-team="'+type+'" data-index="'+index+'"'+(active&&ok?'':' disabled')+'>'+
+    (type==='gift'&&CARD[me.hand[index]]?cardImage(CARD[me.hand[index]])+'<span class="gift-label">'+esc(label)+'</span>':
+      (type==='signal'?impactIcon([25,1,20][index]??21):type==='share'?impactIcon(6):'')+esc(label))+'</button>';
   const badge=p=>'<div class="ally">'+avatar(p)+'<div><b>'+esc(p.name)+'</b><small>'+getColor(p.color).name+' · '+arrivedCount(p)+'/4</small></div></div>';
   const dots=[me,ally].map(p=>'<div style="--ally:'+getColor(p.color).hex+'">'+
     p.pawns.map(x=>'<i'+(x.pos===maxProgress(game)?' class="home"':'')+'></i>').join('')+'</div>').join('');
@@ -1821,9 +1825,9 @@ function teamPanel(view='all'){
       wait>0?'O passe volta na rodada '+me.shareAt+'.':'Seu parceiro não pode usar este dado.'):
     game.cardUsed||game.rolled?'Você poderá usar outra ação de carta no próximo turno.':
     'Antes de rolar, você pode presentear, proteger o parceiro ou usar uma carta.';
-  const actions=button('share',wait>0?'Rodada '+me.shareAt:'Passar dado'+(game.phase==='move'?' · '+game.die:''),opts.share,0,'dice');
+  const actions=button('share',wait>0?'Rodada '+me.shareAt:'Passar dado'+(game.phase==='move'?' · '+game.die:''),opts.share);
   const notes=me.note?'<div class="pair-note">'+esc(me.note.from)+' · '+esc(me.note.text)+'</div>':'';
-  const gifts=me.hand.length?'<div class="gifts">'+me.hand.map((id,i)=>button('gift',CARD[id]?.name||'Carta',opts.gift,i,'cards')).join('')+'</div>':
+  const gifts=me.hand.length?'<div class="gifts">'+me.hand.map((id,i)=>button('gift',CARD[id]?.name||'Carta',opts.gift,i)).join('')+'</div>':
     '<p class="team-tip">Sua mão está vazia. Pare numa Estrela para comprar uma carta.</p>';
   const messages='<div class="team-signals">'+signals.map((text,i)=>button('signal',text,signalOk,i)).join('')+'</div>';
   const title={gift:'Presentear carta',signal:'Enviar recado',cover:'Proteger parceiro'}[view]||'Dupla '+me.team;
@@ -1835,18 +1839,22 @@ function teamPanel(view='all'){
     '<section class="team-score"><div class="allies">'+badge(me)+badge(ally)+'</div>'+
     '<div class="pair-track" aria-hidden="true">'+dots+'</div><strong>'+pairScore(me)+' de 8 peões no centro</strong></section>'+
     (combo?'<div class="pair-note">'+combo+'</div>':'')+
-    '<div class="pair-tools">'+actions+'</div><p class="team-tip">'+esc(info)+'</p>'+
+    '<div class="pair-tools">'+actions+'<p class="team-tip">'+esc(info)+'</p></div>'+
     teamExtras(game,me,ally,active)+
-    '<section><h3>Presentear carta <small>Parceiro · '+ally.hand.length+'/3</small></h3>'+gifts+'</section>'+
-    '<section><h3>Recados '+(game.signaled&&active?'<small>Enviado</small>':'')+'</h3>'+notes+messages+'</section>'+
+    '<section class="team-give"><h3>'+impactIcon(23)+'Presentear carta <small>Parceiro · '+ally.hand.length+'/3</small></h3>'+gifts+'</section>'+
+    '<section class="team-say"><h3>'+impactIcon(21)+'Recados '+(game.signaled&&active?'<small>Enviado</small>':'')+'</h3>'+notes+messages+'</section>'+
     '<details><summary>Como jogar em dupla</summary><p>Oito peões no centro vencem a partida. Quem terminar primeiro continua jogando pelos peões do parceiro.</p>'+
     '<p><b>Passe</b> · Uma vez a cada três rodadas, entregue o dado ao parceiro para ele mover no seu lugar.</p>'+
     '<p><b>Antes de rolar</b> · Presentear ou proteger o parceiro usa a ação de carta do turno.</p>'+
     '<p><b>Fortaleza</b> · Peões dos dois parceiros na mesma casa resistem a capturas comuns. O anel dourado indica a proteção.</p>'+
     '<p><b>Combo</b> · Se os dois capturarem na mesma rodada, cada um ganha uma rolagem extra.</p><p>'+guides.duplas+'</p></details>';
   const crest=view==='all'?mascot('duplas'):impactIcon({gift:23,signal:21,cover:25}[view]);
-  panel.innerHTML='<header><span class="impact-crest" aria-hidden="true">'+crest+'</span><h2 id="team-heading">'+title+'</h2><button class="team-close" aria-label="Fechar"><img src="./assets/icons/close.webp" alt=""></button></header>'+
-    '<div class="team-body">'+body+'</div>';
+  panel.innerHTML='<header class="popup-bar"><span class="impact-crest" aria-hidden="true">'+crest+'</span><h2 id="team-heading">'+title+'</h2><button type="button" class="team-close" aria-label="Fechar"></button></header>'+
+    '<div class="team-body" tabindex="0" role="region" aria-labelledby="team-heading">'+body+'</div>';
+  const mission=panel.querySelector('.power-panel h3');
+  if(mission)mission.insertAdjacentHTML('afterbegin',impactIcon(11));
+  for(const detail of panel.querySelectorAll('details'))detail.open=expanded.includes(detail.querySelector('summary').textContent);
+  paintMenuIcons(panel);
   const serial=game.serial;
   panel.onclick=e=>{
     const b=e.target.closest('button');
@@ -1856,9 +1864,11 @@ function teamPanel(view='all'){
       take({type:b.dataset.team,index:Number(b.dataset.index)});
     }
   };
-  if(!panel.open){panel.showModal();panel.scrollTop=0;}
+  if(!panel.open)panel.showModal();
+  panel.querySelector('.team-body').scrollTop=scroll;
   if(kind!=='online')clearTimeout(timer);
 }
+$('life-close').addEventListener('click',()=>$('life-choice').close(''));
 $('team-panel').addEventListener('close',scheduleBot);
 function handContent(){
   const player=viewer();
@@ -2199,7 +2209,7 @@ function refreshChat(){
   const scroll=stream.scrollTop;
   const atEnd=stream.scrollHeight-scroll-stream.clientHeight<8;
   stream.innerHTML=chatMessages();
-  icons(stream);
+  paintMenuIcons(stream);icons(stream);
   stream.scrollTop=atEnd?stream.scrollHeight:scroll;
 }
 function chatContent(){

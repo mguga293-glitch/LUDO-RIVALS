@@ -3,7 +3,7 @@ const pages = new Set(['setup','online','ranked','events','catalog','ranking','p
   'leagues','records','lobby','eventList','eventScore','win']);
 const art = {
   setup:6, online:7, ranked:8, events:9, catalog:1, ranking:19, settings:4, profile:26,
-  rules:12, leagues:8, records:14, lobby:17, cup:18, eventList:9, eventScore:19,
+  rules:12, leagues:8, records:14, lobby:16, cup:9, eventList:9, eventScore:19,
   hand:1, players:11, activity:30, emojis:22, chat:21, draw:31, card:1,
   'card-choice':31, fortune:15, duel:24, win:13, confirm:28
 };
@@ -11,14 +11,13 @@ export const badge=n=>'<i class="arena-icon ico-'+n+'" aria-hidden="true"></i>';
 export const mascot=id=>'<span aria-hidden="true" class="mode-glyph" data-art="'+id+'"></span>';
 
 export function frame(dialog, {panel,title,mode,back,navigate,balance,preset,exchange}){
-  const custom=['profile','players','hand','leagues','setup','catalog','rules','settings','activity','emojis','duel','draw','card'].includes(panel)||!!mode;
-  dialog.toggleAttribute('data-arcade',custom);
+  dialog.setAttribute('data-arcade','');
   const page=pages.has(panel)||panel==='settings';
   dialog.dataset.layout=page?'page':'popup';
-  const crest=badge(mode&&panel==='online'?16:preset?9:exchange?1:art[panel]);
+  const crest=badge(mode&&panel==='online'?16:preset?9:exchange?1:(art[panel]??26));
   const head=document.getElementById('dialog-head');
   const label=exchange?'Troca de carta':title;
-  const key=[panel,mode,label,preset].join('|');
+  const key=[panel,mode,label,crest].join('|');
   if(head.dataset.artwork!==key){
     head.dataset.artwork=key;
     head.innerHTML='<span class="impact-crest">'+crest+'</span><h2 id="dialog-title" tabindex="-1"></h2>';
@@ -37,7 +36,7 @@ export function frame(dialog, {panel,title,mode,back,navigate,balance,preset,exc
     wallet.setAttribute('aria-label','Loja, saldo de '+balance+' fichas');
   }
   const nav=document.getElementById('impact-nav');
-  nav.hidden=panel==='profile'||!page||!navigate||!!mode||panel==='settings'||panel==='leagues'||(custom&&back);
+  nav.hidden=panel==='profile'||!page||!navigate||!!mode||panel==='settings'||panel==='leagues'||back;
   if(!nav.hidden){
     if(!nav.childElementCount){
       nav.innerHTML=document.querySelector('#home-screen .lobby-dock').innerHTML;
@@ -58,7 +57,14 @@ export function paintMenuIcons(root){
     bolt:20,crown:13,people:11,dice:6,ranked:8,shield:25};
   for(const el of root.querySelectorAll('[data-icon]:not([data-painted])')){
     const n=atlas[el.dataset.icon];
-    if(typeof n!=='number')continue;
+    if(typeof n!=='number'){
+      const paths={check:'M5 16l7 7L27 8',plus:'M16 5v22M5 16h22',arrow:'M4 16h24M17 5l11 11-11 11',close:'M7 7l18 18M25 7 7 25'};
+      if(!Object.hasOwn(paths,el.dataset.icon))continue;
+      const d=paths[el.dataset.icon];
+      el.innerHTML='<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'" stroke="#050c24" stroke-width="9"/><path d="'+d+'" stroke="#fff" stroke-width="5"/></svg>';
+      el.dataset.painted='true';
+      continue;
+    }
     el.innerHTML=badge(n);
     el.dataset.painted='true';
   }
