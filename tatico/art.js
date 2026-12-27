@@ -1,6 +1,6 @@
 import {currentBoardLayout,geometryFor,hexArtwork,tileRole,squareArtwork,squareInset as boardInset} from './game.js';
 import {simpleTycoon,treasureAt} from './challenges.js';
-import {defaults} from './cosmetics.js';
+import {defaults,items} from './cosmetics.js';
 
 const steps=(ctx,pts,close=true)=>{
   ctx.beginPath();
@@ -952,77 +952,12 @@ export function paintBoard(canvas,game){
   if(game.plots&&typeof Image!=='undefined')modeArtwork(ctx,game,emblemFor(game.mode));
 }
 
-const pawnWidth=144,pawnCellHeight=166,pawnHeadroom=28;
-const pawnHeight=pawnCellHeight+pawnHeadroom;
-const pawnTop=6,pawnBase=152,pawnBaseWidth=98;
-function fitPawn(headTop,baseBottom,baseWidth){
-  const scaleY=(pawnBase-pawnTop)/(baseBottom-headTop);
-  const scaleX=baseWidth?pawnBaseWidth/baseWidth:scaleY;
-  return {scaleX,scaleY,x:pawnWidth*(1-scaleX)/2,y:pawnHeadroom+pawnBase-baseBottom*scaleY};
-}
+// A mesma arte na vitrine, prévia, perfil e mesa. O eixo passa pelo centro da base.
 const pawnCells={blue:0,red:1,yellow:2,green:3,purple:4,orange:5};
-// Recorte da peça, centro e fundo da base no recorte, largura da base.
-// Cada coleção segue a ordem azul, vermelho, amarelo, verde, roxo e laranja.
-const pawnCollectionTiles={
-  football:[
-    [61,7,157,236,71.5,231,141],[301,7,158,236,74,231,146],[545,7,158,236,72,231,142],
-    [61,263,157,234,71.5,230,141],[301,263,158,235,74,230,146],[545,263,158,235,73,231,144]
-  ],
-  wizard:[
-    [49,5,174,240,84,239,132],[298,5,175,240,84.5,239,133],[545,5,175,240,85.5,239,133],
-    [49,262,175,240,84.5,239,133],[298,262,175,240,84,239,134],[545,262,175,240,85,239,134]
-  ],
-  astronaut:[
-    [60,4,159,239,79.5,238,157],[308,4,159,239,79.5,238,157],[556,4,159,239,79.5,238,157],
-    [61,261,158,240,79,239,156],[309,261,158,240,79,239,156],[557,261,159,240,79.5,239,157]
-  ],
-  'robot-pawn':[
-    [81,12,159,231,79.5,230,157],[305,12,159,231,79.5,230,157],[529,12,159,231,79.5,230,157],
-    [81,269,159,230,79.5,229,157],[305,269,159,230,79.5,229,157],[529,269,159,230,79.5,229,157]
-  ],
-  'shield-knight':[
-    [67,10,173,235,86.5,234,141],[297,10,173,235,86,234,140],[531,11,172,234,85.5,233,141],
-    [68,267,173,234,85.5,233,141],[299,267,170,234,83.5,233,141],[532,268,172,234,84.5,233,141]
-  ],
-  ninja:[
-    [56,14,180,228,102,227,146],[281,14,179,228,102,227,146],[505,14,180,228,103,227,146],
-    [56,270,180,228,102,227,146],[280,270,181,228,103,227,146],[505,270,180,228,103,227,146]
-  ],
-  pirate:[
-    [73,2,162,247,88.5,246,145],[297,2,162,247,88.5,246,145],[521,2,162,247,89,246,144],
-    [73,258,162,247,89,246,144],[297,258,162,247,89,246,144],[521,258,162,247,89,246,144]
-  ]
-};
-const pawnCollectionFiles={football:'football-gold',wizard:'wizard-gold'};
-function gridPawnArtwork(src,fits){
-  const frames=fits.map(({x,y,scaleX,scaleY},cell)=>[
-    (cell%3)*pawnWidth,Math.floor(cell/3)*pawnCellHeight,pawnWidth,pawnCellHeight,
-    x,y,pawnWidth*scaleX,pawnCellHeight*scaleY
-  ]);
-  return {src,width:pawnWidth*3,height:pawnCellHeight*2,canvasHeight:pawnHeight,frames};
-}
-function collectionPawnArtwork(skin,tiles){
-  const baseMargin=pawnCellHeight-pawnBase;
-  const tallest=tiles.map(([, , , , ,baseY,baseWidth])=>baseY*pawnBaseWidth/baseWidth);
-  const canvasHeight=Math.max(pawnHeight,Math.ceil(Math.max(...tallest))+baseMargin+2);
-  const frames=tiles.map(([left,top,width,height,baseX,baseY,baseWidth])=>{
-    const scale=pawnBaseWidth/baseWidth;
-    return [left,top,width,height,pawnWidth/2-baseX*scale,canvasHeight-baseMargin-baseY*scale,width*scale,height*scale];
-  });
-  const file=pawnCollectionFiles[skin]??skin;
-  return {src:'./assets/peoes/'+file+'.webp',width:768,height:512,canvasHeight,frames};
-}
-// O topo da cabeça do Real fica sob a coroa. A largura vem da base da peça.
-const pawnArtworks=new Map([
-  [defaults.pawns,gridPawnArtwork('./assets/peoes-classicos.webp',
-    [[6,98],[6,97],[6,99],[3,98],[2,98],[3,99]].map(([top,width])=>fitPawn(top,152,width)))],
-  ['crowned',gridPawnArtwork('./assets/peoes-reais.webp',
-    [90,90,91,90,92,92].map(width=>fitPawn(25,154,width)))],
-  ...Object.entries(pawnCollectionTiles).map(([skin,tiles])=>[skin,collectionPawnArtwork(skin,tiles)])
-]);
-const drawnPawnFit=fitPawn(9,152);
-const drawnPawnFits=new Map([['crystal',fitPawn(6,152)]]);
-const hasPawnArtwork=({image,width,height})=>image.naturalWidth===width&&image.naturalHeight===height;
+const pawnWidth=368,pawnHeight=400;
+const pawnArtworks=new Map(Object.keys(items).filter(id=>items[id].category==='pawns')
+  .map(id=>[id,{src:'./assets/peoes/rivals/'+id+'.webp'}]));
+const hasPawnArtwork=({image})=>image.naturalWidth===3*pawnWidth&&image.naturalHeight===2*pawnHeight;
 
 function paintPawnArtwork(canvas,ctx,cell,artwork){
   if(!artwork.image){
@@ -1038,7 +973,8 @@ function paintPawnArtwork(canvas,ctx,cell,artwork){
   const draw=()=>{
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    ctx.drawImage(image,...artwork.frames[cell]);
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(image,cell%3*pawnWidth,Math.floor(cell/3)*pawnHeight,pawnWidth,pawnHeight,0,0,canvas.width,canvas.height);
   };
   if(image.complete){
     if(!hasPawnArtwork(artwork))return false;
@@ -1057,13 +993,19 @@ function paintPawnArtwork(canvas,ctx,cell,artwork){
 export function paintPawn(canvas,color,skin=defaults.pawns){
   pendingArt.delete(canvas);
   const artwork=pawnArtworks.get(skin);
-  canvas.width=pawnWidth;canvas.height=artwork?.canvasHeight??pawnHeight;
+  // Reduz a partir do original para o tamanho de uso. Evita o serrilhado de miniaturas.
+  const onBoard=canvas.parentElement?.classList.contains('pawn');
+  const small=canvas.closest?.('.market-grid,.kit-slot,.setup-color');
+  const target=onBoard?Math.min(40,(globalThis.innerWidth||390)*.091):small?148:pawnWidth;
+  const ratio=Math.min(1,Math.ceil(target*(globalThis.devicePixelRatio||1))/pawnWidth);
+  canvas.width=Math.round(pawnWidth*ratio);canvas.height=Math.round(pawnHeight*ratio);
   const ctx=canvas.getContext('2d');
   const cell=pawnCells[color.id];
   if(artwork&&cell!==undefined&&typeof Image!=='undefined'&&paintPawnArtwork(canvas,ctx,cell,artwork))return;
 
-  const {x,y,scaleX,scaleY}=drawnPawnFits.get(skin)??drawnPawnFit;
-  ctx.setTransform(2*scaleX,0,0,2*scaleY,x,y+canvas.height-pawnHeight);
+  // Peça vetorial de reserva enquanto a textura não está disponível.
+  const scale=4.4*ratio;
+  ctx.setTransform(scale,0,0,scale,canvas.width/2-36*scale,canvas.height-75*scale-14*ratio);
   ctx.lineJoin='round';ctx.lineCap='round';
   const ink='#352421';
   const wood=[[0,color.light],[.38,color.hex],[.79,color.dark],[1,color.ink]];

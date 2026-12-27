@@ -476,7 +476,6 @@ dialog.impact-mini:is(#orientation-notice) p{padding:3cqi 6cqi;text-shadow:0 2px
 #arena-market .aqua{--sun:#42dfeb;--shade:#0566bd}
 #arena-market .market-tile::before{content:none}
 #arena-market .market-feature{height:min(31dvh,61cqi);min-height:46cqi;--blast:repeating-conic-gradient(at 70% 52%,#fff2 0 8deg,transparent 8deg 22.5deg)}
-#arena-market .market-feature .market-hero{transform:none}
 #arena-market .market-ribbon{top:3%;padding:1.65cqi 5cqi 1.65cqi 2.8cqi;font-size:4.45cqi;background:#ffdc1c;box-shadow:inset 0 2px #11132e,inset 0 -2px #11132e}
 #arena-market .market-paging button{width:6.9cqi;height:6.2cqi}
 #arena-market .market-paging b{width:4.3cqi;background:#8ebbf5}
@@ -485,7 +484,6 @@ dialog.impact-mini:is(#orientation-notice) p{padding:3cqi 6cqi;text-shadow:0 2px
 #arena-market .market-section h3{font-size:6.7cqi}
 #arena-market .showcase .market-grid .market-tile{height:clamp(45cqi,28dvh,56cqi)}
 #arena-market .showcase .market-grid .market-tile strong{font-size:6.3cqi;top:57%}
-#arena-market .showcase .market-grid .market-hero{width:min(32cqi,16dvh)}
 #arena-market .market-tile .market-cost{bottom:5%;left:8%;right:8%;font-size:6.35cqi}
 #arena-market .market-feature .market-cost{inset:auto 58% 10% 4.5%}
 #arena-market .showcase .market-hint{font-size:4.6cqi;max-width:100%;margin:3cqi 0 1cqi;paint-order:stroke fill;-webkit-text-stroke:.13em #08143a}
@@ -502,7 +500,6 @@ dialog.impact-mini:is(#orientation-notice) p{padding:3cqi 6cqi;text-shadow:0 2px
  #arena-market .showcase{justify-content:space-evenly}
  #arena-market .market-feature{height:clamp(41cqi,28dvh,56cqi)}
  #arena-market .showcase .market-grid .market-tile{height:clamp(39cqi,25dvh,53cqi)}
- #arena-market .showcase .market-grid .market-hero{max-width:28cqi}
 }
 @media(prefers-reduced-motion:reduce){#dialog[data-layout] *,#home-screen *{transition:none}}
 #dialog[data-layout=page][data-panel=online] .mode-menu button .mode-art .mode-glyph{height:min(94cqi,94cqh);width:min(94cqi,94cqh);inset:1% auto auto 50%}

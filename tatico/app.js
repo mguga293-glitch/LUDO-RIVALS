@@ -24,7 +24,7 @@ const orientationNotice=$('orientation-notice');
 const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer: coarse) and (hover: none)');
 const icon=id=>'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=133';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=134';
 const cardBack=cardArt({artwork:'verso'});
 const backImage='<img src="'+cardBack+'" alt="" width="525" height="815" draggable="false">';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';
@@ -194,7 +194,8 @@ if(cachedRank?.profile===settings.profile){
 let rankSynced=false,boardMode=rankMode,hasLegacy=false,legacyRecord=null;
 const arenaStore=initMarket($('arena-market'),{
   state:()=>wallet,preview:itemPreview,unlimited:unlimitedCoins,
-  paint:c=>paintPawn(c,getColor(settings.color),c.dataset.previewPawn),
+  pawnColors:colorsForCount(6),currentColor:()=>settings.color,
+  paint:(c,color)=>paintPawn(c,getColor(color||settings.color),c.dataset.previewPawn),
   purchase:selectItem,back:()=>backPanel(true)
 });
 let drawTimer=null, serverClockOffset=0;
@@ -389,9 +390,9 @@ function paintPieces(locked,recordPositions){
       const badge=document.createElement('img');badge.className='pawn-state';badge.alt='';badge.hidden=true;
       piece.append(badge);host.append(piece);pawns.set(key,piece);
     }
-    if(piece.dataset.skin!==look.pawns){
+    if(piece.dataset.skin!==look.pawns||piece.dataset.team!==player.color){
       paintPawn(piece.firstElementChild,getColor(player.color),look.pawns);
-      piece.dataset.skin=look.pawns;
+      piece.dataset.skin=look.pawns;piece.dataset.team=player.color;
     }
     const moved=piece.dataset.position!==undefined&&piece.dataset.position!==String(pawn.pos);
     piece.dataset.position=pawn.pos;
@@ -2290,7 +2291,7 @@ function refreshEmojiPanel(updateRecipients=false){
     const panel=$('emoji-recipients');
     const focused=panel.contains(document.activeElement)?document.activeElement.value:null;
     panel.innerHTML=emojiRecipientChoices(emojiRecipients(),selectedEmojiRecipient(form));
-    panel.querySelectorAll('[data-pawn-color]').forEach(canvas=>paintPawn(canvas,getColor(canvas.dataset.pawnColor)));
+    panel.querySelectorAll('[data-pawn-color]').forEach(canvas=>paintPawn(canvas,getColor(canvas.dataset.pawnColor),canvas.classList.contains('setup-icon')?wallet.equipped.pawns:defaults.pawns));
     if(focused){
       const inputs=[...panel.querySelectorAll('input')];
       (inputs.find(input=>input.value===focused)??inputs[0])?.focus({preventScroll:true});
@@ -2524,7 +2525,7 @@ function refreshModal(resetScroll=false){
   if(focusedCard)body.querySelector('[data-card="'+focusedCard+'"]')?.focus({preventScroll:true});
   if(roomDraft&&$('room-input'))$('room-input').value=roomDraft;
   icons(dialog);
-  body.querySelectorAll('[data-pawn-color]').forEach(canvas=>paintPawn(canvas,getColor(canvas.dataset.pawnColor)));
+  body.querySelectorAll('[data-pawn-color]').forEach(canvas=>paintPawn(canvas,getColor(canvas.dataset.pawnColor),canvas.classList.contains('setup-icon')?wallet.equipped.pawns:defaults.pawns));
   if(modal==='players')body.querySelectorAll('[data-estate]').forEach(canvas=>paintEstate(canvas,Number(canvas.dataset.estate)));
   if(modal==='ranking'&&tab==='online')remoteRanking();
   if(modal==='chat'){

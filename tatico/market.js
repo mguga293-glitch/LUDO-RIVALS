@@ -9,8 +9,9 @@ const symbol=n=>'<i class="arena-icon ico-'+n+'" aria-hidden="true"></i>';
 const coin=symbol(5);
 const earn='Ganhe 20 fichas ao concluir uma partida local ou 40 ao vencer.';
 
-export function initMarket(root,{state,preview,paint,purchase,back,unlimited}) {
+export function initMarket(root,{state,preview,paint,purchase,back,unlimited,pawnColors,currentColor}) {
   let tab='featured', selected='', busy=false, index=0, savedTop=0, returnId='';
+  let initialTab=new URLSearchParams(location.search).get('loja')==='peoes'?'pawns':'featured';
   const productIds=()=>tab==='featured'
     ? [highlights[(index+1)%highlights.length],highlights[(index+2)%highlights.length]]
     : Object.keys(items).filter(id=>items[id].category===tab);
@@ -21,12 +22,15 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited}) {
   const price=id=>equipped(id)?'Em uso':owned(id)?'Equipar':coin+items[id].price;
   const action=id=>equipped(id)?'Em uso':owned(id)?'Equipar':items[id].price+' fichas';
   const tone=(id,j)=>tones[(highlights.includes(id)?highlights.indexOf(id):j+3)%tones.length];
-  const illustration=id=>'<i aria-hidden="true" class="market-hero hero-'+highlights.indexOf(id)+'"></i>';
+  function palette(){
+    return '<div class="market-colors" role="group" aria-label="Ver o peão em outra cor">'+pawnColors.map(c=>
+      '<button type="button" data-sample="'+c.id+'" style="--sample:'+c.hex+'" aria-label="Ver em '+c.name.toLowerCase()+'" aria-pressed="'+(c.id===currentColor())+'"></button>').join('')+'</div>';
+  }
   function tile(id,j,feature=false){
     const item=items[id],prop=feature?'data-spot':'data-look';
     return '<button type="button" '+prop+'="'+id+'" aria-label="'+item.name+' · '+type(id)+' · '+action(id)+'" class="market-tile '+(feature?'market-feature ':'')+tone(id,j)+'">'+
       (feature?'<span class="market-ribbon">Em destaque</span>':'')+
-      '<span class="market-picture">'+(highlights.includes(id)?illustration(id):preview(id))+'</span>'+
+      '<span class="market-picture">'+preview(id)+'</span>'+
       '<span class="market-category">'+type(id)+'</span><strong>'+item.name+'</strong>'+
       '<span class="market-cost '+(equipped(id)?'wear':owned(id)?'equip':'')+'">'+price(id)+'</span></button>';
   }
@@ -56,6 +60,7 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited}) {
       unlimited?'Fichas ilimitadas.':('Seu saldo será de '+unit(remaining)+' '+(remaining===1?'ficha.':'fichas.'));
     return '<section class="market-detail"><div class="market-popup '+tone(id,0)+'">'+
       '<span class="market-ribbon">'+type(id)+'</span><div class="market-view">'+preview(id)+'</div>'+
+      (it.category==='pawns'?palette():'')+
       '<h3>'+it.name+'</h3><p>'+text+'</p>'+
       (equipped(id)||blocked?'':'<button class="market-buy" data-buy="'+id+'">'+(owned(id)?'Equipar':'Comprar e usar '+coin+it.price)+'</button>')+
       '<button class="market-back" data-market-back>'+(equipped(id)||blocked?'Voltar à loja':'Cancelar')+'</button></div></section>';
@@ -67,7 +72,7 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited}) {
       '<h2 id="market-title" tabindex="-1">'+symbol(0)+heading+'</h2>'+
       '<button aria-label="Saldo de '+unit(state().coins)+' fichas" data-balance>'+coin+unit(state().coins)+'</button></div>'+
       (selected?detail(selected):grid());
-    root.querySelectorAll('[data-preview-pawn]').forEach(paint);
+    root.querySelectorAll('[data-preview-pawn]').forEach(canvas=>paint(canvas));
     const list=root.querySelector('.market-scroll');
     if(list)list.scrollTop=scroll??old;
     if(focus)root.querySelector(focus)?.focus({preventScroll:true});
@@ -108,6 +113,12 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited}) {
     const b=e.target.closest('button');
     if(!b||busy)return;
     const d=b.dataset;
+    if(d.sample&&items[selected]?.category==='pawns'){
+      const canvas=root.querySelector('.market-view [data-preview-pawn]');
+      paint(canvas,d.sample);
+      for(const option of root.querySelectorAll('[data-sample]'))option.setAttribute('aria-pressed',String(option===b));
+      return;
+    }
     if('marketBack' in d){leave();return;}
     if(d.tab&&Object.hasOwn(tabs,d.tab)){
       tab=d.tab;draw('.market-tabs [data-tab="'+tab+'"]',0);return;
@@ -126,5 +137,5 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited}) {
       if(selected===d.buy)leave();
     }
   });
-  return {show(){selected='';index=0;tab='featured';draw('',0);},refresh(){draw();},back:leave};
+  return {show(){selected='';index=0;tab=initialTab;initialTab='featured';draw('',0);},refresh(){draw();},back:leave};
 }
