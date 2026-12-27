@@ -522,8 +522,6 @@ dialog.impact-mini:is(#orientation-notice) p{padding:3cqi 6cqi;text-shadow:0 2px
 #dialog[data-layout] .draw-result .feature-card.illustrated .feature-effect .card-category{display:none}
 #dialog[data-layout] .draw-stage{height:min(90cqi,46dvh);padding:0}
 #dialog[data-layout] .draw-grid{width:min(95%,(100cqh - 16px)*.715,260px)}
-#dialog[data-panel=card] .feature-card.illustrated img{max-height:26dvh}
-#dialog[data-panel=card] .feature-card.illustrated .feature-illustration{width:min(34cqi,17dvh)}
 #dialog[data-layout] .duelist-profile .mode-glyph{width:100%;display:block;max-width:39cqi}
 #dialog[data-layout] .identity-duel-stage{grid-template-columns:1fr 6cqi 1fr;gap:1.2cqi;padding:3cqi 1.2cqi}
 #dialog[data-layout] .duelist-profile{background:var(--blast),linear-gradient(#13c7ff,#0648da);box-shadow:0 .9cqi var(--ink);border:2.5px solid var(--ink);transform:rotate(-3deg);border-radius:2.3cqi;padding:0 1.2cqi 1.5cqi}
@@ -580,9 +578,6 @@ dialog.impact-mini:is(#orientation-notice) p{padding:3cqi 6cqi;text-shadow:0 2px
   #dialog[data-layout=page] .league-cards{gap:1.3cqi}
   #dialog[data-layout] .draw-offers{grid-auto-columns:auto}
   #dialog[data-layout] .draw-offers .btn {min-width:0}
-  #dialog[data-panel=card] .feature-card.illustrated{display:grid;grid-template-columns:33% 1fr;gap:1.8cqi}
-  #dialog[data-panel=card] .feature-card.illustrated .feature-illustration{width:100%}
-  #dialog[data-panel=card] .feature-card.illustrated .feature-effect p{font-size:clamp(12px,3.95cqi,15px)}
 }
 @media(max-height:390px){
   #orientation-notice.impact-mini{--crest:21dvh;--title:13dvh;width:min(80vw,75dvh);padding-bottom:1dvh}

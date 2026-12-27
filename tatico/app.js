@@ -24,7 +24,7 @@ const orientationNotice=$('orientation-notice');
 const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer: coarse) and (hover: none)');
 const icon=id=>'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=132';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=133';
 const cardBack=cardArt({artwork:'verso'});
 const backImage='<img src="'+cardBack+'" alt="" width="525" height="815" draggable="false">';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';

@@ -290,6 +290,25 @@
 #dialog[data-arcade][data-layout=popup] .feature-card.illustrated .feature-effect h3{font-size:5.6cqi;color:#ffea53;margin:0 0 1.4cqi}
 #dialog[data-arcade][data-layout=popup] .feature-card.illustrated .feature-effect p{font-size:clamp(15px,4.6cqi,20px);margin:0;line-height:1.24}
 #dialog[data-arcade][data-layout=popup] .feature-card.illustrated .feature-effect .card-category{background:none;font-size:5.5cqi;color:var(--gold);font-family:var(--heading);text-transform:uppercase}
+/* Detalhe na mão e no catálogo. A arte nunca ultrapassa a própria coluna. */
+#dialog[data-arcade][data-layout=popup][data-panel=card] .feature-card.illustrated .feature-illustration{
+  min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)
+}
+#dialog[data-arcade][data-layout=popup][data-panel=card] .feature-effect .card-category{max-width:100%}
+#dialog[data-arcade][data-layout=popup][data-panel=card] .feature-card.illustrated .feature-effect{
+  min-width:0;overflow-wrap:anywhere
+}
+#dialog[data-arcade][data-layout=popup][data-panel=card]:has([data-action=card-use]) .feature-illustration{
+  width:min(45cqi,17dvh)
+}
+@media(max-height:820px){
+  #dialog[data-arcade][data-layout=popup][data-panel=card] .feature-card.illustrated{
+    display:grid;grid-template-columns:32% minmax(0,1fr);gap:clamp(10px,3cqi,16px)
+  }
+  #dialog[data-arcade][data-layout=popup][data-panel=card] .feature-card.illustrated .feature-illustration{width:100%;padding:0}
+  #dialog[data-arcade][data-layout=popup][data-panel=card] .feature-card.illustrated .feature-effect{margin:0}
+  #dialog[data-arcade][data-layout=popup][data-panel=card] .feature-card.illustrated .feature-effect p{font-size:clamp(14px,4.15cqi,17px)}
+}
 #dialog[data-arcade][data-layout=popup] .deck-note{color:#bee8ff;font-size:4cqi;margin:2.1cqi 0 0}
 #dialog[data-arcade][data-layout=popup] .draw-result:has(.draw-offers) .feature-card.illustrated{display:grid;grid-template-columns:32% 1fr;gap:2cqi}
 #dialog[data-arcade][data-layout=popup] .draw-result:has(.draw-offers) .feature-card.illustrated .feature-illustration{width:100%}
