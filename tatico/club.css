@@ -400,3 +400,30 @@ form[data-form] .btn{margin-top:1.4cqi}
 #feedback:empty{display:none}
 #top:has(#feedback:not(:empty)) h1{display:none}
 #feedback{flex:1;color:#ffed63;text-align:center;font-size:clamp(14px,4.3cqi,20px);line-height:1.08;overflow-wrap:anywhere}
+
+/* Pódio do Ranking usado no resultado, sem os filtros e a navegação. */
+:host(.match-podium){
+  height:auto;flex:none;container-type:inline-size;background:none;overflow:visible;
+  text-align:center;font-size:clamp(13.5px,4.15cqi,19px);margin:1.4cqi 0 3.4cqi;
+}
+:host(.match-podium) .label{
+  font-size:clamp(21px,6.6cqi,34px);text-wrap:balance;line-height:1.12;
+  color:#fff;width:100%;overflow-wrap:anywhere;padding:0 2cqi;
+}
+:host(.match-podium) .winners{margin:2.4cqi 0 0}
+:host(.match-podium) .winners::before{inset:-3cqi -1cqi -1cqi}
+:host(.match-podium) .win{max-width:42%}
+:host(.match-podium) .win strong{
+  font-size:clamp(13px,4.9cqi,22px);width:100%;white-space:normal;
+  text-wrap:balance;overflow-wrap:anywhere;line-height:1.08;
+}
+:host(.match-podium) .avatar{background-color:var(--avatar-bg);height:auto}
+:host(.match-podium) .avatar img{object-fit:cover;object-position:center top}
+:host(.match-podium) .step{padding-bottom:.6cqi}
+:host(.match-podium) .step b{font-size:clamp(20px,6.4cqi,30px)}
+:host(.match-podium) .w0 .step b{font-size:clamp(23px,7.5cqi,35px)}
+:host(.match-podium) .partners{display:flex;justify-content:center;width:100%;margin-block:1.25cqi}
+:host(.match-podium) .partners .avatar{width:45%;rotate:-5deg}
+:host(.match-podium) .partners .avatar+.avatar{rotate:5deg;margin-left:.6cqi}
+:host(.match-podium) .w0 .partners .avatar{width:46%}
+:host(.match-podium) .win:only-of-type{max-width:50%}

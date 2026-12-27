@@ -3,7 +3,7 @@ import {items,rankRules,localPoints} from './cosmetics.js';
 import {cups} from './events.js';
 export function club(host,api){
  const root=host.attachShadow({mode:'open'});
- root.innerHTML='<link rel="stylesheet" href="./club.css?v=136"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
+ root.innerHTML='<link rel="stylesheet" href="./club.css?v=137"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
  const $=q=>root.querySelector(q),app=$('#app'),topbar=$('#top'),screenBox=$('#screen'),nav=$('#nav'),pop=$('#pop');
 const clean=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const art=n=>`<i aria-hidden="true" class="arena-icon ico-${n}"></i>`;
@@ -112,11 +112,35 @@ function localRows(s){
 function standing(p,index,pin=false){
  return btn('profile:'+index,`<span class="pos">${p.position}º</span>${avatar(p)}<span class="names"><strong>${person(p)}</strong><small>${scope===2?p.wins+' vitória(s)':rankProgress(p.points).tier.name}</small></span><span class="score">${scope===2?art(3):badge(p.points)}${nf(p.points)}</span>`,'standing '+(pin||p.mine?'mine':''));
 }
+// O ranking e o fim de partida usam as mesmas molduras, a coroa e as barras.
+function winnerContent(i,portrait,name,score=''){
+ return `<div class="winner">${i===0?art(13):''}${portrait}</div><strong>${name}</strong><div class="step"><b>${i+1}º</b>${score?'<span>'+score+'</span>':''}</div>`;
+}
+function matchPodium(entries,headline){
+ const slots=[1,0,2].map(i=>{
+   if(!entries[i])return '';
+   const {portrait,name,description}=entries[i];
+   const inner=winnerContent(i,portrait,clean(name));
+   return `<div role="listitem" class="win w${i}" aria-label="${i+1}º lugar · ${clean(description)}">${inner}</div>`;
+ }).join('');
+ return `<section class="match-podium"><template>
+   <h3 class="label">${clean(headline)}</h3>
+   <div class="winners" role="list" aria-label="Pódio da partida">${stars}${slots}</div>
+ </template></section>`;
+}
+function mountPodium(box){
+ const template=box?.querySelector('template');
+ if(!template)return;
+ const view=box.attachShadow({mode:'open'});
+ view.append(root.querySelector('link[rel=stylesheet]').cloneNode(),template.content);
+ template.remove();
+}
+
 function winners(rows){
  return `<div class="winners">${stars}${[1,0,2].map(i=>{
  const p=rows[i];
  const portrait=p?avatar(p):'<i class="avatar empty-avatar">'+art(i===0?3:14)+'</i>';
- const content=`<div class="winner">${i===0?art(13):''}${portrait}</div><strong>${p?person(p):'Livre'}</strong><div class="step"><b>${i+1}º</b><span>${!p?'—':(scope===2?art(3):badge(p.points))+nf(p.points)}</span></div>`;
+ const content=winnerContent(i,portrait,p?person(p):'Livre',!p?'—':(scope===2?art(3):badge(p.points))+nf(p.points));
  return p?btn('profile:'+i,content,'win w'+i):`<div class="win w${i}">${content}</div>`;
  }).join('')}</div>`;
 }
@@ -339,5 +363,5 @@ function presence(){
 document.addEventListener('visibilitychange',presence);
 setInterval(presence,15000);
 setInterval(()=>{if(!document.hidden&&['friends','online'].includes(page)&&!pop.open&&!saving)sync()},5000);
-return {show,hide,sync,presence,focusHeading,announce,back(){if(pop.open){pop.close();return true}return false}};
+return {show,hide,matchPodium,mountPodium,sync,presence,focusHeading,announce,back(){if(pop.open){pop.close();return true}return false}};
 }

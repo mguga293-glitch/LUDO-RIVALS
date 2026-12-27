@@ -24,7 +24,7 @@ const orientationNotice=$('orientation-notice');
 const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer: coarse) and (hover: none)');
 const icon=id=>'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=136';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=137';
 const cardBack=cardArt({artwork:'verso'});
 const backImage='<img src="'+cardBack+'" alt="" width="525" height="815" draggable="false">';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';
@@ -1197,7 +1197,7 @@ function cupBoard(){
   const last=rows.find(row=>row.key===event.results.at(-1)?.[0]);
   const result=done?'<strong>'+names(rows[0])+'</strong><small>'+(game.duplas?'Dupla campeã':'Campeão do torneio')+' · '+rows[0].points+' pts</small>':
     '<strong>'+esc(event.name)+'</strong><small>'+modes[mode][0]+' · Partida '+cupIndex(game)+' de '+event.rounds+'</small>';
-  const podium=done?matchPodium(rows.map(row=>({players:row.players,score:row.points+' pts'})),
+  const podium=done?matchPodium(rows,
     game.duplas?'Dupla '+rows[0].key+' venceu a copa!':names(rows[0])+' venceu a copa!'):'';
   const headings=Array.from({length:event.rounds},(_,i)=>'<th scope="col">'+(i+1)+'</th>').join('');
   return '<div class="identity-content cup-content">'+podium+'<div class="cup-banner">'+modeIcon(done?'tournament':mode)+'<div>'+result+'</div></div>'+
@@ -2427,27 +2427,16 @@ function duelContent(){
       d.outcome?'duel-close':'duel-roll','identity-primary',d.outcome&&!d.repeat?'check':'dice',!localActor()||movementTimer!==null)+'</div>';
 }
 function matchPodium(entries,headline){
-  const places=entries.slice(0,3).map(({players,score},i)=>{
-    const names=players.map(p=>p.name).join(' e ');
-    const label=players.length>1?'Dupla '+players[0].team:names;
-    const pieces=players.map(p=>
-      `<canvas width="368" height="400" data-pawn-color="${esc(p.color)}" data-skin="${esc(playerLooks(p).pawns)}"></canvas>`
-    ).join('');
-    return `<li class="podium-player" data-place="${i+1}" aria-label="${i+1}º lugar · ${esc(names)} · ${esc(score)}">
-      <div class="podium-art" aria-hidden="true">
-        <div class="podium-pieces">${pieces}</div>
-        <div class="podium-step"></div>
-      </div>
-      <div class="podium-label" title="${esc(names)}">
-        <strong class="podium-name"${label.length>12?' data-long':''}>${esc(label)}</strong>
-        <small class="podium-arrived">${esc(score)}</small>
-      </div>
-    </li>`;
-  }).join('');
-  return `<section class="match-podium">
-    <h3 class="podium-winner"${headline.length>15?' data-long':''}>${impactIcon(3)}<span>${esc(headline)}</span></h3>
-    <ol class="podium-places" aria-label="Pódio da partida">${places}</ol>
-  </section>`;
+  const rows=entries.slice(0,3).map(({players})=>{
+    const pair=players.length===2;
+    const portraits=players.map(p=>avatar(p)).join('');
+    return {
+      name:pair?'Dupla '+players[0].team:players[0].name,
+      description:players.map(p=>p.name).join(' e '),
+      portrait:pair?'<div class="partners">'+portraits+'</div>':portraits
+    };
+  });
+  return communityUI.matchPodium(rows,headline);
 }
 
 function winContent(){
@@ -2464,32 +2453,29 @@ function winContent(){
     'Suas capturas · '+lastResult.captures)+'</p>':'';
   const reward=detail+(change?'<p>'+modes[room.options.mode][0]+(change.reason==='abandono'?' · Abandono':'')+'<br>'+(change.delta>=0?'+':'')+change.delta+' pts · Total '+formatPoints(change.points)+' pts</p>'+leagueChange:
     kind==='online'?'':'<p>Você recebeu <strong>'+matchReward()+' fichas</strong> e <strong>'+(matchReward()===40?30:10)+' pontos locais</strong>.</p>');
-  const arrived=p=>p.pawns.filter(pawn=>pawn.pos===maxProgress(game)).length;
-  const variant=variantOf(game);
-  const score=p=>variant?variantScore(game,p):arrived(p)+'/4 peões';
   const entries=[];
   let rest='';
   if(game.duplas){
     for(let i=0;i<order.length;i+=2){
       const players=order.slice(i,i+2);
-      entries.push({players,score:(arrived(players[0])+arrived(players[1]))+'/8 peões'});
+      entries.push({players});
     }
-    const rows=entries.map(({players,score},i)=>
-      '<tr><td>'+(i+1)+'º</td><th scope="row">'+players.map(p=>esc(p.name)).join(' + ')+'</th><td>'+score+'</td></tr>').join('');
+    const rows=entries.map(({players},i)=>
+      '<tr><td>'+(i+1)+'º</td><th scope="row">'+players.map(p=>esc(p.name)).join(' + ')+'</th></tr>').join('');
     rest='<table class="progress-table team-results" aria-label="Classificação das duplas"><tbody>'+rows+'</tbody></table>';
   }else{
-    for(const p of order.filter(player=>!player.withdrawn).slice(0,3))entries.push({players:[p],score:score(p)});
-    if(variant)rest=variantTable();
+    for(const p of order.filter(player=>!player.withdrawn).slice(0,3))entries.push({players:[p]});
+    if(variantOf(game))rest=variantTable();
     else{
       const rows=order.slice(entries.length).map((p,i)=>{
         const place=i+entries.length+1;
-        const result=p.withdrawn?'Abandonou':arrived(p)+'/4<small>'+p.captures+(p.captures===1?' captura':' capturas')+'</small>';
+        const result=p.withdrawn?'Abandonou':p.captures;
         return '<tr data-position="'+place+'"><td><b class="progress-position">'+(p.withdrawn?'–':place+'º')+'</b></td>'+
           '<th scope="row"><div class="progress-player">'+avatar(p)+'<strong>'+esc(p.name)+'</strong></div></th>'+
           '<td class="progress-points">'+result+'</td></tr>';
       }).join('');
       if(rows)rest='<table class="progress-table" aria-label="Demais colocações"><thead><tr><th scope="col" abbr="Posição">Pos.</th>'+
-        '<th scope="col">Jogador</th><th scope="col">Chegada</th></tr></thead><tbody>'+rows+'</tbody></table>';
+        '<th scope="col">Jogador</th><th scope="col">Capturas</th></tr></thead><tbody>'+rows+'</tbody></table>';
     }
   }
   const winner=game.duplas?'Dupla '+order[0].team:order[0].name;
@@ -2549,6 +2535,7 @@ function refreshModal(resetScroll=false){
     navigate:screen==='home'&&!room,balance:unlimitedCoins?'∞':formatPoints(wallet.coins),
     preset:modal==='cup'&&cupDraft.preset,exchange:modal==='draw'&&game.phase==='exchange'});
   body.innerHTML=types[modal]();
+  if(modal==='win')communityUI.mountPodium(body.querySelector('.match-podium'));
   paintMenuIcons(body);
   if(modal==='profile')for(const canvas of body.querySelectorAll('[data-preview-pawn]'))paintPawn(canvas,getColor(settings.color),canvas.dataset.previewPawn);
   $('close-dialog').disabled=modal==='confirm'&&onlineBusy;
@@ -2559,10 +2546,7 @@ function refreshModal(resetScroll=false){
   if(focusedCard)body.querySelector('[data-card="'+focusedCard+'"]')?.focus({preventScroll:true});
   if(roomDraft&&$('room-input'))$('room-input').value=roomDraft;
   icons(dialog);
-  for(const canvas of body.querySelectorAll('[data-pawn-color]')){
-    const skin=canvas.dataset.skin??(canvas.classList.contains('setup-icon')?wallet.equipped.pawns:defaults.pawns);
-    paintPawn(canvas,getColor(canvas.dataset.pawnColor),skin);
-  }
+  body.querySelectorAll('[data-pawn-color]').forEach(canvas=>paintPawn(canvas,getColor(canvas.dataset.pawnColor),canvas.classList.contains('setup-icon')?wallet.equipped.pawns:defaults.pawns));
   if(modal==='players')body.querySelectorAll('[data-estate]').forEach(canvas=>paintEstate(canvas,Number(canvas.dataset.estate)));
   if(modal==='ranking'&&tab==='online')remoteRanking();
   if(modal==='chat'){
