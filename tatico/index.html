@@ -18,23 +18,24 @@
   <link rel="preload" href="./assets/dado-classico.webp" as="image" type="image/webp">
   <link rel="preload" href="./assets/modos.webp" as="image">
   <link rel="preload" href="./assets/fredoka.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=137">
+  <link rel="stylesheet" href="./style.css?v=138">
   <link rel="stylesheet" href="./dialogs.css">
   <link rel="stylesheet" href="./dialog-reading-controls.css">
-  <link rel="stylesheet" href="./dialog-progress.css?v=137">
+  <link rel="stylesheet" href="./dialog-progress.css?v=138">
 
 
   <link rel="stylesheet" href="./navigation.css">
-  <link rel="stylesheet" href="./arena.css?v=137">
+  <link rel="stylesheet" href="./arena.css?v=138">
   <link rel="stylesheet" href="./season.css">
-  <link rel="stylesheet" href="./events.css?v=137">
-  <link rel="stylesheet" href="./market.css?v=137">
-  <link rel="stylesheet" href="./impact.css?v=137">
-  <link rel="stylesheet" href="./stadium.css?v=137">
+  <link rel="stylesheet" href="./events.css?v=138">
+  <link rel="stylesheet" href="./market.css?v=138">
+  <link rel="stylesheet" href="./impact.css?v=138">
+  <link rel="stylesheet" href="./stadium.css?v=138">
   <link rel="preload" href="./assets/lobby-arena.webp" as="image">
-  <link rel="stylesheet" href="./inicio.css?v=137">
-  <link rel="stylesheet" href="./mesa.css?v=137">
-  <link rel="stylesheet" href="./menus.css?v=137">
+  <link rel="stylesheet" href="./inicio.css?v=138">
+  <link rel="stylesheet" href="./mesa.css?v=138">
+  <link rel="stylesheet" href="./menus.css?v=138">
+  <link rel="stylesheet" href="./dock.css?v=138">
 </head>
 <body data-screen="home">
   <div id="startup" class="startup" aria-hidden="true"><img src="./assets/brand/rivals.webp" alt="Ludo Rivals" width="1412" height="1114" fetchpriority="high"><div class="load-track"></div></div>
@@ -56,7 +57,7 @@
           <i class="arena-icon ico-5" aria-hidden="true"></i>
           <span id="lobby-balance">120</span>
         </button>
-        <button id="social-link" data-open="friends" aria-label="Abrir amigos" title="Amigos"><i class="arena-icon ico-11" aria-hidden="true"></i><span>Amigos</span><b id="friend-count" hidden></b></button>
+        <button id="social-link" data-open="friends" aria-label="Abrir amigos" title="Amigos"><i class="arena-icon ico-friends" aria-hidden="true"></i><span>Amigos</span><b id="friend-count" hidden></b></button>
       </header>
       <nav class="lobby-modes" aria-label="Formas de jogar">
         <button class="atalho online-choice" data-open="online">
@@ -86,7 +87,7 @@
       </section>
       <button class="jogar" data-open="setup" aria-label="Nova partida"><span>Nova partida</span></button>
       <button class="regulamento" data-open="rules"><i class="arena-icon ico-12" aria-hidden="true"></i><span>Regras</span></button>
-      <nav class="lobby-dock impact-nav" aria-label="Menu do jogo">
+      <nav class="lobby-dock impact-nav rivals-dock" aria-label="Menu do jogo">
         <button data-open="shop" aria-label="Abrir a loja" aria-pressed="false"><i class="arena-icon ico-0" aria-hidden="true"></i><span>Loja</span></button>
         <button data-open="catalog" aria-label="Abrir o catálogo de cartas" aria-pressed="false"><i class="arena-icon ico-1" aria-hidden="true"></i><span>Cartas</span></button>
         <button data-action="show-home" aria-pressed="true"><i class="arena-icon ico-2" aria-hidden="true"></i><span>Início</span></button>
@@ -129,7 +130,7 @@
         <div id="pair-bar" role="group" aria-label="Ações da dupla" hidden></div>
       </section>
       <section id="turn-card" class="turn-card" aria-live="polite"></section>
-      <nav class="table-tools" aria-label="Menu da mesa">
+      <nav class="table-tools rivals-dock" aria-label="Menu da mesa">
         <button type="button" id="table-hand" class="table-tool" data-open="hand" aria-haspopup="dialog" aria-controls="dialog" aria-expanded="false">
           <span class="table-tool-icon"><i class="arena-icon ico-1" aria-hidden="true"></i></span>
           <span class="table-tool-label">Cartas</span>
@@ -166,7 +167,7 @@
         </div>
 
       </div>
-      <nav id="impact-nav" class="impact-nav" aria-label="Menu do jogo" hidden></nav>
+      <nav id="impact-nav" class="impact-nav rivals-dock" aria-label="Menu do jogo" hidden></nav>
     </div>
   </dialog>
   <dialog class="impact-mini" id="orientation-notice" aria-labelledby="orientation-title" aria-describedby="orientation-hint">
@@ -181,8 +182,8 @@
   <dialog class="impact-mini" id="team-panel" aria-labelledby="team-heading"></dialog>
   <div id="toast" class="toast" role="status" hidden></div>
   <script type="importmap">
-    {"imports":{"./game.js":"./game.js?v=137","./impact.js":"./impact.js?v=137","./art.js":"./art.js?v=137","./club.js":"./club.js?v=137","./season-ui.js":"./season-ui.js?v=137","./market.js":"./market.js?v=137"}}
+    {"imports":{"./motion.js":"./motion.js?v=138","./game.js":"./game.js?v=138","./impact.js":"./impact.js?v=138","./art.js":"./art.js?v=138","./club.js":"./club.js?v=138","./season-ui.js":"./season-ui.js?v=138","./market.js":"./market.js?v=138"}}
   </script>
-  <script type="module" src="./app.js?v=137"></script>
+  <script type="module" src="./app.js?v=138"></script>
 </body>
 </html>

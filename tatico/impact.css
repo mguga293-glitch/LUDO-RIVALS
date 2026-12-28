@@ -41,7 +41,7 @@
 #home-screen .impact-nav,#dialog .impact-nav,#arena-market .market-tabs {
   position:relative;inset:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;
   flex:none;width:100%;height:calc(var(--dock-h) + var(--bottom-safe));padding:0 0 var(--bottom-safe);gap:0;
-  border:0;border-top:3px solid var(--ink);border-radius:0;background:#0b1637;isolation:isolate;box-shadow:none;z-index:4;
+  border:0;border-radius:0;isolation:isolate;z-index:4;
 }
 #home-screen .impact-nav button,#dialog .impact-nav button,#arena-market .market-tabs button{
   display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;
@@ -52,12 +52,6 @@
   position:static;transform:skew(-3deg);font:inherit;letter-spacing:0;-webkit-text-stroke:.15em var(--ink);text-shadow:0 .09em var(--ink);color:inherit;
 }
 #home-screen .impact-nav button .arena-icon,#dialog .impact-nav button .arena-icon,#arena-market .market-tabs .arena-icon{position:relative;inset:auto;width:min(10.5cqi,5.2dvh)}
-#home-screen .impact-nav [aria-pressed=true],#dialog .impact-nav [aria-pressed=true],#arena-market .market-tabs [aria-pressed=true]{color:#ffeb36}
-#home-screen .impact-nav [aria-pressed=true]::before,#dialog .impact-nav [aria-pressed=true]::before,#arena-market .market-tabs [aria-pressed=true]::before{
-  content:"";position:absolute;inset:-6px -2% -2px;z-index:-1;border:2px solid var(--ink);
-  background:linear-gradient(#52e5ff 5%,#086bee 6%);transform:skew(-5deg);
-}
-#home-screen .impact-nav [aria-pressed=true] .arena-icon,#dialog .impact-nav [aria-pressed=true] .arena-icon,#arena-market .market-tabs [aria-pressed=true] .arena-icon{scale:1.15;translate:0 -5%}
 /* Início */
 #home-screen {
   width:100%;height:100dvh;overflow:hidden;container-type:inline-size;display:flex;flex-direction:column;
@@ -519,7 +513,6 @@ dialog.impact-mini:is(#orientation-notice) p{padding:3cqi 6cqi;text-shadow:0 2px
 #dialog[data-layout=page] #dialog-title{max-width:100%}
 #arena-market .market-tabs{grid-template-columns:23fr 18fr 17fr 23fr 19fr}
 #arena-market .market-tabs button{min-width:0;font-size:min(3.46cqi,1.92dvh)}
-#arena-market .market-tabs button:is(:first-child,:last-child)[aria-pressed=true]::before{inset-inline:0;transform:none}
 #arena-market .market-return{outline-offset:-3px}
 #arena-market .market-return:focus:not(:focus-visible){outline:0}
 @media(max-height:735px){

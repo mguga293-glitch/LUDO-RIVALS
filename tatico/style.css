@@ -242,7 +242,20 @@ h1{font-size:34px;color:#fff4d1;letter-spacing:-.015em;text-shadow:0 4px #472b27
 .pawn.pawn-travelling{z-index:calc(1500 + var(--piece-depth,0));pointer-events:none}
 /* O apoio da peça na casa é medido a partir da parte inferior do canvas. */
 .pawn canvas{display:block;width:var(--pawn-width);height:auto;position:absolute;z-index:1;left:50%;top:64%;transform:translate(-50%,calc(-100% + .415 * var(--pawn-width)));pointer-events:none}
-.pawn-state{position:absolute;z-index:5;width:52%;height:52%;right:-20%;bottom:3%;filter:drop-shadow(0 1px 1px #172451);object-fit:contain}
+/* Só a ilustração salta. A casa, o empilhamento e o alvo de toque não se movem. */
+@media (prefers-reduced-motion:no-preference){
+  .pawn.celebrating:not(.pawn-travelling) canvas{
+    animation:celebrate-center .9s infinite;
+  }
+  .pawn.celebrating:nth-child(4n+2) canvas{animation-delay:-.19s}
+  .pawn.celebrating:nth-child(4n+3) canvas{animation-delay:-.38s}
+  .pawn.celebrating:nth-child(4n) canvas{animation-delay:-.57s}
+}
+@keyframes celebrate-center{
+  0%,76%,100%{translate:0 0;animation-timing-function:ease-in}
+  9%,66%{translate:0 2%;animation-timing-function:ease-out}
+  37%{translate:0 -23%;animation-timing-function:ease-in}
+}
 .pawn-ice,.pawn-guard,.pawn-turbo-trail{position:absolute;opacity:0;pointer-events:none}
 .pawn-ice{
   width:calc(1.30 * var(--pawn-width));height:auto;left:50%;top:64%;
@@ -328,17 +341,12 @@ h1{font-size:34px;color:#fff4d1;letter-spacing:-.015em;text-shadow:0 4px #472b27
 }
 .board-pulse img{width:54%;height:54%;object-fit:contain;transform:translateY(-18%);filter:drop-shadow(0 1px 1px #2b164b)}
 .board-pulse-portal{border-style:double;border-width:4px}
-.pawn-finish-ring,.pawn-finish-star,.pawn-finish-label{
+.pawn-finish-ring,.pawn-finish-label{
   position:absolute;z-index:2600;pointer-events:none;transform:translate(-50%,-50%);
 }
 .pawn-finish-ring{
   width:clamp(19px,7.4%,36px);height:clamp(8px,3%,14px);margin-top:4px;
   border:2px solid #ffe683;border-radius:50%;box-shadow:0 0 6px #ffb534;
-}
-.pawn-finish-star{
-  width:clamp(9px,3.4%,16px);aspect-ratio:1;
-  clip-path:polygon(50% 0,63% 35%,100% 37%,71% 62%,81% 100%,50% 77%,18% 100%,28% 63%,0 37%,37% 35%);
-  background:linear-gradient(140deg,#ffffdc,#ffdf59 58%,#e69229);filter:drop-shadow(0 1px 1px #9a4c1f);
 }
 .pawn-finish-label{
   z-index:2601;margin-top:-16px;padding:2px 6px;white-space:nowrap;border-radius:999px;

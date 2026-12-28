@@ -66,23 +66,6 @@
   padding:.7cqw;line-height:1;border-radius:20px;min-width:6.2cqw;text-shadow:none;-webkit-text-stroke:0;
 }
 
-/* As ilustrações antigas ficam restritas ao início. Os demais menus usam seu próprio atlas. */
-#home-screen.cidade .palco .arena-icon:before{inset:0;background:var(--imagem,var(--art)) center / contain no-repeat}
-#home-screen.cidade .ico-0{--imagem:url("./assets/lobby-shop.webp")}
-#home-screen.cidade .ico-1{--imagem:url("./assets/lobby-cards.webp")}
-#home-screen.cidade .ico-2{--imagem:url("./assets/lobby-home.webp")}
-#home-screen.cidade :is(.ico-3,.ico-9){--imagem:url("./assets/lobby-trophy.webp")}
-#home-screen.cidade .ico-4{--imagem:url("./assets/lobby-gear.webp")}
-#home-screen.cidade .ico-5{--imagem:url("./assets/lobby-coin.webp")}
-#home-screen.cidade .ico-7{--imagem:url("./assets/lobby-online.webp")}
-#home-screen.cidade .ico-8{--imagem:url("./assets/lobby-ranked.webp")}
-#home-screen.cidade .ico-12{--imagem:url("./assets/lobby-book.webp")}
-#home-screen.cidade .palco :is(.ico-10,.ico-11,.ico-14):before{inset:var(--cut);background:var(--art) var(--pos) / var(--dim) no-repeat}
-#home-screen.cidade #social-link[data-open=friends] .arena-icon:before{
-  inset:0;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke='%2306143b' stroke-width='2.5' stroke-linejoin='round'%3E%3Cg fill='%239aefff'%3E%3Cpath d='M18 32v-4c0-12 20-12 20 0v4z'/%3E%3Ccircle cx='28' cy='12.7' r='6.3'/%3E%3C/g%3E%3Cg fill='white'%3E%3Cpath d='M2 35v-5c0-13.5 24-13.5 24 0v5z'/%3E%3Ccircle cx='14' cy='12' r='8.3'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
-}
-
 /* Ações com uma face iluminada, borda escura e relevo curto. */
 #home-screen.cidade .palco :is(.atalho,.jogar,.regulamento){
   display:flex;align-items:center;justify-content:center;min-height:0;isolation:isolate;
@@ -160,23 +143,13 @@
 /* Rodapé */
 #home-screen.cidade .impact-nav{
   position:absolute;inset:auto 0 0;width:100%;padding:0;height:var(--rod);margin:0;
-  border-top:2px solid #ffdd59;box-shadow:0 -.48cqw #0a133a;background:linear-gradient(#343d6e,#1a2046);
 }
-#home-screen.cidade .impact-nav button{
-  font-size:min(4.03cqw,2.17cqh);gap:.6cqh;
-  box-shadow:inset 1px 0 #7680b45c,inset -2px 0 #0a102e;
-}
+#home-screen.cidade .impact-nav button{font-size:min(4.03cqw,2.17cqh);gap:.6cqh}
 #home-screen.cidade .impact-nav button .arena-icon{
   width:min(11.6cqw,5.95cqh);height:min(10.1cqw,5.07cqh);
-  filter:drop-shadow(0 .3cqh #0005);
-}
-#home-screen.cidade .impact-nav button[aria-pressed=true]{color:white}
-#home-screen.cidade .impact-nav button[aria-pressed=true]:before{
-  inset:-2px 0 0;transform:none;border:0;border-inline:2px solid #111537;
-  background:linear-gradient(162deg,#fff4 0 42%,transparent 43%),linear-gradient(#fff7a2 3%,#ffdd2a 4%,#ffa915 100%);
 }
 #home-screen.cidade .impact-nav [data-action=show-home] .arena-icon{
-  position:absolute;top:-2.23cqh;width:min(15.3cqw,7.9cqh);height:min(16.8cqw,8.62cqh);translate:none;scale:1;
+  position:absolute;top:-2.23cqh;width:min(15.3cqw,7.9cqh);height:min(16.8cqw,8.62cqh)
 }
 #home-screen.cidade .impact-nav [data-action=show-home] span{margin-top:calc(min(10.1cqw,5.07cqh) + .6cqh)}
 

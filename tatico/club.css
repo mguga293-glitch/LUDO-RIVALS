@@ -1,37 +1,3 @@
-.arena-icon{display:inline-block;flex:none;position:relative;aspect-ratio:1;width:1.25em;vertical-align:middle;pointer-events:none}
-.arena-icon::before{content:"";position:absolute;inset:var(--cut);background:var(--art) var(--pos) / var(--dim) no-repeat}
-.ico-0{--art:url("./assets/arena/arena1.png");--pos:1.56740% 3.57508%;--dim:422.2222% 456.0000%;--cut:3.7037% 0.0000%}
-.ico-1{--art:url("./assets/arena/arena1.png");--pos:33.57895% 2.88066%;--dim:412.5000% 444.6809%;--cut:3.6184% 0.0000%}
-.ico-2{--art:url("./assets/arena/arena1.png");--pos:66.14256% 2.97436%;--dim:418.0000% 449.4624%;--cut:3.5000% 0.0000%}
-.ico-3{--art:url("./assets/arena/arena1.png");--pos:99.57356% 2.78638%;--dim:396.8354% 440.0000%;--cut:4.9051% 0.0000%}
-.ico-4{--art:url("./assets/arena/arena1.png");--pos:1.56576% 34.66387%;--dim:423.6486% 415.2318%;--cut:0.0000% 0.9934%}
-.ico-5{--art:url("./assets/arena/arena1.png");--pos:33.61082% 34.87395%;--dim:427.9863% 415.2318%;--cut:0.0000% 1.4901%}
-.ico-6{--art:url("./assets/arena/arena1.png");--pos:65.47862% 34.10771%;--dim:461.0294% 408.4691%;--cut:0.0000% 5.7003%}
-.ico-7{--art:url("./assets/arena/arena1.png");--pos:99.89177% 34.20502%;--dim:380.0000% 420.8054%;--cut:4.8485% 0.0000%}
-.ico-8{--art:url("./assets/arena/arena1.png");--pos:2.46914% 67.29758%;--dim:444.6809% 413.8614%;--cut:0.0000% 3.4653%}
-.ico-9{--art:url("./assets/arena/arena1.png");--pos:33.19012% 67.05142%;--dim:388.2353% 416.6113%;--cut:3.4056% 0.0000%}
-.ico-10{--art:url("./assets/arena/arena1.png");--pos:66.42183% 66.98212%;--dim:416.6113% 413.8614%;--cut:0.0000% 0.3300%}
-.ico-11{--art:url("./assets/arena/arena1.png");--pos:99.25926% 66.90947%;--dim:405.8252% 427.9863%;--cut:2.5890% 0.0000%}
-.ico-12{--art:url("./assets/arena/arena1.png");--pos:0.10730% 98.98580%;--dim:389.4410% 467.9104%;--cut:8.3851% 0.0000%}
-.ico-13{--art:url("./assets/arena/arena1.png");--pos:33.92670% 99.17441%;--dim:419.3980% 440.0000%;--cut:2.3411% 0.0000%}
-.ico-14{--art:url("./assets/arena/arena1.png");--pos:65.50308% 100.00000%;--dim:447.8571% 412.5000%;--cut:0.0000% 3.9474%}
-.ico-15{--art:url("./assets/arena/arena1.png");--pos:99.78378% 98.57579%;--dim:381.1550% 462.7306%;--cut:8.8146% 0.0000%}
-.ico-16{--art:url("./assets/arena/arena2.png");--pos:2.69151% 3.03030%;--dim:435.4167% 422.2222%;--cut:0.0000% 1.5152%}
-.ico-17{--art:url("./assets/arena/arena2.png");--pos:33.54565% 6.33663%;--dim:401.9231% 513.9344%;--cut:10.8974% 0.0000%}
-.ico-18{--art:url("./assets/arena/arena2.png");--pos:66.14256% 3.02083%;--dim:418.0000% 426.5306%;--cut:1.0000% 0.0000%}
-.ico-19{--art:url("./assets/arena/arena2.png");--pos:97.79874% 2.61780%;--dim:418.0000% 419.3980%;--cut:0.1667% 0.0000%}
-.ico-20{--art:url("./assets/arena/arena2.png");--pos:4.61847% 34.45026%;--dim:486.0465% 419.3980%;--cut:0.0000% 6.8562%}
-.ico-21{--art:url("./assets/arena/arena2.png");--pos:32.91005% 34.85952%;--dim:405.8252% 427.9863%;--cut:2.5890% 0.0000%}
-.ico-22{--art:url("./assets/arena/arena2.png");--pos:65.61181% 34.45026%;--dim:409.8039% 419.3980%;--cut:1.1438% 0.0000%}
-.ico-23{--art:url("./assets/arena/arena2.png");--pos:98.93617% 34.17989%;--dim:399.3631% 405.8252%;--cut:0.7962% 0.0000%}
-.ico-24{--art:url("./assets/arena/arena2.png");--pos:0.64240% 66.42183%;--dim:391.8750% 416.6113%;--cut:2.9687% 0.0000%}
-.ico-25{--art:url("./assets/arena/arena2.png");--pos:34.16149% 66.28151%;--dim:435.4167% 415.2318%;--cut:0.0000% 2.3179%}
-.ico-26{--art:url("./assets/arena/arena2.png");--pos:64.48413% 66.31799%;--dim:509.7561% 420.8054%;--cut:0.0000% 8.7248%}
-.ico-27{--art:url("./assets/arena/arena2.png");--pos:99.57311% 66.35121%;--dim:395.5836% 413.8614%;--cut:2.2082% 0.0000%}
-.ico-28{--art:url("./assets/arena/arena2.png");--pos:2.39334% 99.79014%;--dim:427.9863% 416.6113%;--cut:0.0000% 1.3289%}
-.ico-29{--art:url("./assets/arena/arena2.png");--pos:33.54430% 99.46865%;--dim:409.8039% 400.6390%;--cut:0.0000% 1.1182%}
-.ico-30{--art:url("./assets/arena/arena2.png");--pos:65.11868% 99.14984%;--dim:440.0000% 400.6390%;--cut:0.0000% 4.4728%}
-.ico-31{--art:url("./assets/arena/arena2.png");--pos:98.39572% 99.78746%;--dim:393.1034% 400.6390%;--cut:0.9404% 0.0000%}
 :host{
  --edge:#071331;--ink:#060f27;--paper:#fff;--gold:#ffe531;--nav:#0b193b;--blue:#134ca6;--light:#a4e8ff;
  --comic:"Lilita One",'Arial Black',system-ui,sans-serif;--body:Nunito,system-ui,sans-serif;
@@ -74,13 +40,9 @@ img{display:block;object-fit:contain}em{font-style:normal;color:var(--gold)}
 .page>*,.inside>*{flex:none}
 .footer,.pin{flex:none;padding:2.6cqi var(--g) 3.6cqi;background:#0a327d;border-top:2px solid #368eee;box-shadow:0 -3px #091a493b}
 .pin{background:#061e5b;padding-block:2cqi 2.8cqi}
-#nav{display:grid;grid-template-columns:1fr .92fr 1fr 1.2fr .95fr;flex:none;z-index:3;background:linear-gradient(#14244e,#07132e);border-top:3px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+#nav{display:grid;grid-template-columns:1fr .92fr 1fr 1.2fr .95fr;flex:none;z-index:3;padding-bottom:env(safe-area-inset-bottom)}
 #nav button{position:relative;isolation:isolate;flex-direction:column;gap:clamp(4px,.7dvh,8px);height:clamp(63px,9.2dvh,88px);font-size:clamp(11.2px,3.58cqi,17px);padding:0 0 1px}
 #nav .arena-icon{width:clamp(29px,min(9.9cqi,4.8dvh),47px)}
-#nav button[aria-pressed=true]{color:var(--gold)}
-#nav button[aria-pressed=true]::before{content:"";position:absolute;inset:-6px 0 -2px;background:linear-gradient(#6ee7ff 4px,#039bff 5px,#1164e9 68%);border:2px solid var(--ink);z-index:-1;transform:skew(-4deg);border-radius:4px 4px 0 0}
-#nav button[aria-pressed=true] i{scale:1.10;translate:0 -4%}
-#nav button:is(:first-child,:last-child):before{transform:none}
 .btn,.square,.arrow,.tabs button,.choose,.mode-tile{background:linear-gradient(var(--hi,#54e0ff) 6%,var(--mid,#0da7ff) 7% 78%,var(--lo,#0773ed) 79%);border:var(--frame);box-shadow:var(--deep);border-radius:8px;min-height:44px;gap:.38em;position:relative}
 .btn:active,.square:active,.arrow:active,.choose:active,.mode-tile:active{translate:0 2px;box-shadow:0 1px 0 var(--edge)}
 .btn{width:100%;min-height:clamp(47px,6.8dvh,66px);padding:.34em .27em;font-size:clamp(18px,5.8cqi,26px)}
@@ -277,8 +239,6 @@ img{display:block;object-fit:contain}em{font-style:normal;color:var(--gold)}
 .hero{clip-path:inset(1.2% 1.3%)}
 .pick{grid-template-columns:max(44px,12.5cqi) 1fr max(44px,12.5cqi)}
 .profile-btn{min-height:44px}
-#nav button[aria-pressed=true]::before{transform:none}
-#nav button[aria-pressed=true]{background:#066deb}
 #nav button{min-height:56px}
 #nav button .label{font-size:min(3.54cqi,17px)}
 #screen{container:space/size}

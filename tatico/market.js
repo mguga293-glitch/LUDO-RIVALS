@@ -46,7 +46,7 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited,paw
       (sample?'':'<span>'+ids.filter(owned).length+' de '+ids.length+' na coleção</span>')+'</div>'+
       '<div class="market-grid">'+ids.map((id,j)=>tile(id,j)).join('')+'</div>'+
       (unlimited?'':'<p class="market-hint">'+(sample?'Ganhe fichas jogando partidas locais.':earn)+'</p>')+'</div>'+
-      '<nav class="market-tabs" aria-label="Seções da loja">'+Object.entries(tabs).map(([id,label])=>
+      '<nav class="market-tabs rivals-dock" aria-label="Seções da loja">'+Object.entries(tabs).map(([id,label])=>
         '<button data-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+symbol(glyphs[id])+'<span>'+label+'</span></button>').join('')+'</nav>';
   }
   function detail(id){

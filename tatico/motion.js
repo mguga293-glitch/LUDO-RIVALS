@@ -385,14 +385,6 @@ function animateArrival(layer,{piece,point,at}){
   cleanups.push(animateDecoration(ring,[
     {opacity:0,scale:.45},{opacity:1,scale:.86,offset:.22},{opacity:0,scale:1.63}
   ],{duration,delay:at,easing:'ease-out',fill:'both'}));
-  for(const [x,y,angle] of [[-27,-13,-52],[-17,-32,-28],[-3,-36,24],[14,-30,60],[28,-14,86],[18,4,40],[-20,3,-66]]){
-    const star=boardDecoration(layer,'pawn-finish-star',point);
-    cleanups.push(animateDecoration(star,[
-      {opacity:0,transform:'translate(-50%,-50%) scale(.24)'},
-      {opacity:1,offset:.34},
-      {opacity:0,transform:'translate(calc(-50% + '+x*scale+'px),calc(-50% + '+y*scale+'px)) rotate('+angle+'deg) scale(.68)'}
-    ],{duration:duration-80,delay:at+65,easing:'ease-out',fill:'both'}));
-  }
   const label=boardDecoration(layer,'pawn-finish-label',point);
   label.textContent='Chegou!';
   cleanups.push(animateDecoration(label,[

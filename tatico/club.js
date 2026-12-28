@@ -3,7 +3,7 @@ import {items,rankRules,localPoints} from './cosmetics.js';
 import {cups} from './events.js';
 export function club(host,api){
  const root=host.attachShadow({mode:'open'});
- root.innerHTML='<link rel="stylesheet" href="./club.css?v=137"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
+ root.innerHTML='<link rel="stylesheet" href="./club.css?v=138"><link rel="stylesheet" href="./dock.css?v=138"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" class="rivals-dock" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
  const $=q=>root.querySelector(q),app=$('#app'),topbar=$('#top'),screenBox=$('#screen'),nav=$('#nav'),pop=$('#pop');
 const clean=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const art=n=>`<i aria-hidden="true" class="arena-icon ico-${n}"></i>`;
@@ -24,7 +24,7 @@ function modal(title,html,classes='',symbol=11){
  if(!pop.open)pop.showModal();pop.querySelector('.inside').scrollTop=0;
 }
 
-const sections={ranking:['Ranking',3],online:['Online',7],events:['Torneio',9],ranked:['Ranqueada',8],friends:['Amigos',11],eventList:['Torneios abertos',9]};
+const sections={ranking:['Ranking',3],online:['Online',7],events:['Torneio',9],ranked:['Ranqueada',8],friends:['Amigos','friends'],eventList:['Torneios abertos',9]};
 const styles={ranked:'ranqueada',friends:'amigos',events:'torneio',eventList:'abertos'};
 const slots=Object.keys(cups),modeText=mode=>mode==='legacy'?'Histórico geral':api.modes[mode][0];
 const badge=n=>img('league-'+rankProgress(n).tier.id,'crest');
@@ -152,7 +152,7 @@ function ranking(s){
  ${winners(rows)}${rankLoading?notice('Buscando pontuações…'):rankError?notice(rankError)+action('reload-rank','Tentar novamente','blue'):
  rows.length?`<div class="list-heading"><h2>${local?'Classificação local':scope===1?'Entre amigos':'Melhores jogadores'}</h2><small>Pontos</small></div><div class="rows">${rows.slice(3).map((p,j)=>standing(p,j+3)).join('')}</div>`+
  (rows.length<=3?notice(local?'10 pontos por partida e 20 extras por vitória.':'Toque em um jogador para ver o perfil.'):''):
- `<div class="empty">${notice(empty)}${local?action('setup','Nova partida','gold',art(6)):scope===1?action('go:friends','Adicionar amigos','blue',art(11)):mode==='legacy'?'':action('rank-play','Jogar ranqueada','gold',art(8))}</div>`}
+ `<div class="empty">${notice(empty)}${local?action('setup','Nova partida','gold',art(6)):scope===1?action('go:friends','Adicionar amigos','blue',art('friends')):mode==='legacy'?'':action('rank-play','Jogar ranqueada','gold',art(8))}</div>`}
  </div>${self?.position>3?'<div class="pin">'+standing(self,'self',true)+'</div>':''}`;
 }
 function rankProfile(index){
@@ -284,7 +284,7 @@ function online(s){
  ${pick()}<div class="double">${action('create-room','Criar sala','gold',svg('add'))}${action('join','Usar código','blue',art(16))}</div>
  ${inviteList(s)}<div class="list-heading"><h2>Amigos online <em>${onlineFriends().length}</em></h2>${btn('go:friends','Ver todos'+svg('right'),'link')}</div>
  <div class="rows">${onlineFriends().map(p=>buddy(p)).join('')||notice(peopleError||'Nenhum amigo online agora.')}</div>
- ${action('add','Adicionar amigo','blue',art(11))}</div>`;
+ ${action('add','Adicionar amigo','blue',art('friends'))}</div>`;
 }
 function join(){
  modal('Entrar com código',`<form data-form="join"><label for="code">Código da sala</label><input id="code" maxlength="5" minlength="5" required autocomplete="off" placeholder="Ex. P6D4K" autocapitalize="characters"><button class="btn gold">${label('Entrar')}</button></form>`,'',16);

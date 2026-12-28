@@ -24,7 +24,7 @@ const orientationNotice=$('orientation-notice');
 const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer: coarse) and (hover: none)');
 const icon=id=>'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=137';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=138';
 const cardBack=cardArt({artwork:'verso'});
 const backImage='<img src="'+cardBack+'" alt="" width="525" height="815" draggable="false">';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';
@@ -344,6 +344,7 @@ function paintPieces(locked,recordPositions){
   const targets=locked?[]:activeTarget();
   const sprites=new Map();
   const countAt=new Map();
+  const playing=!game.winner&&!['won','interval','eventBreak'].includes(game.phase);
   const onStar=game.board==='hex'&&game.layout===currentBoardLayout;
   const totals=new Map();
   if(onStar)for(const player of game.players)for(const [index,pawn] of player.pawns.entries()){
@@ -387,8 +388,7 @@ function paintPieces(locked,recordPositions){
       ring.className='fortress-ring';
       ring.setAttribute('aria-hidden','true');
       piece.append(ring);
-      const badge=document.createElement('img');badge.className='pawn-state';badge.alt='';badge.hidden=true;
-      piece.append(badge);host.append(piece);pawns.set(key,piece);
+      host.append(piece);pawns.set(key,piece);
     }
     if(piece.dataset.skin!==look.pawns||piece.dataset.team!==player.color){
       paintPawn(piece.firstElementChild,getColor(player.color),look.pawns);
@@ -399,6 +399,7 @@ function paintPieces(locked,recordPositions){
     piece.dataset.effect=look.effects;
     const legal=(player.id===p.id&&valid.has(index))||targets.some(t=>t.player===player.id&&t.index===index);
     const arrived=!circuit(game)&&pawn.pos===maxProgress(game);
+    piece.classList.toggle('celebrating',arrived&&playing&&!hidden);
     let offX=0,offY=0;
     const total=totals.get(place)||1;
     piece.toggleAttribute('data-stack',onStar&&total>1);
@@ -440,9 +441,6 @@ function paintPieces(locked,recordPositions){
       shielded?' protegido':arrived?' na chegada':pawn.pos<0?' na base':' na rota';
     piece.setAttribute('aria-label','Peão '+(index+1)+', '+player.name+', '+getColor(player.color).name+','+state+(fortified?', fortaleza':'')+(pawn.life?', vidas '+pawn.life:''));
     piece.title=piece.getAttribute('aria-label');
-    const img=piece.querySelector('.pawn-state'), badge=arrived?11:null;
-    img.hidden=badge===null;
-    if(badge!==null && !img.src.endsWith('/art-'+badge+'.webp'))img.src=art(badge);
   }
   for(const [key,el] of pawns)if(!keepKeys.has(key)){el.remove();pawns.delete(key);}
   return sprites;
