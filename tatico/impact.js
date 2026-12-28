@@ -1,8 +1,8 @@
 // Modelo A da galeria. Os títulos e comandos continuam sendo elementos interativos.
-const pages = new Set(['setup','online','ranked','events','catalog','ranking','profile','rules',
+const pages = new Set(['season','setup','online','ranked','events','catalog','ranking','profile','rules',
   'leagues','records','lobby','eventList','eventScore','win']);
 const art = {
-  setup:6, online:7, ranked:8, events:9, catalog:1, ranking:3, settings:4, profile:26,
+  season:18, setup:6, online:7, ranked:8, events:9, catalog:1, ranking:3, settings:4, profile:26,
   rules:12, leagues:8, records:14, lobby:16, cup:9, eventList:9, eventScore:19,
   hand:1, players:11, activity:30, emojis:22, chat:21, draw:31, card:1,
   'card-choice':31, fortune:15, duel:24, win:19, confirm:28
@@ -36,7 +36,7 @@ export function frame(dialog, {panel,title,mode,back,navigate,balance,preset,exc
     wallet.setAttribute('aria-label','Loja, saldo de '+balance+' fichas');
   }
   const nav=document.getElementById('impact-nav');
-  nav.hidden=panel==='profile'||!page||!navigate||!!mode||panel==='settings'||panel==='leagues'||back;
+  nav.hidden=panel==='season'||panel==='profile'||!page||!navigate||!!mode||panel==='settings'||panel==='leagues'||back;
   if(!nav.hidden){
     if(!nav.childElementCount){
       nav.innerHTML=document.querySelector('#home-screen .lobby-dock').innerHTML;

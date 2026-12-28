@@ -452,7 +452,9 @@ function animatePayment(layer,game,event,width,height){
   return cleanups;
 }
 
-export function animateBoard(layer,game,events,sprites,delay){
+const burstByMode={classic:'sun',turbo:'nova',duplas:'ice',survival:'ice',king:'nova',tycoon:'sun'};
+export function animateBoard(layer,game,events,sprites,delay,preference='auto'){
+  const burst=['ice','sun','nova'].includes(preference)?preference:burstByMode[game.duplas?'duplas':game.mode]||'sun';
   const {tracks,pulses,landings,pawnEffects,turboTrails,arrivals,payments,duration}=plan(game,events,sprites,delay);
   const cleanups=[];
   const {clientWidth:width,clientHeight:height}=layer;
@@ -477,8 +479,9 @@ export function animateBoard(layer,game,events,sprites,delay){
     if(pulse.kind==='capture'){
       for(let i=0;i<10;i++){
         const a=i*Math.PI/5,d=(i%2?29:42)*Math.min(1,width/360);
-        const chip=boardDecoration(layer,i%2?'impact-chip hot':'impact-chip',pulse.point);
-        const pose=(t,scale)=>'translate(calc(-50% + '+d*t*Math.cos(a)+'px),calc(-50% + '+(d*t*Math.sin(a)+t*t*29-28*t)+'px)) rotate('+(a+t*4)+'rad) scale('+scale+')';
+        const fall=burst==='ice'?38:burst==='nova'?-9:5;
+        const chip=boardDecoration(layer,'impact-chip burst-'+burst+(i%2?' hot':''),pulse.point);
+        const pose=(t,scale)=>'translate(calc(-50% + '+d*t*Math.cos(a)+'px),calc(-50% + '+(d*t*Math.sin(a)+t*t*fall-16*t)+'px)) rotate('+(a+t*4)+'rad) scale('+scale+')';
         cleanups.push(animateDecoration(chip,[{opacity:0,transform:pose(0,.3)},
           {opacity:1,offset:.22,transform:pose(.36,1.28)},{opacity:0,transform:pose(1,.42)}],
           {duration:pawnTiming.capture,delay:pulse.at,fill:'both',easing:'ease-out'}));

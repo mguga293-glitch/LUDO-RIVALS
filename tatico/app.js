@@ -1,3 +1,6 @@
+import {recordJourney,progress,calendar,remaining,dailyReward,peakRating} from './progression.js';
+import {profileView,seasonView,homeJourney,captureStyles,seasonLabel} from './journey.js';
+import {announceCard,seatAnchor} from './flair.js';
 import {renderTable} from './mesa.js';
 import {club} from './club.js';
 import {badge as impactIcon,mascot,frame,paintMenuIcons} from './impact.js';
@@ -24,7 +27,7 @@ const orientationNotice=$('orientation-notice');
 const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer: coarse) and (hover: none)');
 const icon=id=>'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=139';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=140';
 const cardBack=cardArt({artwork:'verso'});
 const backImage='<img src="'+cardBack+'" alt="" width="525" height="815" draggable="false">';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';
@@ -53,14 +56,39 @@ function volume(value){
 }
 const recordKey='ludo-historico-v111-'+settings.profile;
 const readStats=()=>stored(recordKey,{modes:{},recent:[]});
-let recordMode='all',lastResult=null;
+let recordMode='all',lastResult=null,profileSection='summary',seasonSection='daily';
+function viewPath(id){
+  const stats=readStats();
+  if(id==='titles')stats.seenTitles=progress(stats).medals.filter(t=>t.ready).map(t=>t.id);
+  if(id==='season')stats.seenSeason=calendar().id;
+  if(id==='titles'||id==='season'){keep(recordKey,stats);homeJourney(stats,wallet);}
+  if(id==='season'||id==='daily')seasonSection=id;
+  else profileSection=id;
+}
+function recordPeak(){
+  const data=readStats();
+  const peak=peakRating(data,localOnly?{local:leaguePoints()}:rankScores);
+  if(peak&&peak!==data.peak){data.peak=peak;keep(recordKey,data);}
+}
+function receiveReward(button){
+  button.disabled=true;
+  const {action,day}=button.dataset;
+  changeWallet(state=>dailyReward(state,readStats(),day,action.slice(6))).then(value=>{
+    if(modal==='season')refreshModal();
+    if(value)message('Você recebeu '+value+' fichas!');
+  });
+}
+
 function saveResult(){
   if(!game.winner||!advanced(game))return;
   const online=kind==='online',p=online?viewer():localProfilePlayer();
   const key=online?room.code+'-'+room.me:game.matchId;
+  if(!p||p.withdrawn)return;
   const stats=readStats();
   const result=tally(stats,game,p,key);
   if(!result)return;
+  const type=game.event?'cup':online&&room.options.ranked?'ranked':kind;
+  result.earned=recordJourney(stats,game.duplas?'duplas':game.mode,result,type);
   lastResult=result;keep(recordKey,stats);
 }
 const walletKey='ludo-wallet';
@@ -76,7 +104,7 @@ function readWallet(fallback=null){
   const coins=Number.isSafeInteger(saved?.coins)&&saved.coins>=0?saved.coins:120;
   const equipped=appearance(saved?.equipped??{frames:saved?.frame});
   for(const [category,item] of Object.entries(equipped))if(!owned.includes(item))equipped[category]=defaults[category];
-  return {coins,owned,equipped};
+  return {coins,owned,equipped,claims:saved?.claims??{}};
 }
 
 async function changeWallet(change){
@@ -131,11 +159,13 @@ function updateLeague(mode,points){
   rankMode=mode;
   if(validPoints(points))rankScores[mode]=points;
   keep(rankCacheKey,{profile:settings.profile,mode,scores:rankScores});
+  recordPeak();
   renderLeague();
 }
 
 
 function renderProfile(){
+  if(screen==='home')homeJourney(readStats(),wallet);
   const photo=shopItems[wallet.equipped.photos].asset;
   $('lobby-photo').src=wallet.equipped.photos==='default-photo'?'./assets/avatar-adventurer.webp':photo;
   $('lobby-avatar').dataset.frame=wallet.equipped.frames;
@@ -471,7 +501,7 @@ function playPresentation(events,sprites,rolling){
       if(Number.isFinite(remaining))delay=Math.max(delay,remaining);
     }
   }
-  boardMotion=animateBoard($('pieces'),game,events,sprites,delay);
+  boardMotion=animateBoard($('pieces'),game,events,sprites,delay,readStats().captureStyle);
   const duration=Math.max(boardMotion.duration,rolling||duelRolling?diceDuration:0);
   movementTimer=setTimeout(()=>{
     movementTimer=null;
@@ -729,6 +759,7 @@ function render(){
   if(modal==='eventScore'&&changed&&game.phase!=='eventBreak')close();
   if(game.phase==='eventBreak'&&!busy&&(!modal||modal==='eventScore'))open('eventScore');
   if(game.phase==='won'&&!busy&&(!modal||modal==='win')&&!userClosedWin)open('win');
+  if(animate)announceCard(game,CARD,cardArt);
   scheduleDraw();
   scheduleBot();
 }
@@ -790,6 +821,7 @@ function localRanking(){
     Object.defineProperty(table,key,{value:result,enumerable:true,configurable:true,writable:true});
   }
   keep('ludo-local-ranking',table);
+  if(localOnly)recordPeak();
   const reward=matchReward();
   void changeWallet(state=>{state.coins+=reward;});
   sound('win');
@@ -1091,7 +1123,7 @@ function send(data,quiet=false){
   }).catch(()=>{});
 }
 
-const dialogs={friends:'Amigos',events:'Torneio',cup:'Criar torneio',eventList:'Torneios abertos',eventScore:'Placar',records:'Meus recordes',shop:'Loja',profile:'Meu perfil',ranked:'Ranqueada',leagues:'Divisões',setup:'Nova partida',online:'Online',lobby:'Sala de espera',catalog:'Catálogo de cartas',hand:'Suas cartas',players:'Jogadores',activity:'Atividades',emojis:'Emojis da mesa',card:'Carta',draw:'Casa Estrela',fortune:'Sorte ou Azar',rules:'Livro de regras',ranking:'Ranking',settings:'Configurações',chat:'Chat da mesa',duel:'Duelo',win:'Classificação final',confirm:'Sair da sala'};
+const dialogs={season:'Temporada',friends:'Amigos',events:'Torneio',cup:'Criar torneio',eventList:'Torneios abertos',eventScore:'Placar',records:'Meus recordes',shop:'Loja',profile:'Meu perfil',ranked:'Ranqueada',leagues:'Divisões',setup:'Nova partida',online:'Online',lobby:'Sala de espera',catalog:'Catálogo de cartas',hand:'Suas cartas',players:'Jogadores',activity:'Atividades',emojis:'Emojis da mesa',card:'Carta',draw:'Casa Estrela',fortune:'Sorte ou Azar',rules:'Livro de regras',ranking:'Ranking',settings:'Configurações',chat:'Chat da mesa',duel:'Duelo',win:'Classificação final',confirm:'Sair da sala'};
 function syncDocks(){
   const panel=modal==='card'?selectedCard?.origin??modal:modal;
   const buttons=[...document.querySelectorAll('.lobby-dock button')];
@@ -1317,6 +1349,7 @@ function backPanel(fromShop=false){
 function open(name,nested=false){
   if(name==='setup'&&resumeMatch())return;
   if(!nested){
+    if(name==='profile')profileSection='summary';
     trail.length=0;
     configuring=false;
     modeListScroll=0;
@@ -1517,8 +1550,7 @@ function profileContent(){
     const look=category==='frames'?'<span class="avatar frame-swatch" data-frame="'+id+'"></span>':category==='effects' &&id==='no-effect'?impactIcon(20):itemPreview(id);
     return '<div class="kit-slot"><div>'+look+'</div><span><small>'+name+'</small><strong>'+shopItems[id].name+'</strong></span></div>';
   }).join('');
-  return `<div class="identity-content rival-profile">
-    <section class="player-banner">
+  const summary=`<section class="player-banner">
       <span class="avatar" data-frame="${wallet.equipped.frames}"><img src="${esc($('lobby-photo').getAttribute('src'))}" alt=""></span>
       <div class="player-info">
         <div class="player-handle"><strong>${esc(settings.name)}</strong>
@@ -1545,6 +1577,9 @@ function profileContent(){
       <button type="button" data-action="records">${impactIcon(19)}Estatísticas e recordes<i aria-hidden="true">›</i></button>
     </section>
     <section class="profile-look"><h3>Em uso</h3><div class="kit-grid">${equipment}</div></section>
+  `;
+  return `<div class="identity-content rival-profile" data-section="${profileSection}">
+    ${profileView(readStats(),modes,profileSection,summary)}
   </div>
   <div class="dialog-actions identity-actions profile-footer">
     <span>${impactIcon(5)}${unlimitedCoins?'∞':formatPoints(coinBalance(wallet))}</span>
@@ -1554,10 +1589,15 @@ function profileContent(){
 window.addEventListener('storage',event=>{
   if(event.key===saveKey&&!matchStarted){localSave=stored(saveKey,null);return;}
   if(event.key==='ludo-local-ranking'){renderProfile();return;}
+  if(event.key===recordKey){
+    homeJourney(readStats(),wallet);
+    if(['season','profile'].includes(modal))refreshModal();
+    return;
+  }
   if(event.key!==walletKey)return;
   wallet=readWallet();
   render();
-  if(modal==='shop'||modal==='profile')refreshModal();
+  if(['shop','profile','season'].includes(modal))refreshModal();
 });
 
 function setupContent(){
@@ -2328,8 +2368,8 @@ function showBoardEmoji(entry){
   const duration=Math.min(4200,entry.sentAt+boardEmojiLifetime-gameNow());
   if(!emoji||!player||duration<=0)return;
   const {bases}=geometryFor(game);
-  const end=baseCenter(bases[player.socket]);
-  const start=sender?baseCenter(bases[sender.socket]):end;
+  const end=seatAnchor(player,baseCenter(bases[player.socket]));
+  const start=sender?seatAnchor(sender,baseCenter(bases[sender.socket])):end;
   const dx=end[0]-start[0],dy=end[1]-start[1];
   const distance=Math.hypot(dx,dy);
   const flight=distance===0?840:Math.round(980+370*distance);
@@ -2338,7 +2378,7 @@ function showBoardEmoji(entry){
   bubble.dataset.emoji=entry.emoji;
   bubble.dataset.emojiBase=player.socket;
   bubble.setAttribute('role','img');
-  bubble.setAttribute('aria-label',emoji.name+' na base de '+player.name);
+  bubble.setAttribute('aria-label',emoji.name+' perto de '+player.name);
   const place=(key,[x,y])=>{
     bubble.style.setProperty('--emoji-'+key+'-x',(100*x)+'%');
     bubble.style.setProperty('--emoji-'+key+'-y',(100*y)+'%');
@@ -2448,7 +2488,7 @@ function winContent(){
   const leagueChange=nextTier?'<div class="league-change"><img src="'+emblemPath(nextTier)+'" alt=""><strong>'+
     (change.delta>0?'Promoção para ':'Liga atual · ')+nextTier.name+'</strong></div>':'';
   const detail=lastResult?'<p class="personal-result">'+(lastResult.badges.length?'Recorde pessoal · '+lastResult.badges.join(' · '):
-    'Suas capturas · '+lastResult.captures)+'</p>':'';
+    'Suas capturas · '+lastResult.captures)+' · +'+lastResult.earned+' ★</p>':'';
   const reward=detail+(change?'<p>'+modes[room.options.mode][0]+(change.reason==='abandono'?' · Abandono':'')+'<br>'+(change.delta>=0?'+':'')+change.delta+' pts · Total '+formatPoints(change.points)+' pts</p>'+leagueChange:
     kind==='online'?'':'<p>Você recebeu <strong>'+matchReward()+' fichas</strong> e <strong>'+(matchReward()===40?30:10)+' pontos locais</strong>.</p>');
   const entries=[];
@@ -2510,7 +2550,7 @@ function refreshModal(resetScroll=false){
     if(same)arenaStore.refresh();else arenaStore.show();
     return;
   }
-  const types={events:cupHub,cup:cupForm,eventList:cupDirectory,eventScore:cupBoard,records:()=>records(readStats(),modes,recordMode),profile:profileContent,ranked:rankedContent,leagues:leaguesContent,setup:setupContent,online:onlineContent,lobby:lobbyContent,catalog:catalogContent,hand:handContent,players:playersContent,activity:activityContent,emojis:emojisContent,card:cardContent,'card-choice':cardChoiceContent,fortune:fortuneContent,draw:drawContent,rules:rulesContent,ranking:rankingContent,settings:settingsContent,chat:chatContent,duel:duelContent,win:winContent,confirm:confirmContent};
+  const types={season:()=>seasonView(readStats(),wallet,seasonSection),events:cupHub,cup:cupForm,eventList:cupDirectory,eventScore:cupBoard,records:()=>records(readStats(),modes,recordMode),profile:profileContent,ranked:rankedContent,leagues:leaguesContent,setup:setupContent,online:onlineContent,lobby:lobbyContent,catalog:catalogContent,hand:handContent,players:playersContent,activity:activityContent,emojis:emojisContent,card:cardContent,'card-choice':cardChoiceContent,fortune:fortuneContent,draw:drawContent,rules:rulesContent,ranking:rankingContent,settings:settingsContent,chat:chatContent,duel:duelContent,win:winContent,confirm:confirmContent};
   if(!types[modal])return;
   const draft=modal==='chat'?$('chat-form')?.elements.text.value:null;
   const dialog=$('dialog');
@@ -2615,6 +2655,7 @@ document.addEventListener('click',e=>{
   }
   const {open:name,option,value,card,origin,pawn,action,mode}=button.dataset;
   if(name){
+    if(name==='season')viewPath(button.id==='month-button'?'season':'daily');
     if(name==='catalog'){catalogMode='all';deckTab='all';}
     if(name==='rules')bookOverview=screen==='home';
     if(name==='rules'&&screen==='match'){
@@ -2691,6 +2732,21 @@ document.addEventListener('click',e=>{
       const rival=game.players[Number(action.slice(12))];
       if(rival)useSelectedCard('comet',{player:rival.id});
     }
+    return;
+  }
+  if(action==='path-prizes'){viewPath('season');drill('season',button);return;}
+  if(action.startsWith('path-')){
+    viewPath(action.slice(5));refreshModal(true);
+    $('dialog-body').querySelector('[data-action="'+action+'"]')?.focus({preventScroll:true});return;
+  }
+  if(action.startsWith('claim-')&&modal==='season'){receiveReward(button);return;}
+  if(action.startsWith('wear-')||action.startsWith('burst-')){
+    const stats=readStats(),id=action.slice(action.indexOf('-')+1);
+    if(action.startsWith('burst-')&&Object.hasOwn(captureStyles,id))stats.captureStyle=id;
+    else if(id==='none'||progress(stats).medals.some(t=>t.id===id&&t.ready))stats.equippedTitle=id;
+    else return;
+    keep(recordKey,stats);homeJourney(stats,wallet);refreshModal();
+    message(action.startsWith('burst-')?'Efeito escolhido':id==='none'?'Título removido':'Título equipado');
     return;
   }
   if(action.startsWith('draw-pick-')){if(localActor())take({type:'draw-pick',index:Number(action.slice(10))});return;}
@@ -2956,7 +3012,8 @@ const communityUI=club($('rivals-menu'),{
     switch(action){
       case 'back':backPanel();break;
       case 'setup':open('setup');break;
-      case 'my-profile':drill('profile',link);break;
+      case 'my-profile':profileSection='summary';drill('profile',link);break;
+      case 'season':viewPath('season');drill('season',link);break;
       case 'go':open(value);break;
       case 'leagues':drill('leagues',link);break;
       case 'lobby':open('lobby');break;
@@ -2989,6 +3046,22 @@ const communityUI=club($('rivals-menu'),{
   }
 });
 communityUI.presence();
+recordPeak();
+let displayDay=calendar().day;
+function refreshClock(){
+  if(document.hidden)return;
+  const now=calendar();
+  if(now.day!==displayDay){
+    displayDay=now.day;homeJourney(readStats(),wallet);
+    if(modal==='season')refreshModal();
+  }
+  const timer=document.querySelector('[data-season-time]');
+  if(timer)timer.textContent=remaining(now.end);
+  const chip=$('rivals-menu').shadowRoot?.querySelector('.rank-season .countdown');
+  if(chip)chip.textContent=seasonLabel();
+}
+setInterval(refreshClock,30000);
+document.addEventListener('visibilitychange',refreshClock);
 
 
 render();
@@ -2998,7 +3071,7 @@ const query=new URLSearchParams(location.search);
 const openTournament=query.has('torneio')||query.has('eventos');
 const openOnline=!localOnly&&query.has('online');
 const openSetup=query.has('nova-partida');
-const menuLinks=new Map([...(localOnly?[]:[['amigos','friends'],['ranqueada','ranked'],['online','online']]),['torneio','events'],['cartas','catalog'],['regras','rules'],['perfil','profile'],['recordes','records'],
+const menuLinks=new Map([...(localOnly?[]:[['amigos','friends'],['ranqueada','ranked'],['online','online']]),['torneio','events'],['cartas','catalog'],['regras','rules'],['perfil','profile'],['temporada','season'],['missoes','season'],['recordes','records'],
   ['ajustes','settings'],['divisoes','leagues'],['ranking','ranking']]);
 const linkedMenu=menuLinks.get(query.get('menu'));
 
@@ -3022,7 +3095,7 @@ else if(!localOnly&&query.has('ranqueada'))open('ranked');
 else{
   const modeParam=new Map([['turbo','turbo'],['classico','classic'],['duplas','duplas'],['rei','king'],['sobrevivencia','survival'],['magnata','tycoon']]).get(query.get('modo'));
   if(query.has('loja'))open('shop');
-  else if(linkedMenu){bookOverview=linkedMenu==='rules';open(linkedMenu);}
+  else if(linkedMenu){bookOverview=linkedMenu==='rules';if(linkedMenu==='season')viewPath(query.get('menu')==='temporada'?'season':'daily');open(linkedMenu);}
   else if(openTournament)open('events');
   else if(openOnline)open('online');
   else if(openSetup)open('setup');

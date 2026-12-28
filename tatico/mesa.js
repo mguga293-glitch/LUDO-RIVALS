@@ -32,7 +32,7 @@ function playerBars(game,active,avatar,esc){
     const progress=p.withdrawn||score?'<span class="placar-valor">'+esc(status)+'</span>':
       '<span class="andamento" aria-hidden="true">'+bars+'</span>';
     return '<button type="button" class="competidor '+p.color+(turn?' vez':'')+(i===row.length-1?' direita':'')+
-      '" style="grid-column:'+(i+1)+'" data-open="players" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+
+      '" style="grid-column:'+(i+1)+'" data-socket="'+p.socket+'" data-open="players" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+
       avatar(p)+'<span class="info"><b class="'+(name.startsWith('Jogador ')?'local':name.length>=8?'longo':'')+'">'+esc(name)+'</b>'+progress+'</span></button>';
   };
   seatsFor(game).forEach((side,i)=>{

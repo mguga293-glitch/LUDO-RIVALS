@@ -1,9 +1,11 @@
+import {personalGap} from './progression.js';
+import {seasonLabel} from './journey.js';
 import {rankProgress} from './ranks.js';
 import {items,rankRules,localPoints} from './cosmetics.js';
 import {cups} from './events.js';
 export function club(host,api){
  const root=host.attachShadow({mode:'open'});
- root.innerHTML='<link rel="stylesheet" href="./club.css?v=139"><link rel="stylesheet" href="./dock.css?v=139"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" class="rivals-dock" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
+ root.innerHTML='<link rel="stylesheet" href="./club.css?v=140"><link rel="stylesheet" href="./dock.css?v=140"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" class="rivals-dock" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
  const $=q=>root.querySelector(q),app=$('#app'),topbar=$('#top'),screenBox=$('#screen'),nav=$('#nav'),pop=$('#pop');
 const clean=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const art=n=>`<i aria-hidden="true" class="arena-icon ico-${n}"></i>`;
@@ -59,6 +61,9 @@ function render(reset=false){
  if(!page||host.hidden)return;
  const s=api.state(),y=reset?0:$('.scroll')?.scrollTop||0;
  const focused=root.activeElement?.dataset.do;
+ if(reset&&app.dataset.page&&app.dataset.page!==(styles[page]||page)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   screenBox.animate([{opacity:.45,translate:'10px 0'},{opacity:1,translate:'0 0'}],{duration:175,easing:'ease-out'});
+ }
  app.dataset.page=styles[page]||page;
  const title=sections[page][0];
  topbar.innerHTML=btn('back',svg('back'),'square blue','Voltar')+
@@ -109,12 +114,12 @@ function localRows(s){
   return {mine,name:p.nome,position:i+1,points:localPoints(p),wins:p.vitórias,played:p.partidas,photo:mine?s.photo:null};
  });
 }
-function standing(p,index,pin=false){
- return btn('profile:'+index,`<span class="pos">${p.position}º</span>${avatar(p)}<span class="names"><strong>${person(p)}</strong><small>${scope===2?p.wins+' vitória(s)':rankProgress(p.points).tier.name}</small></span><span class="score">${scope===2?art(3):badge(p.points)}${nf(p.points)}</span>`,'standing '+(pin||p.mine?'mine':''));
+function standing(p,index){
+ return btn('profile:'+index,`<span class="pos">${p.position}º</span>${avatar(p)}<span class="names"><strong>${person(p)}</strong><small>${rankProgress(p.points+(scope===2?rankRules.start:0)).tier.name}</small></span><span class="score">${scope===2?art(3):badge(p.points)}${nf(p.points)}</span>`,'standing '+(p.mine?'mine':''));
 }
 // O ranking e o fim de partida usam as mesmas molduras, a coroa e as barras.
-function winnerContent(i,portrait,name,score=''){
- return `<div class="winner">${i===0?art(13):''}${portrait}</div><strong>${name}</strong><div class="step"><b>${i+1}º</b>${score?'<span>'+score+'</span>':''}</div>`;
+function winnerContent(i,portrait,name,score='',tier=''){
+ return `<div class="winner">${i===0?art(13):''}${portrait}</div><strong>${name}</strong>${tier?`<small class="podium-tier">${tier}</small>`:""}<div class="step"><b>${i+1}º</b>${score?'<span>'+score+'</span>':''}</div>`;
 }
 function matchPodium(entries,headline){
  const slots=[1,0,2].map(i=>{
@@ -132,7 +137,7 @@ function mountPodium(box){
  const template=box?.querySelector('template');
  if(!template)return;
  const view=box.attachShadow({mode:'open'});
- view.append(root.querySelector('link[rel=stylesheet]').cloneNode(),template.content);
+ view.append(...[...root.querySelectorAll('link[rel=stylesheet]')].map(link=>link.cloneNode()),template.content);
  template.remove();
 }
 
@@ -140,20 +145,30 @@ function winners(rows){
  return `<div class="winners">${stars}${[1,0,2].map(i=>{
  const p=rows[i];
  const portrait=p?avatar(p):'<i class="avatar empty-avatar">'+art(i===0?3:14)+'</i>';
- const content=winnerContent(i,portrait,p?person(p):'Livre',!p?'—':(scope===2?art(3):badge(p.points))+nf(p.points));
+ const content=winnerContent(i,portrait,p?person(p):'Livre',!p?'—':badge(p.points+(scope===2?rankRules.start:0))+nf(p.points),p?rankProgress(p.points+(scope===2?rankRules.start:0)).tier.name:'');
  return p?btn('profile:'+i,content,'win w'+i):`<div class="win w${i}">${content}</div>`;
  }).join('')}</div>`;
+}
+function positionBar(rows,self){
+ if(!self?.position)return '';
+ const gap=personalGap(rows,self,scope===2?null:rank?.aheadPoints);
+ const target=gap?.cutoff?'entrar no top '+gap.target:'o '+gap?.target+'º lugar';
+ const hint=!gap?'Sua classificação':gap.leader?'Você está na liderança!':
+   (gap.points===1?'Falta 1 pt':'Faltam '+nf(gap.points)+' pts')+' para '+target;
+ return `<div class="pin personal-pin">${btn('profile:self',avatar(self)+
+  `<span><b>Você em ${nf(self.position)}º</b><small>${hint}</small></span><strong>${nf(self.points)} pts</strong>`,'my-position')}</div>`;
 }
 function ranking(s){
  const local=scope===2,rows=local?localRows(s):rank?.rows||[],self=local?rows.find(p=>p.mine):rank?.personal;
  const empty=local?'Conclua uma partida local para aparecer aqui.':scope===1?'Você e seus amigos aparecerão aqui após jogarem uma ranqueada neste modo.':'A primeira vitória pode ser sua. Jogue uma ranqueada para entrar na lista.';
  return (s.offline?'':tabs(['Global','Amigos','Local'],scope,'scope'))+
  `<div class="rank-scroll scroll" tabindex="0">${local?'<h2 class="local-label">Neste dispositivo</h2>':pick()}
+ ${btn('season',art(18)+'<b>Temporada</b><span class="countdown">'+seasonLabel()+'</span>'+svg('right'),'rank-season')}
  ${winners(rows)}${rankLoading?notice('Buscando pontuações…'):rankError?notice(rankError)+action('reload-rank','Tentar novamente','blue'):
  rows.length?`<div class="list-heading"><h2>${local?'Classificação local':scope===1?'Entre amigos':'Melhores jogadores'}</h2><small>Pontos</small></div><div class="rows">${rows.slice(3).map((p,j)=>standing(p,j+3)).join('')}</div>`+
  (rows.length<=3?notice(local?'10 pontos por partida e 20 extras por vitória.':'Toque em um jogador para ver o perfil.'):''):
  `<div class="empty">${notice(empty)}${local?action('setup','Nova partida','gold',art(6)):scope===1?action('go:friends','Adicionar amigos','blue',art('friends')):mode==='legacy'?'':action('rank-play','Jogar ranqueada','gold',art(8))}</div>`}
- </div>${self?.position>3?'<div class="pin">'+standing(self,'self',true)+'</div>':''}`;
+ </div>${positionBar(rows,self)}`;
 }
 function rankProfile(index){
  const rows=scope===2?localRows(api.state()):rank?.rows||[];
