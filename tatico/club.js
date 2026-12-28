@@ -5,7 +5,7 @@ import {items,rankRules,localPoints} from './cosmetics.js';
 import {cups} from './events.js';
 export function club(host,api){
  const root=host.attachShadow({mode:'open'});
- root.innerHTML='<link rel="stylesheet" href="./club.css?v=141"><link rel="stylesheet" href="./borders.css?v=141"><link rel="stylesheet" href="./dock.css?v=141"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" class="rivals-dock" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
+ root.innerHTML='<link rel="stylesheet" href="./club.css?v=142"><link rel="stylesheet" href="./borders.css?v=142"><link rel="stylesheet" href="./dock.css?v=142"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" class="rivals-dock" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
  const $=q=>root.querySelector(q),app=$('#app'),topbar=$('#top'),screenBox=$('#screen'),nav=$('#nav'),pop=$('#pop');
 const clean=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const art=n=>`<i aria-hidden="true" class="arena-icon ico-${n}"></i>`;
