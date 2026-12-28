@@ -19,9 +19,11 @@ function titleTask(t,data,season=false){
     `<b class="path-count">${Math.min(t.n,t.goal)}/${t.goal}</b>`;
  return task(t.icon,t.title,`<small>${caption}</small>`+(t.ready?'':gauge(t.n,t.goal,t.hint)),action,worn?'chosen':'');
 }
-export function seasonView(data,wallet,view){
- const {season,stars,prizes,today}=progress(data);
- const daily=view==='daily',next=milestones.find(v=>v>stars);
+export function missionsView(data,wallet){
+ const {today}=progress(data);
+ const count=dailyGoals.filter(g=>today[g.id]>=g.goal).length;
+ const coins=dailyGoals.filter(g=>wallet.claims?.day===today.day&&wallet.claims[g.id]).reduce((sum,g)=>sum+g.coins,0);
+ const reset=Date.parse(today.day+'T00:00:00-03:00')+86400000;
  const tasks=dailyGoals.map(g=>{
    const n=today[g.id],claimed=wallet.claims?.day===today.day&&wallet.claims[g.id],ready=n>=g.goal;
    const action=claimed?'<b class="path-count claimed">Recebido</b>':ready?
@@ -29,16 +31,28 @@ export function seasonView(data,wallet,view){
     `<b class="path-count">${n}/${g.goal}</b>`;
    return task(g.icon,g.label,`<small>${badge(5)} +${g.coins} fichas</small>`+gauge(n,g.goal,g.label),action,ready&&!claimed?'ready':'');
  }).join('');
+ return `<div class="identity-content path-screen daily-screen">
+  <div class="path-banner">${badge(23)}<div><small>Desafios de hoje</small><strong>${count} de ${dailyGoals.length}</strong>
+    <span>Renova em <b data-daily-time>${remaining(reset)}</b></span></div>
+    <div class="star-count">${badge(5)}<b>${coins}</b><small>de 45 fichas</small></div>
+    ${gauge(count,dailyGoals.length,'Missões concluídas')}
+  </div>
+  <div class="path-list">${tasks}</div>
+  <p class="path-note">Conclua as partidas e receba suas fichas antes da meia-noite, no horário de Brasília.</p>
+ </div>`;
+}
+export function seasonView(data){
+ const {season,stars,prizes}=progress(data);
+ const next=milestones.find(v=>v>stars);
  return `<div class="identity-content path-screen">
    <div class="path-banner">${badge(13)}<div><small>${season.name}</small><strong>${season.motif}</strong>
     <span>Termina em <b data-season-time>${remaining(season.end)}</b></span></div>
     <div class="star-count">${badge(14)}<b>${stars}</b><small>estrelas</small></div>
     ${gauge(stars,16,'Estrelas da temporada')}<p>${next?'Faltam '+(next-stars)+' para o próximo título':'Todos os títulos conquistados!'}</p>
    </div>
-   ${tabs([['daily','Missões'],['season','Temporada']],view)}
-   <div class="path-list">${daily?tasks:prizes.map(p=>titleTask(p,data,true)).join('')}</div>
-   <p class="path-note">${daily?'Receba suas fichas até meia-noite, no horário de Brasília. Só contam partidas concluídas.':'Ganhe uma estrela por partida concluída, outra por vencer e mais uma por fazer ao menos uma captura. Os títulos são permanentes.'}</p>
-   <p class="path-note subtle">Progresso pessoal neste aparelho. A temporada não altera as patentes.</p>
+       <div class="path-list">${prizes.map(p=>titleTask(p,data,true)).join('')}</div>
+    <p class="path-note">Ganhe uma estrela ao concluir uma partida, outra por vencer e mais uma por fazer ao menos uma captura.</p>
+    <p class="path-note subtle">Os títulos ficam neste aparelho mesmo depois da temporada. Sua patente permanece.</p>
  </div>`;
 }
 function career(data,modes){

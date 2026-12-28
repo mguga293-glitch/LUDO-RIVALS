@@ -1,5 +1,6 @@
+import {previewEffect,emit} from './pawn-fx.js';
 import {recordJourney,progress,calendar,remaining,dailyReward,peakRating} from './progression.js';
-import {profileView,seasonView,homeJourney,captureStyles,seasonLabel} from './journey.js';
+import {profileView,missionsView,seasonView,homeJourney,captureStyles,seasonLabel} from './journey.js';
 import {announceCard,seatAnchor} from './flair.js';
 import {renderTable} from './mesa.js';
 import {club} from './club.js';
@@ -16,7 +17,7 @@ import {checkpoint,restore,saveKey} from './checkpoint.js';
 import {partner,cooperation,signals,fortress} from './game.js';
 import {actorFor,boardEmojiLifetime,geometryFor,CARD,CARDS,canCard,canDiscard,cardInfo,colorsForCount,createGame,current,currentBoardLayout,currentRulesVersion,drawTiming,EMOJI_GROUPS,EMOJIS,followsRegulation,getColor,handLimit,houseShielded,houseShieldRounds,maxProgress,mirrorRounds,movable,pawnEffectTiming,pawnTiming,perform,positionOf,REACTIONS,referenceRules,standing,starterCards,targetsFor,tileRole,timedAction} from './game.js';
 import {icons,paintEstate,paintBoard,paintPawn,preloadBoardArt} from './art.js';
-import {appearance,categories,defaults,items as shopItems,localPoints,rankRules} from './cosmetics.js';
+import {unlocks,wear,appearance,categories,defaults,items as shopItems,localPoints,rankRules} from './cosmetics.js';
 import {animateBoard,animatePopup,canAnimate,diceDuration,nativePopupExit,reducedMotion,stopPopupMotion} from './motion.js';
 import {emblemPath,rankProgress,rankTiers,rankedModes,rankedPreset,isRankMode} from './ranks.js';
 import {webOnlineServer,webLocalOnly} from './hosting.js';
@@ -25,9 +26,10 @@ const localOnly=webLocalOnly || location.protocol==='file:' || document.document
 const $=id=>document.getElementById(id);
 const orientationNotice=$('orientation-notice');
 const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer: coarse) and (hover: none)');
-const icon=id=>'<span data-icon="'+id+'" aria-hidden="true"></span>';
+const appBadges={dice:6,chat:21,ranked:8,trophy:3,cards:1,gift:23,shield:25,people:11,book:12,coin:5};
+const icon=id=>Object.hasOwn(appBadges,id)?impactIcon(appBadges[id]):'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=140';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=141';
 const cardBack=cardArt({artwork:'verso'});
 const backImage='<img src="'+cardBack+'" alt="" width="525" height="815" draggable="false">';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';
@@ -56,25 +58,26 @@ function volume(value){
 }
 const recordKey='ludo-historico-v111-'+settings.profile;
 const readStats=()=>stored(recordKey,{modes:{},recent:[]});
-let recordMode='all',lastResult=null,profileSection='summary',seasonSection='daily';
+let recordMode='all',lastResult=null,profileSection='summary';
 function viewPath(id){
   const stats=readStats();
   if(id==='titles')stats.seenTitles=progress(stats).medals.filter(t=>t.ready).map(t=>t.id);
   if(id==='season')stats.seenSeason=calendar().id;
   if(id==='titles'||id==='season'){keep(recordKey,stats);homeJourney(stats,wallet);}
-  if(id==='season'||id==='daily')seasonSection=id;
-  else profileSection=id;
+  if(id!=='season')profileSection=id;
 }
-function recordPeak(){
+function recordPeak(scores=rankScores){
   const data=readStats();
-  const peak=peakRating(data,localOnly?{local:leaguePoints()}:rankScores);
-  if(peak&&peak!==data.peak){data.peak=peak;keep(recordKey,data);}
+  const peak=peakRating(data,localOnly?{local:leaguePoints()}:scores);
+  if(peak&&peak!==data.peak){data.peak=peak;keep(recordKey,data);
+    wallet.owned=unlocks(wallet.owned,peak.points);
+    if(modal==='shop')arenaStore.refresh();}
 }
 function receiveReward(button){
   button.disabled=true;
   const {action,day}=button.dataset;
   changeWallet(state=>dailyReward(state,readStats(),day,action.slice(6))).then(value=>{
-    if(modal==='season')refreshModal();
+    if(modal==='daily')refreshModal();
     if(value)message('Você recebeu '+value+' fichas!');
   });
 }
@@ -100,7 +103,7 @@ let screen='home', matchStarted=false;
 function readWallet(fallback=null){
   const saved=stored(walletKey,fallback);
   const unlocked=Array.isArray(saved?.owned)?saved.owned.filter(id=>Object.hasOwn(shopItems,id)):[];
-  const owned=[...new Set([...Object.values(defaults),...unlocked])];
+  const owned=unlocks(unlocked,readStats().peak?.points);
   const coins=Number.isSafeInteger(saved?.coins)&&saved.coins>=0?saved.coins:120;
   const equipped=appearance(saved?.equipped??{frames:saved?.frame});
   for(const [category,item] of Object.entries(equipped))if(!owned.includes(item))equipped[category]=defaults[category];
@@ -265,10 +268,10 @@ function playerLooks(player){
 }
 function avatar(player,look){
   const color=getColor(player.color);
-  const equipped=look??player.looks??playerLooks(player);
+  const equipped=look??(player.looks?appearance(player.looks):playerLooks(player));
   const isHuman=player.id===localProfilePlayer()?.id||!!player.looks||!!look||kind==='online'&&!!room?.members.some(m=>m.id===player.id);
   const extraAvatars={orange:'./assets/avatar-robot.webp',purple:'./assets/avatar-owl.webp'};
-  const asset=isHuman?shopItems[equipped.photos].asset:extraAvatars[player.color]??art(color.avatar);
+  const asset=isHuman?(equipped.photos==='default-photo'?'./assets/avatar-adventurer.webp':shopItems[equipped.photos].asset):extraAvatars[player.color]??art(color.avatar);
   return '<span class="avatar" data-frame="'+equipped.frames+'" style="--avatar-bg:'+color.light+';--avatar-border:'+color.ink+'"><img src="'+asset+'" alt=""></span>';
 }
 let lobbyNotice;
@@ -398,6 +401,12 @@ function paintPieces(locked,recordPositions){
       const canvas=document.createElement('canvas');
       canvas.setAttribute('aria-hidden','true');
       piece.append(canvas);
+      canvas.addEventListener('animationiteration',e=>{
+        if(e.animationName==='celebrate-center'&&piece.dataset.effect!=='no-effect'&&canAnimate()
+           &&piece.classList.contains('celebrating')&&screen==='match'&&!game?.winner){
+          emit(piece,68,345,'step');
+        }
+      });
       for(const [className,file] of [
         ['pawn-ice pawn-ice-back','gelo-fundo'],
         ['pawn-ice pawn-ice-front','gelo-frente'],
@@ -424,7 +433,6 @@ function paintPieces(locked,recordPositions){
       paintPawn(piece.firstElementChild,getColor(player.color),look.pawns);
       piece.dataset.skin=look.pawns;piece.dataset.team=player.color;
     }
-    const moved=piece.dataset.position!==undefined&&piece.dataset.position!==String(pawn.pos);
     piece.dataset.position=pawn.pos;
     piece.dataset.effect=look.effects;
     const legal=(player.id===p.id&&valid.has(index))||targets.some(t=>t.player===player.id&&t.index===index);
@@ -450,11 +458,6 @@ function paintPieces(locked,recordPositions){
     }
     piece.classList.toggle('small',game.board==='hex');
     piece.classList.toggle('legal',legal);
-    if(moved&&look.effects!=='no-effect'&&(look.effects!=='victory-stars'||arrived)){
-      piece.classList.remove('fx-motion');
-      void piece.offsetWidth;
-      piece.classList.add('fx-motion');
-    }
     piece.style.left=(point[0]*100)+'%';
     piece.style.top=(point[1]*100)+'%';
     piece.style.setProperty('--piece-depth',Math.round((y+offY)*1000));
@@ -1040,6 +1043,7 @@ function receiveOnline(msg,data,quiet){
       const points=msg.records[id]?.pontos;
       if(validPoints(points))rankScores[id]=points;
     }
+    recordPeak(Object.fromEntries(Object.keys(rankedModes).map(id=>[id,msg.records[id]?.peak])));
     hasLegacy=msg.hasLegacy;
     legacyRecord=msg.legacy;
     rankSynced=true;
@@ -1123,7 +1127,7 @@ function send(data,quiet=false){
   }).catch(()=>{});
 }
 
-const dialogs={season:'Temporada',friends:'Amigos',events:'Torneio',cup:'Criar torneio',eventList:'Torneios abertos',eventScore:'Placar',records:'Meus recordes',shop:'Loja',profile:'Meu perfil',ranked:'Ranqueada',leagues:'Divisões',setup:'Nova partida',online:'Online',lobby:'Sala de espera',catalog:'Catálogo de cartas',hand:'Suas cartas',players:'Jogadores',activity:'Atividades',emojis:'Emojis da mesa',card:'Carta',draw:'Casa Estrela',fortune:'Sorte ou Azar',rules:'Livro de regras',ranking:'Ranking',settings:'Configurações',chat:'Chat da mesa',duel:'Duelo',win:'Classificação final',confirm:'Sair da sala'};
+const dialogs={daily:'Missões',season:'Temporada',friends:'Amigos',events:'Torneio',cup:'Criar torneio',eventList:'Torneios abertos',eventScore:'Placar',records:'Meus recordes',shop:'Loja',profile:'Meu perfil',ranked:'Ranqueada',leagues:'Divisões',setup:'Nova partida',online:'Online',lobby:'Sala de espera',catalog:'Catálogo de cartas',hand:'Suas cartas',players:'Jogadores',activity:'Atividades',emojis:'Emojis da mesa',card:'Carta',draw:'Casa Estrela',fortune:'Sorte ou Azar',rules:'Livro de regras',ranking:'Ranking',settings:'Configurações',chat:'Chat da mesa',duel:'Duelo',win:'Classificação final',confirm:'Sair da sala'};
 function syncDocks(){
   const panel=modal==='card'?selectedCard?.origin??modal:modal;
   const buttons=[...document.querySelectorAll('.lobby-dock button')];
@@ -1459,31 +1463,34 @@ function confirmContent(){
     btn(playing?'Continuar jogando':'Ficar na sala','confirm-keep','identity-primary','check',onlineBusy)+
     btn(leaveLabel,'confirm-leave','identity-exit','',onlineBusy)+'</div>';
 }
+const actionBadges={'show-home':2,'cup-home':9,'cup-list':9,'hand-back':1,'catalog-back':1,'card-discard':1,
+ 'catalog-open':1,'read-cards':1,'rank-stop':28,'back-ranked':8,'rank-list':3,'rank-play':8,'open-leagues':8,'show-match':6,'back-setup':6,
+ 'rank-search':8,'chat-open':21,'room-invite':11,'lobby-start':6,'lobby-open':7,'local-board':3,
+ 'confirm-leave':28,'confirm-keep':6,'rank-forfeit':28,'leave':28,'records':30,'profile-shop':0,'copy-code':30,
+ 'mode-cards':1,'mode-help':12,'share':6,'gift':1,'cover':25,'signal':21};
 function btn(text,action,tone='',symbol='',disabled=false){
   return '<button type="button" data-action="'+action+'" class="btn '+tone+'"'+(disabled?' disabled':'')+'>'+
-    (action==='setup-start'&&symbol==='arrow'?impactIcon(6):symbol?icon(symbol):'')+esc(text)+'</button>';
+    (action==='setup-start'&&symbol==='arrow'?impactIcon(6):Object.hasOwn(actionBadges,action)?impactIcon(actionBadges[action]):symbol?icon(symbol):'')+esc(text)+'</button>';
 }
-const setupIcons={kind:{bots:'bot',local:'local',online:'globe'}};
+const seatIcon={bots:10,local:11,online:7};
 function popupImage(id,style){
   return '<img class="'+style+'" src="./assets/popup-'+id+'.webp" alt="">';
 }
 function setupChoice(key,title,values){
-  const columns=values.length;
-  const buttons=values.map(([id,label])=>{
-    const active=setup[key]===id;
-    const picture=setupIcons[key]?.[id];
-    const artwork=key==='color'?'<canvas class="setup-icon" data-pawn-color="'+id+'" aria-hidden="true"></canvas>':
-      picture?impactIcon({bot:10,local:11,globe:7}[picture]):'';
-    return '<button type="button" data-option="'+key+'" data-value="'+id+'" class="option setup-option'+
-      (active?' selected':'')+'" aria-pressed="'+active+'"'+(key==='color'?' title="'+esc(label)+'"':'')+'>'+
-      artwork+'<span class="choice-name">'+esc(label)+'</span>'+
-      (active?'<span class="setup-check" aria-hidden="true"></span>':'')+'</button>';
-  }).join('');
-  const hint=key==='count'?popupImage(setup.board,'auto-board')+(setup.board==='hex'?'Estrela':'Tradicional'):
-    key==='color'?getColor(setup.color).name:'';
-  return '<fieldset class="setup-group setup-'+key+'" data-choices="'+columns+'"><legend>'+title+
-    (hint?'<span class="field-value" aria-live="polite">'+hint+'</span>':'')+'</legend>'+
-    '<div class="setup-options" style="--setup-columns:'+columns+'">'+buttons+'</div></fieldset>';
+ const buttons=values.map(([id,label])=>{
+   const active=setup[key]===id;
+   let art='';
+   if(key==='color')art='<canvas class="setup-icon" data-pawn-color="'+id+'" aria-hidden="true"></canvas>';
+   if(key==='kind')art=impactIcon(seatIcon[id]);
+   if(key==='target')art=setup.mode==='king'?impactIcon(13):'<img src="./assets/icons/heart.svg" alt="">';
+   const caption=key==='color'?'':'<span>'+esc(label)+'</span>';
+   return '<button type="button" data-option="'+key+'" data-value="'+id+'" aria-label="'+esc(label)+'" aria-pressed="'+active+'">'+art+caption+'</button>';
+ }).join('');
+ const hint=key==='count'?popupImage(setup.board,'auto-board')+(setup.board==='hex'?'Estrela':'Tradicional'):
+   key==='color'?getColor(setup.color).name:'';
+ return '<section class="pick pick-'+key+'" role="group" aria-label="'+title+'"><h4>'+title+
+   (hint?'<span class="field-value" aria-live="polite">'+hint+'</span>':'')+'</h4>'+
+   '<div class="pick-row" style="--columns:'+values.length+'">'+buttons+'</div></section>';
 }
 function normalizeSetup(online){
   const spec=variantOf(setup);
@@ -1503,12 +1510,12 @@ function configFields(){
   const colors=colorsForCount(setup.count);
   const paired=setup.mode==='duplas';
   const ally=paired?colors[(colors.findIndex(c=>c.id===setup.color)+setup.count/2)%setup.count]:null;
-  if(setup.mode==='tycoon')return '<div class="tycoon-setup"><img src="./assets/art-8.webp" alt=""><div><strong>4 jogadores · 50 moedas</strong><span>Comece com 10, compre terrenos e receba aluguéis.</span></div></div>'+
+  if(setup.mode==='tycoon')return '<div class="fortune-rule"><img src="./assets/art-8.webp" alt=""><div><strong>4 jogadores · 50 moedas</strong><span>Comece com 10. Vença ao juntar 50.</span></div></div>'+
     setupChoice('color','Sua cor',colors.map(color=>[color.id,color.name]));
   return (spec?setupChoice('target',spec.label,spec.options.map(n=>[n,String(n)])):'')+
     setupChoice('count',paired?'Equipes':'Jogadores',paired?[[4,'2 × 2'],[6,'2 × 2 × 2']]:Array.from({length:online?3:5},(_,i)=>[i+2,String(i+2)]))+
     setupChoice('color','Sua cor',colors.map(color=>[color.id,color.name]))+
-    (paired?'<p class="setup-tip" role="status">Seu parceiro joga com a cor <b>'+ally.name+'</b>.</p>':'');
+    (paired?'<p class="ally-color" role="status">'+impactIcon(11)+'Seu parceiro <b>'+ally.name+'</b></p>':'');
 }
 function itemPreview(id){
   const item=shopItems[id];
@@ -1517,21 +1524,13 @@ function itemPreview(id){
     return avatar({color:settings.color},equipped);
   }
   if(item.category==='pawns')return '<canvas class="shop-pawn" data-preview-pawn="'+id+'" aria-hidden="true"></canvas>';
+  if(item.category==='effects')return previewEffect(id,wallet.equipped.pawns);
   return item.asset?'<img class="shop-art" src="'+item.asset+'" alt="">':'<i class="arena-icon ico-26" aria-hidden="true"></i>';
 }
 async function selectItem(id){
   const item=shopItems[id];
   if(!item)return;
-  const result=await changeWallet(state=>{
-    if(state.equipped[item.category]===id)return '';
-    if(!state.owned.includes(id)){
-      if(coinBalance(state)<item.price)return 'Saldo insuficiente.';
-      state.owned.push(id);
-      if(!unlimitedCoins)state.coins-=item.price;
-    }
-    state.equipped[item.category]=id;
-    return item.name+' em uso.';
-  });
+  const result=await changeWallet(state=>wear(state,id,unlimitedCoins));
   render();
 
   if(result)message(result);
@@ -1547,7 +1546,7 @@ function profileContent(){
   const stats=[['Partidas',completed,6],['Vitórias',record?.vitórias??0,3],['Pontos',localPoints(record),14]];
   const equipment=Object.entries(categories).map(([category,name])=>{
     const id=wallet.equipped[category];
-    const look=category==='frames'?'<span class="avatar frame-swatch" data-frame="'+id+'"></span>':category==='effects' &&id==='no-effect'?impactIcon(20):itemPreview(id);
+    const look=category==='frames'?'<span class="avatar frame-swatch" data-frame="'+id+'"></span>':itemPreview(id);
     return '<div class="kit-slot"><div>'+look+'</div><span><small>'+name+'</small><strong>'+shopItems[id].name+'</strong></span></div>';
   }).join('');
   const summary=`<section class="player-banner">
@@ -1591,33 +1590,34 @@ window.addEventListener('storage',event=>{
   if(event.key==='ludo-local-ranking'){renderProfile();return;}
   if(event.key===recordKey){
     homeJourney(readStats(),wallet);
-    if(['season','profile'].includes(modal))refreshModal();
+    if(['season','daily','profile'].includes(modal))refreshModal();
     return;
   }
   if(event.key!==walletKey)return;
   wallet=readWallet();
   render();
-  if(['shop','profile','season'].includes(modal))refreshModal();
+  if(['shop','profile','season','daily'].includes(modal))refreshModal();
 });
 
 function setupContent(){
   if(!configuring)return '<div class="identity-content mode-picker mode-shelf"><h3 class="picker-heading">Escolha o modo</h3>'+modeMenu()+'</div>';
   const inRoomMenu=modal==='online';
   const online=inRoomMenu||setup.kind==='online';
-  const gameKinds=[['bots','Contra bots'],['local','Local']];
+  const gameKinds=[['bots','Bots'],['local','Local']];
   if(!localOnly)gameKinds.push(['online','Online']);
   const [name,objective]=modes[setup.mode];
-  const summary='<section class="rival-banner" data-art="'+setup.mode+'">'+modeIcon(setup.mode)+
-    '<div><h3>'+name+'</h3><p>'+objective+'</p><div class="banner-actions">'+
+  const summary='<section class="play-poster" data-art="'+setup.mode+'"><div><h3>'+name+'</h3><p>'+objective+'</p>'+
+    '<div class="mode-tools">'+
     '<button type="button" data-action="mode-help" aria-label="Como jogar '+name+'">'+impactIcon(12)+'Regras</button>'+
     (setup.mode==='classic'?'':'<button type="button" data-action="mode-cards" aria-label="Catálogo de cartas de '+name+'">'+impactIcon(1)+'Cartas</button>')+
-    '</div></div></section>';
+    '</div></div>'+modeIcon(setup.mode)+'</section>';
   const players=inRoomMenu?'':setupChoice('kind','Forma de jogar',gameKinds);
-  const level=!online&&setup.kind==='bots'?setupChoice('level','Nível dos bots',Object.entries(levels).map(([id,[name]])=>[id,name])):'';
-  const tips={easy:'Os bots exploram jogadas e usam menos cartas.',normal:'Os bots priorizam capturas e objetivos.',expert:'Os bots preveem ameaças e protegem os peões.'};
-  const info=online?'Crie a sala e envie o código aos amigos.':setup.kind==='local'?'Passem o aparelho a cada turno.':tips[setup.level];
-  return '<div class="identity-content match-config"><div class="setup-fields">'+summary+players+level+
-    '<p class="setup-tip">'+info+'</p>'+configFields()+'</div></div>'+
+  const level=!online&&setup.kind==='bots'?setupChoice('level','Nível',Object.entries(levels).map(([id,[name]])=>[id,name])):'';
+
+  const info=online?'Compartilhe o código da sala com os amigos.':setup.kind==='local'?'Passem o aparelho a cada turno.':'';
+  return '<div class="identity-content match-config"><div class="loadout" data-kind="'+(online?'online':setup.kind)+'">'+summary+
+    '<div class="session-type">'+players+level+(info?'<p class="how-to">'+info+'</p>':'')+'</div>'+
+    '<div class="session-board">'+configFields()+'</div></div></div>'+
     '<div class="dialog-actions identity-actions'+(inRoomMenu?' online-actions':'')+'">'+
       btn(online?(onlineBusy?'Criando sala…':'Criar sala'):'Começar partida',inRoomMenu?'create':'setup-start',inRoomMenu?'online-create':'identity-primary',online?'plus':'arrow',online&&onlineBusy)+'</div>';
 }
@@ -1829,7 +1829,7 @@ function renderPairBar(pair){
   bar.setAttribute('aria-label','Cooperação com '+ally.name+' · '+color);
   bar.innerHTML=(move?
     shortcut('share','dice',next?'Passe · rodada '+me.shareAt:'Passar dado · '+die,'Passar o dado '+die+' para '+color+(next?' · '+next:'')):
-    shortcut('gift','cards','Presentear','Presentear '+color+' com uma carta')+
+    shortcut('gift','gift','Presentear','Presentear '+color+' com uma carta')+
     shortcut('cover','shield','Proteger','Proteger um peão de '+color))+
     shortcut('signal','chat',game.signaled&&me===game.players[game.turn]?'Enviado':'Recado','Enviar recado para '+color);
   paintMenuIcons(bar);
@@ -1970,7 +1970,7 @@ function playersContent(){
 }
 function activityContent(){
   const rows=[...game.history].reverse().map((event,index)=>{
-    const symbol={dice:6,pawn:26,duel:24,cards:1,shield:25,bolt:20,coin:5,crown:13,trophy:3,star:31}[event.icon];
+    const symbol={dice:6,pawn:26,duel:24,cards:1,gift:23,shield:25,bolt:20,coin:5,crown:13,trophy:3,star:31}[event.icon];
     const artwork=symbol===undefined?icon(event.icon):impactIcon(symbol);
     return '<li><span class="log-badge">'+artwork+'</span><div>'+(index?'':'<strong>Última jogada</strong>')+esc(event.text)+'</div></li>';
   }).join('');
@@ -2550,7 +2550,7 @@ function refreshModal(resetScroll=false){
     if(same)arenaStore.refresh();else arenaStore.show();
     return;
   }
-  const types={season:()=>seasonView(readStats(),wallet,seasonSection),events:cupHub,cup:cupForm,eventList:cupDirectory,eventScore:cupBoard,records:()=>records(readStats(),modes,recordMode),profile:profileContent,ranked:rankedContent,leagues:leaguesContent,setup:setupContent,online:onlineContent,lobby:lobbyContent,catalog:catalogContent,hand:handContent,players:playersContent,activity:activityContent,emojis:emojisContent,card:cardContent,'card-choice':cardChoiceContent,fortune:fortuneContent,draw:drawContent,rules:rulesContent,ranking:rankingContent,settings:settingsContent,chat:chatContent,duel:duelContent,win:winContent,confirm:confirmContent};
+  const types={daily:()=>missionsView(readStats(),wallet),season:()=>seasonView(readStats()),events:cupHub,cup:cupForm,eventList:cupDirectory,eventScore:cupBoard,records:()=>records(readStats(),modes,recordMode),profile:profileContent,ranked:rankedContent,leagues:leaguesContent,setup:setupContent,online:onlineContent,lobby:lobbyContent,catalog:catalogContent,hand:handContent,players:playersContent,activity:activityContent,emojis:emojisContent,card:cardContent,'card-choice':cardChoiceContent,fortune:fortuneContent,draw:drawContent,rules:rulesContent,ranking:rankingContent,settings:settingsContent,chat:chatContent,duel:duelContent,win:winContent,confirm:confirmContent};
   if(!types[modal])return;
   const draft=modal==='chat'?$('chat-form')?.elements.text.value:null;
   const dialog=$('dialog');
@@ -2655,7 +2655,7 @@ document.addEventListener('click',e=>{
   }
   const {open:name,option,value,card,origin,pawn,action,mode}=button.dataset;
   if(name){
-    if(name==='season')viewPath(button.id==='month-button'?'season':'daily');
+    if(name==='season')viewPath('season');
     if(name==='catalog'){catalogMode='all';deckTab='all';}
     if(name==='rules')bookOverview=screen==='home';
     if(name==='rules'&&screen==='match'){
@@ -2739,7 +2739,7 @@ document.addEventListener('click',e=>{
     viewPath(action.slice(5));refreshModal(true);
     $('dialog-body').querySelector('[data-action="'+action+'"]')?.focus({preventScroll:true});return;
   }
-  if(action.startsWith('claim-')&&modal==='season'){receiveReward(button);return;}
+  if(action.startsWith('claim-')&&modal==='daily'){receiveReward(button);return;}
   if(action.startsWith('wear-')||action.startsWith('burst-')){
     const stats=readStats(),id=action.slice(action.indexOf('-')+1);
     if(action.startsWith('burst-')&&Object.hasOwn(captureStyles,id))stats.captureStyle=id;
@@ -3000,7 +3000,7 @@ const communityUI=club($('rivals-menu'),{
   modes,post:postOnline,message,
   state:()=>({offline:localOnly||isNative&&!settings.server,home:screen==='home',room,
     busy:onlineBusy,queue:queueMode,live:liveRanked(),waiting:queueWaiting,rankMode,
-    points:leaguePoints(),rules:rankSettings(rankMode),name:settings.name,photo:wallet.equipped.photos,
+    points:leaguePoints(),rules:rankSettings(rankMode),name:settings.name,photo:wallet.equipped.photos,frame:wallet.equipped.frames,
     legacy:hasLegacy,locals:stored('ludo-local-ranking',{})}),
   notify(n){
     const el=$('friend-count');
@@ -3053,8 +3053,10 @@ function refreshClock(){
   const now=calendar();
   if(now.day!==displayDay){
     displayDay=now.day;homeJourney(readStats(),wallet);
-    if(modal==='season')refreshModal();
+    if(modal==='daily'||modal==='season')refreshModal();
   }
+  const today=document.querySelector('[data-daily-time]');
+  if(today)today.textContent=remaining(Date.parse(now.day+'T00:00:00-03:00')+86400000);
   const timer=document.querySelector('[data-season-time]');
   if(timer)timer.textContent=remaining(now.end);
   const chip=$('rivals-menu').shadowRoot?.querySelector('.rank-season .countdown');
@@ -3071,7 +3073,7 @@ const query=new URLSearchParams(location.search);
 const openTournament=query.has('torneio')||query.has('eventos');
 const openOnline=!localOnly&&query.has('online');
 const openSetup=query.has('nova-partida');
-const menuLinks=new Map([...(localOnly?[]:[['amigos','friends'],['ranqueada','ranked'],['online','online']]),['torneio','events'],['cartas','catalog'],['regras','rules'],['perfil','profile'],['temporada','season'],['missoes','season'],['recordes','records'],
+const menuLinks=new Map([...(localOnly?[]:[['amigos','friends'],['ranqueada','ranked'],['online','online']]),['torneio','events'],['cartas','catalog'],['regras','rules'],['perfil','profile'],['temporada','season'],['missoes','daily'],['recordes','records'],
   ['ajustes','settings'],['divisoes','leagues'],['ranking','ranking']]);
 const linkedMenu=menuLinks.get(query.get('menu'));
 
@@ -3095,7 +3097,7 @@ else if(!localOnly&&query.has('ranqueada'))open('ranked');
 else{
   const modeParam=new Map([['turbo','turbo'],['classico','classic'],['duplas','duplas'],['rei','king'],['sobrevivencia','survival'],['magnata','tycoon']]).get(query.get('modo'));
   if(query.has('loja'))open('shop');
-  else if(linkedMenu){bookOverview=linkedMenu==='rules';if(linkedMenu==='season')viewPath(query.get('menu')==='temporada'?'season':'daily');open(linkedMenu);}
+  else if(linkedMenu){bookOverview=linkedMenu==='rules';if(linkedMenu==='season')viewPath('season');open(linkedMenu);}
   else if(openTournament)open('events');
   else if(openOnline)open('online');
   else if(openSetup)open('setup');

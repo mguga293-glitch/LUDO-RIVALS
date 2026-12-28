@@ -158,7 +158,7 @@ function plan(game,events,sprites,delay){
       for(let pos=from+delta;delta&&pos!==to+delta;pos+=delta){
         const next=pos===to?end:position(pos);
         const at=hop(frames,previous,next,cursor,interval,speed?13:19);
-        landings.push({point:next,color,at,turbo:speed});
+        landings.push({point:next,color,at,turbo:speed,piece:sprite.piece,takeoff:cursor,interval});
         if(speed){
           const angle=Math.atan2(next[1]-previous[1],next[0]-previous[0]);
           turboTrails.push({piece:sprite.piece,at:cursor,interval,angle});
@@ -169,7 +169,7 @@ function plan(game,events,sprites,delay){
       }
     }else if(kind==='start'){
       const touchdown=hop(frames,last.point,end,at,pawnTiming.start,25);
-      landings.push({point:end,color:getColor(player.color).light,at:touchdown});
+      landings.push({point:end,color:getColor(player.color).light,at:touchdown,piece:sprite.piece,takeoff:at,interval:pawnTiming.start});
       cursor+=pawnTiming.start;
       pulses.push({kind,point:end,at:cursor-45});
     }else{
@@ -452,6 +452,7 @@ function animatePayment(layer,game,event,width,height){
   return cleanups;
 }
 
+import {emit} from './pawn-fx.js';
 const burstByMode={classic:'sun',turbo:'nova',duplas:'ice',survival:'ice',king:'nova',tycoon:'sun'};
 export function animateBoard(layer,game,events,sprites,delay,preference='auto'){
   const burst=['ice','sun','nova'].includes(preference)?preference:burstByMode[game.duplas?'duplas':game.mode]||'sun';
@@ -466,9 +467,18 @@ export function animateBoard(layer,game,events,sprites,delay,preference='auto'){
     cleanups.push(animateTrack(sprite,frames,width,height));
   }
   for(const payment of payments)cleanups.push(...animatePayment(layer,game,payment,width,height));
-  for(const landing of landings)cleanups.push(animateLanding(layer,landing));
+  const apply=(piece,at,ms,event)=>{
+    if(!piece.dataset?.effect||piece.dataset.effect==='no-effect'||reducedMotion.matches)return;
+    const clear=emit(piece,at,ms,event);
+    if(clear)cleanups.push(clear);
+  };
+  for(const landing of landings){
+    cleanups.push(animateLanding(layer,landing));
+    apply(landing.piece,landing.takeoff,landing.interval,'step');
+  }
   for(const trail of turboTrails)cleanups.push(animateTurboTrail(trail));
   for(const {kind,piece,at} of pawnEffects){
+    if(kind==='freeze'||kind==='thaw')apply(piece,at,pawnEffectTiming[kind],kind);
     const animations=kind==='freeze'||kind==='thaw'?animateIce(piece,at,kind==='thaw'):
       animateGuard(piece,at,kind);
     cleanups.push(...animations);

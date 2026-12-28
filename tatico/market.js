@@ -2,25 +2,28 @@ import {items, categories} from './cosmetics.js';
 
 const highlights=['ninja','wizard','pirate','robot-pawn'];
 const tabs={featured:'Destaques',pawns:'Peões',photos:'Fotos',frames:'Molduras',effects:'Efeitos'};
-const glyphs={featured:9,pawns:26,photos:22,frames:25,effects:20};
+const glyphs={featured:9,pawns:26,photos:22,frames:'frame',effects:20};
 const single={photos:'Foto',frames:'Moldura',pawns:'Peão',effects:'Efeito'};
 const tones=['violet','aqua','coral','royal','lime','amber'];
-const symbol=n=>'<i class="arena-icon ico-'+n+'" aria-hidden="true"></i>';
+const symbol=n=>n==='frame'?'<i class="arena-icon frame-glyph" aria-hidden="true"></i>':'<i class="arena-icon ico-'+n+'" aria-hidden="true"></i>';
 const coin=symbol(5);
 const earn='Ganhe 20 fichas ao concluir uma partida local ou 40 ao vencer.';
 
 export function initMarket(root,{state,preview,paint,purchase,back,unlimited,pawnColors,currentColor}) {
   let tab='featured', selected='', busy=false, index=0, savedTop=0, returnId='';
-  let initialTab=new URLSearchParams(location.search).get('loja')==='peoes'?'pawns':'featured';
+  let initialTab=new Map([['molduras','frames'],['fotos','photos'],['efeitos','effects'],['peoes','pawns']]).get(new URLSearchParams(location.search).get('loja'))||'featured';
   const productIds=()=>tab==='featured'
     ? [highlights[(index+1)%highlights.length],highlights[(index+2)%highlights.length]]
-    : Object.keys(items).filter(id=>items[id].category===tab);
+    : Object.keys(items).filter(id=>items[id].category===tab)
+      .sort((a,b)=>Number(!!items[b].rank)-Number(!!items[a].rank));
   const type=id=>single[items[id].category];
   const unit=n=>unlimited?'∞':n.toLocaleString('pt-BR');
   const owned=id=>state().owned.includes(id);
   const equipped=id=>state().equipped[items[id].category]===id;
-  const price=id=>equipped(id)?'Em uso':owned(id)?'Equipar':coin+items[id].price;
-  const action=id=>equipped(id)?'Em uso':owned(id)?'Equipar':items[id].price+' fichas';
+  const locked=id=>!!items[id].rank&&!owned(id);
+  const need=id=>items[id].minimum.toLocaleString('pt-BR')+' pts';
+  const price=id=>locked(id)?'<img class="unlock-tier" alt="" src="./assets/league-'+items[id].rank+'.webp?v=107">'+need(id):equipped(id)?'Em uso':owned(id)?'Equipar':coin+items[id].price;
+  const action=id=>locked(id)?'Desbloqueie com '+need(id):equipped(id)?'Em uso':owned(id)?'Equipar':items[id].price+' fichas';
   const tone=(id,j)=>tones[(highlights.includes(id)?highlights.indexOf(id):j+3)%tones.length];
   function palette(){
     return '<div class="market-colors" role="group" aria-label="Ver o peão em outra cor">'+pawnColors.map(c=>
@@ -28,11 +31,11 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited,paw
   }
   function tile(id,j,feature=false){
     const item=items[id],prop=feature?'data-spot':'data-look';
-    return '<button type="button" '+prop+'="'+id+'" aria-label="'+item.name+' · '+type(id)+' · '+action(id)+'" class="market-tile '+(feature?'market-feature ':'')+tone(id,j)+'">'+
+    return '<button type="button" '+prop+'="'+id+'" aria-label="'+item.name+' · '+type(id)+' · '+action(id)+'" data-family="'+item.category+'" class="market-tile '+(feature?'market-feature ':'')+tone(id,j)+'">'+
       (feature?'<span class="market-ribbon">Em destaque</span>':'')+
       '<span class="market-picture">'+preview(id)+'</span>'+
-      '<span class="market-category">'+type(id)+'</span><strong>'+item.name+'</strong>'+
-      '<span class="market-cost '+(equipped(id)?'wear':owned(id)?'equip':'')+'">'+price(id)+'</span></button>';
+      '<span class="market-category">'+(item.rank?'Patente':type(id))+'</span><strong>'+item.name+'</strong>'+
+      '<span class="market-cost '+(locked(id)?'locked':equipped(id)?'wear':owned(id)?'equip':'')+'">'+price(id)+'</span></button>';
   }
   function paging(){
     return '<div class="market-paging" role="group" aria-label="Destaques">'+highlights.map((id,i)=>
@@ -44,6 +47,8 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited,paw
       '<section class="market-slide" aria-label="Peão em destaque">'+tile(highlights[index],index,true)+paging()+'</section>':'')+
       '<div class="market-section"><h3>'+(sample?'Para você':categories[tab])+'</h3>'+
       (sample?'':'<span>'+ids.filter(owned).length+' de '+ids.length+' na coleção</span>')+'</div>'+
+      (tab==='frames'?'<p class="collection-note">As seis primeiras molduras são prêmios de divisão. Ao alcançar a patente em qualquer modo, a moldura é sua para sempre.</p>':
+       tab==='effects'?'<p class="collection-note">Experimente no seu peão. Os efeitos aparecem nos saltos e no gelo, sem mudar as regras da partida.</p>':'')+
       '<div class="market-grid">'+ids.map((id,j)=>tile(id,j)).join('')+'</div>'+
       (unlimited?'':'<p class="market-hint">'+(sample?'Ganhe fichas jogando partidas locais.':earn)+'</p>')+'</div>'+
       '<nav class="market-tabs rivals-dock" aria-label="Seções da loja">'+Object.entries(tabs).map(([id,label])=>
@@ -53,15 +58,19 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited,paw
     if(id==='balance')return '<section class="market-detail"><div class="market-popup aqua">'+
       '<div class="market-view">'+coin+'</div><h3>Suas fichas</h3><p>'+(unlimited?'Você tem fichas ilimitadas.':earn)+'</p>'+
       '<button class="market-buy" data-market-back>Voltar à loja</button></div></section>';
-    const it=items[id],lack=unlimited?0:it.price-state().coins,blocked=!owned(id)&&lack>0;
+    const it=items[id],lack=unlimited?0:it.price-state().coins,blocked=locked(id)||(!owned(id)&&lack>0);
     const remaining=state().coins-it.price;
-    const text=equipped(id)?'Este item já está em uso.':owned(id)?'Já faz parte da sua coleção.':
+    const text=locked(id)?'Alcance '+it.name+' em qualquer modo ('+need(id)+'). A moldura é gratuita e permanente.':
+      it.rank?'Você conquistou esta moldura de divisão.':equipped(id)?'Este item já está em uso.':owned(id)?'Já faz parte da sua coleção.':
       blocked?(lack===1?'Falta 1 ficha.':'Faltam '+lack+' fichas.')+' '+earn:
       unlimited?'Fichas ilimitadas.':('Seu saldo será de '+unit(remaining)+' '+(remaining===1?'ficha.':'fichas.'));
     return '<section class="market-detail"><div class="market-popup '+tone(id,0)+'">'+
       '<span class="market-ribbon">'+type(id)+'</span><div class="market-view">'+preview(id)+'</div>'+
-      (it.category==='pawns'?palette():'')+
-      '<h3>'+it.name+'</h3><p>'+text+'</p>'+
+      (it.category==='pawns'?palette():it.category==='effects'&&id!=='no-effect'?
+        '<div class="fx-switch"><button type="button" data-test="jump" aria-pressed="true">Saltar</button><button type="button" data-test="freeze" aria-pressed="false">Congelar</button></div>':'')+
+      '<h3>'+it.name+'</h3>'+
+      (it.category==='effects'&&id!=='no-effect'?'<p class="effect-usage">Saltos, congelamento e degelo<br>Combina com qualquer peão.</p>':'')+
+      '<p>'+text+'</p>'+
       (equipped(id)||blocked?'':'<button class="market-buy" data-buy="'+id+'">'+(owned(id)?'Equipar':'Comprar e usar '+coin+it.price)+'</button>')+
       '<button class="market-back" data-market-back>'+(equipped(id)||blocked?'Voltar à loja':'Cancelar')+'</button></div></section>';
   }
@@ -113,6 +122,11 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited,paw
     const b=e.target.closest('button');
     if(!b||busy)return;
     const d=b.dataset;
+    if(d.test&&selected){
+      root.querySelector('.fx-demo').classList.toggle('chill',d.test==='freeze');
+      for(const option of root.querySelectorAll('[data-test]'))option.setAttribute('aria-pressed',String(option===b));
+      return;
+    }
     if(d.sample&&items[selected]?.category==='pawns'){
       const canvas=root.querySelector('.market-view [data-preview-pawn]');
       paint(canvas,d.sample);
@@ -131,7 +145,7 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited,paw
       returnId=d.spot?'[data-spot]':d.look?'[data-look="'+id+'"]':'[data-balance]';
       selected=id;draw('#market-title');return;
     }
-    if(d.buy&&d.buy===selected&&Object.hasOwn(items,d.buy)){
+    if(d.buy&&d.buy===selected&&Object.hasOwn(items,d.buy)&&!locked(d.buy)){
       busy=true;b.disabled=true;
       try{await purchase(selected);}finally{busy=false;}
       if(selected===d.buy)leave();

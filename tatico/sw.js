@@ -1,10 +1,13 @@
-const CACHE='ludo-rivals-v140-'+self.registration.scope;
+const CACHE='ludo-rivals-v141-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
   'close','open-door','check','chat','pawn','duel','crown','pause','flag','clock','plus','arrow','star',
   'table-cards','table-players','table-activity','table-emojis','duel-versus','duel-stand'
 ];
 const FILES=[
+  './studio.css','./borders.css','./pawn-fx.js',
+  ...["rank-bronze","rank-silver","rank-gold","rank-platinum","rank-diamond","rank-master","sapphire","ruby","amber","rim-dragon","rim-forest","rim-galaxy","rim-ninja","rim-king","rim-knight","rim-guardian","rim-football","rim-wizard","rim-astro","rim-robot","rim-gem","rim-pirate","rim-speed","rim-tide"].map(id=>'./assets/frames/'+id+'.webp'),
+  ...["ninja","king","knight","guardian","football","wizard","astro","robot","gem","pirate","blue","speed","dragon","tiger","bandit","loti"].map(id=>'./assets/portraits/'+id+'.webp'),
   './club.js','./club.css','./stadium.css','./inicio.css','./mesa.css','./menus.css','./dock.css','./journey.css','./progression.js','./journey.js','./flair.js','./mesa.js',
   './impact.css','./impact.js','./assets/arena/equipe.png','./market.css','./market.js','./assets/arena/arena1.png','./assets/arena/arena2.png','./assets/arena/arena3.png',
   './','./index.html','./tabuleiros.html','./tabuleiros.js','./style.css','./app.js','./events.js','./events.css','./hosting.js','./game.js','./checkpoint.js','./variants.js','./variant-cards.js','./challenges.js','./season-ui.js','./celebrations.js','./season.css','./tactics.js','./assets/icons/heart.svg','./assets/icons/duplas.svg','./art.js','./cosmetics.js','./motion.js','./ranks.js','./manifest.webmanifest',
@@ -31,7 +34,7 @@ const FILES=[
     'congelamento','teletransporte','velocidade-maxima','duelo-mortal','cacador-implacavel','escudo-de-protecao',
     'sorte-ou-azar','jogada-extra','troca-de-posicao','espelho-magico','ordem-real','peao-extra','verso',
     'coroa-blindada','invasao-real','cura','abrigo','investimento','seguro','imposto','arrancada','segunda-chance','tesouro'
-  ].map(name=>'./assets/cartas/'+name+'.webp?v=140'),
+  ].map(name=>'./assets/cartas/'+name+'.webp?v=141'),
   ...Array.from({length:16},(_,i)=>'./assets/art-'+i+'.webp'),
   ...Array.from({length:16},(_,i)=>'./assets/ui-'+i+'.webp')
 ];

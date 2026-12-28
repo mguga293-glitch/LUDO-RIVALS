@@ -1,0 +1,230 @@
+/* Configuração de partida */
+#dialog[data-mode][data-arcade] .identity-content.match-config{padding:0 1.5cqi 1.4cqi;scroll-padding:2cqi}
+#dialog[data-mode] .loadout{
+ --sub:clamp(12px,3.78cqi,18px);--heading-size:clamp(15px,4.65cqi,22px);
+ --high:clamp(37px,min(5.72dvh,11.9cqi),58px);
+ display:flex;flex-direction:column;gap:clamp(10px,1.8dvh,21px);min-height:100%;
+ justify-content:safe center;min-width:0;padding:1.3cqi 0 2.1cqi;text-align:left
+}
+#dialog[data-mode] .loadout>*{
+ flex:none;position:relative;isolation:isolate;min-width:0;display:flex;flex-direction:column;
+ padding:2.4cqi 3cqi 3.1cqi;gap:2cqi;background:linear-gradient(173deg,#ffffff10 0 20%,transparent 20.3%),linear-gradient(#1b55b3,#102e75);
+ box-shadow:0 .82cqi #061039,inset 0 .8cqi #74caff5c;border:var(--line);border-radius:3.2cqi
+}
+#dialog[data-mode] .loadout .play-poster{
+ --hot:#06cafe;--deep:#004cbd;--shade:#0d1d5f;display:grid;grid-template-columns:61% 39%;align-items:center;
+ min-height:clamp(116px,min(19.8dvh,43cqi),210px);gap:0;padding:2.7cqi 0 3.6cqi 3.1cqi;
+ background:linear-gradient(98deg,var(--shade),transparent 78%),
+ repeating-conic-gradient(at 80% 52%,#ffffff24 0deg 9deg,transparent 10deg 21deg),
+ radial-gradient(circle at 80% 52%,white -5%,var(--hot) 24%,var(--deep) 62%);
+ overflow:hidden;box-shadow:0 .9cqi #091337,inset 0 1cqi #fff4,inset 0 -1.25cqi #04103750
+}
+#dialog[data-mode] .play-poster[data-art=classic]{--hot:#ff6160;--deep:#af123d;--shade:#640e47}
+#dialog[data-mode] .play-poster[data-art=duplas]{--hot:#9be62b;--deep:#088056;--shade:#07366a}
+#dialog[data-mode] .play-poster[data-art=king]{--hot:#e481ff;--deep:#8836c8;--shade:#37126f}
+#dialog[data-mode] .play-poster[data-art=survival]{--hot:#09efc1;--deep:#078a74;--shade:#063858}
+#dialog[data-mode] .play-poster[data-art=tycoon]{--hot:#ffdd35;--deep:#eb6500;--shade:#80213a}
+.play-poster::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--dots);opacity:.5;mask-image:linear-gradient(160deg,black,transparent 35%,transparent 74%,black)}
+#dialog[data-mode] .play-poster .mode-glyph{
+ position:absolute;top:50%;translate:0 -50%;right:1.1%;width:min(38%,19dvh);height:auto;
+ filter:drop-shadow(0 1cqi .2cqi #040d355e)
+}
+#dialog[data-mode] .play-poster>div{min-width:0;z-index:1}
+#dialog[data-mode] .loadout :is(h3,h4,button,.field-value){
+ color:#fff;line-height:1.04;font-family:var(--heading);font-weight:700;letter-spacing:0;
+ text-transform:uppercase;paint-order:stroke fill;-webkit-text-stroke:.15em #081332;text-shadow:0 .1em #081332
+}
+#dialog[data-mode] .loadout h3{
+ font-size:min(8.6cqi,4.8dvh);margin:0;width:100%;text-align:left;transform:skew(-5deg);
+ line-height:1.06;white-space:nowrap;overflow:visible;color:#ffed72
+}
+#dialog[data-mode=king] .loadout h3{font-size:min(6.27cqi,4.06dvh)}
+#dialog[data-mode=survival] .loadout h3{font-size:min(6.73cqi,4.25dvh)}
+#dialog[data-mode] .loadout p{
+ font:600 var(--sub)/1.15 var(--menu-font);color:#e5f6ff;-webkit-text-stroke:0;text-shadow:0 .38cqi .1cqi #090f39;text-align:center;
+ margin:0;letter-spacing:normal
+}
+#dialog[data-mode] .loadout .play-poster p{font-size:min(3.92cqi,2.21dvh);margin:1.4cqi 0 2.7cqi;color:white;text-align:left}
+#dialog[data-mode] .loadout button{
+ touch-action:manipulation;min-inline-size:0;position:relative;display:flex;justify-content:center;align-items:center;
+ height:var(--high);margin:0;padding:0 .3cqi .75cqi;gap:1cqi;font-size:4.65cqi;text-transform:none;
+ border:var(--line);border-radius:2.1cqi;
+ background:linear-gradient(171deg,#ffffff13 37%,transparent 38%),linear-gradient(#407fe1 9%,#2255b7 10% 84%,#0b3386 85%);
+ box-shadow:0 .53cqi #071232;transition:filter .13s,scale .13s
+}
+#dialog[data-mode] .mode-tools{display:flex;gap:1.65cqi}
+#dialog[data-mode] .mode-tools button{flex:1;gap:.7cqi;max-width:32cqi;height:clamp(35px,5.15dvh,54px);font-size:4.1cqi;border-radius:1.7cqi;background:var(--blue-face);border-width:2px}
+#dialog[data-mode] .mode-tools .arena-icon{width:6cqi}
+#dialog[data-mode] .loadout button[aria-pressed=true]{
+ background:var(--green-face);box-shadow:inset 0 0 0 .4cqi #e2ff8e,0 .52cqi #081538;z-index:1
+}
+#dialog[data-mode] .loadout button:active{scale:.955;filter:brightness(1.15)}
+#dialog[data-mode] .pick h4{
+ display:flex;align-items:center;justify-content:space-between;font-size:var(--heading-size);
+ line-height:1.1;margin:0 0 1.7cqi;text-align:left;min-height:5.4cqi
+}
+#dialog[data-mode] .pick .field-value{
+ padding:0;display:flex;align-items:center;gap:1cqi;background:none;margin:0;border:0;
+ font:600 var(--sub)/1 var(--menu-font);-webkit-text-stroke:0;color:#d9f4ff;text-transform:none;
+}
+#dialog[data-mode] .field-value .auto-board{width:5.1cqi;height:5.1cqi;object-fit:contain}
+.pick-row{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:1.55cqi}
+#dialog[data-mode] .pick-kind button{
+ height:clamp(57px,min(9.7dvh,20cqi),98px);flex-direction:column;gap:.5cqi;padding:0 0 1.5cqi;font-size:4.4cqi
+}
+#dialog[data-mode] .pick-kind .arena-icon{width:min(10cqi,5.35dvh)}
+#dialog[data-mode] .pick-kind button[aria-pressed=true]::after,
+#dialog[data-mode] .pick-color button[aria-pressed=true]::after{
+ content:"";position:absolute;right:-1.2cqi;top:-1.75cqi;width:6.4cqi;aspect-ratio:1;
+ border-radius:50%;background:#6bdc30 url(./assets/icons/check.webp) center/100% no-repeat;border:2px solid #091332;box-shadow:0 1px #071430
+}
+#dialog[data-mode] .pick-target img,#dialog[data-mode] .pick-target .arena-icon{width:5.8cqi;height:5.8cqi}
+#dialog[data-mode] .pick-level{margin-top:1cqi}
+#dialog[data-mode] .pick-level button{font-size:4.2cqi}
+#dialog[data-mode] .how-to{padding-top:.46cqi}
+#dialog[data-mode] .session-board{gap:3.25cqi}
+#dialog[data-mode] .pick-color button{
+ height:clamp(46px,min(8.55dvh,17.8cqi),90px);
+ background:radial-gradient(ellipse at center,#48aeff,#1558c8 90%);box-shadow:inset 0 .6cqi #ffffff42,inset 0 -1cqi #05185860,0 .53cqi #070e2b
+}
+#dialog[data-mode] .pick-color [aria-pressed=true]{background:var(--yellow-face);box-shadow:inset 0 0 0 .5cqi #fff8ae,0 .55cqi #06123a}
+#dialog[data-mode] .pick-color .setup-icon{display:block;width:100%;height:94%;object-fit:contain;filter:drop-shadow(0 .45cqi #05062380)}
+#dialog[data-mode] .ally-color{display:flex;align-items:center;justify-content:center;gap:1.6cqi}
+#dialog[data-mode] .ally-color b{color:#fff374}
+#dialog[data-mode] .ally-color .arena-icon{width:6cqi}
+#dialog[data-mode] .fortune-rule{display:flex;gap:2cqi;align-items:center}
+.fortune-rule img{width:14cqi}
+.fortune-rule strong,.fortune-rule span{display:block;text-shadow:0 2px #071537}
+.fortune-rule strong{font:700 4.9cqi/1.13 var(--heading);color:#ffe96e}
+.fortune-rule span{font:600 var(--sub)/1.2 var(--menu-font);color:#fff;margin-top:1.1cqi}
+#dialog[data-mode][data-layout] .identity-actions{margin-top:1.5cqi}
+#dialog[data-mode] .loadout[data-kind=online] .session-type:not(:has(.pick)){display:none}
+@media (max-aspect-ratio:1/2) and (min-height:740px){
+ #dialog[data-mode] .pick-row{gap:2cqi}
+ #dialog[data-mode] .session-board{gap:4.7cqi}
+}
+@media (min-aspect-ratio:4/7),(max-height:695px){
+ #dialog[data-mode] .loadout{gap:9px;padding-top:0;--high:clamp(35px,5.9dvh,48px)}
+ #dialog[data-mode] .loadout>*{padding:1.85cqi 2.3cqi 2.45cqi}
+ #dialog[data-mode] .loadout .play-poster{min-height:106px;padding-block:2.1cqi 2.7cqi}
+ #dialog[data-mode] .pick h4{margin-bottom:1.2cqi}
+ #dialog[data-mode] .session-board{gap:2.3cqi}
+ #dialog[data-mode] .loadout .how-to{display:none}
+ #dialog[data-mode] .pick-level h4{display:none}
+}
+#match-screen #pair-bar button>.arena-icon,#team-panel button>.arena-icon{width:min(6cqw,3.75cqh);flex:none;display:inline-block}
+#match-screen #pair-bar [data-quick=signal]>.arena-icon{width:min(6cqw,3.75cqh)}
+#dialog[data-layout] .identity-actions .btn>.arena-icon{display:inline-block;width:1.25em;flex-shrink:0}
+#dialog .daily-screen .path-banner{background:var(--blast),linear-gradient(125deg,#7123ab,#234abc)}
+#dialog .daily-screen .path-banner .star-count{width:21cqi}
+#dialog[data-panel=daily] .path-banner{grid-template-columns:17% 1fr 29%}
+#dialog[data-panel=daily] .path-banner small{font-size:3.6cqi}
+#dialog .daily-screen .path-banner .star-count small{font-size:3.2cqi}
+#dialog .path-screen .path-list{gap:3cqi}
+#dialog .path-screen .path-task{min-height:21cqi}
+#dialog .path-screen{padding-top:2cqi}
+
+/* Loja e partículas de peão */
+#arena-market .frame-glyph{background:url(./assets/frames/sapphire.webp) center/contain no-repeat}
+#arena-market .frame-glyph::before{content:none}
+#arena-market .market-cost.locked{font-size:4.2cqi;background:#102762;gap:1cqi;color:#ffec96}
+.unlock-tier{width:7.6cqi;height:7.6cqi;object-fit:contain}
+#arena-market .collection-note{font:600 3.92cqi/1.2 var(--menu-font);margin:0 0 3.3cqi;background:#082973b8;padding:2.4cqi 3cqi;color:#fff;border-radius:2cqi;text-shadow:0 1px #061544}
+#arena-market .market-tile:is([data-family=frames],[data-family=photos],[data-family=effects]){height:52cqi}
+#arena-market .market-tile:is([data-family=frames],[data-family=photos],[data-family=effects]) .market-category{display:none}
+#arena-market .market-tile:is([data-family=frames],[data-family=photos],[data-family=effects]) .market-picture{inset:3.5% 0 42%}
+#arena-market .market-picture .avatar{width:26.5cqi;height:26.5cqi;border-radius:15%;filter:drop-shadow(0 .85cqi #0d114677)}
+#arena-market .market-view .avatar{border-radius:15%}
+#arena-market .market-tile[data-family=effects] strong{font-size:4.34cqi}
+#arena-market .market-popup .effect-usage{font-size:3.88cqi;color:#fff5ad}
+#arena-market .fx-switch{display:flex;width:100%;gap:1.5cqi}
+#arena-market .fx-switch button{
+ flex:1;background:var(--blue-face);border:2px solid #0b1133;border-radius:2cqi;
+ box-shadow:0 .65cqi #081335;min-height:42px;color:white;font:700 4.5cqi/1 var(--heading);
+ -webkit-text-stroke:.14em #0b1334;paint-order:stroke fill
+}
+#arena-market .fx-switch [aria-pressed=true]{background:var(--green-face)}
+.aura{pointer-events:none;position:absolute;inset:0;z-index:4}
+.aura>svg{position:absolute;width:44%;height:auto;left:28%;top:24%;overflow:visible;filter:drop-shadow(0 0 1px var(--light))}
+.pawn.small .aura>svg{width:53%;left:23.5%}
+.fx-demo{display:grid;place-items:center;height:100%;aspect-ratio:1;position:relative;width:auto;max-width:100%}
+.fx-model{width:73%;aspect-ratio:1;position:relative;display:block}
+.fx-model::before{content:"";position:absolute;inset:80% 12% 4%;border-radius:50%;background:#10143d60}
+.fx-demo .fx-model canvas.shop-pawn{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:contain;filter:drop-shadow(0 2px #06132a80)}
+.fx-ice{position:absolute;inset:-1% -4%;z-index:2;opacity:0;background:url(./assets/efeitos/gelo-frente.webp) center bottom/contain no-repeat}
+.fx-demo.chill .fx-ice{opacity:1}
+.fx-model .aura>svg{width:32%;top:25%;left:34%;transform:translate(var(--x),var(--y)) rotate(var(--turn));filter:drop-shadow(0 0 3px var(--tone))}
+.aura svg:nth-child(1){--x:-161%;--y:-58%;--turn:-19deg}
+.aura svg:nth-child(2){--x:161%;--y:-75%;--turn:22deg}
+.aura svg:nth-child(3){--x:-152%;--y:82%;--turn:23deg}
+.aura svg:nth-child(4){--x:152%;--y:101%;--turn:-16deg}
+#dialog[data-panel=profile] .kit-slot .fx-demo{width:90%;height:auto}
+#arena-market .market-view:has(.fx-demo),#arena-market .market-picture:has(.fx-demo){grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#arena-market .market-view:has(.fx-demo){height:clamp(118px,22dvh,48cqi)}
+@keyframes shop-hop{0%,52%,100%{translate:0 0}26%{translate:0 -18%}46%{scale:1.08 .94}}
+@keyframes shop-ice{0%,100%,95%{opacity:0;scale:.55}18%,84%{opacity:1;scale:1}}
+@keyframes shop-twinkle{0%,89%,100%{opacity:.55;scale:.56}30%,58%{opacity:1;scale:1}0%{translate:0 30%}72%{translate:0 -18%}}
+@media(prefers-reduced-motion:no-preference){
+ .market-view .fx-demo:not(.chill) canvas.shop-pawn{animation:shop-hop 1.35s ease-in-out infinite}
+ .market-view .fx-demo .aura>svg{animation:shop-twinkle 1.35s ease-in-out infinite}
+ .market-view .fx-demo .aura>svg:nth-child(2n){animation-delay:.12s}
+ .market-view .fx-demo.chill .fx-ice{animation:shop-ice 2.2s infinite}
+ .market-view .fx-demo.chill .aura>svg{animation:shop-twinkle 1.1s infinite alternate-reverse}
+}
+/* Composição compacta para os modos com meta ou dificuldade. */
+#dialog[data-mode] .pick-kind button span{font-size:4.12cqi;white-space:nowrap}
+#dialog[data-mode] .loadout .play-poster h3{color:#ffeb64}
+#dialog[data-mode] .mode-tools{width:95%}
+#dialog[data-mode] .loadout button{overflow:visible}
+#dialog[data-mode] .loadout .pick-color button{background:radial-gradient(ellipse at 50% 24%,#3884cf,#113785);box-shadow:inset 0 .7cqi #fff3,inset 0 -1cqi #0003,0 .55cqi #060f2d}
+#dialog[data-mode] .loadout .pick-color button[aria-pressed=true]{background:var(--yellow-face);box-shadow:inset 0 0 0 .44cqi #fff8ae,0 .55cqi #06123a}
+#dialog[data-mode] .pick-color .pick-row{gap:1.95cqi}
+#dialog[data-mode] .pick-kind button[aria-pressed=true]::after,#dialog[data-mode] .pick-color button[aria-pressed=true]::after{right:-.65cqi;width:5.4cqi;top:-1.25cqi}
+#dialog[data-mode] .loadout .pick-level{display:flex;gap:2cqi;align-items:center;margin-top:.7cqi}
+#dialog[data-mode] .loadout .pick-level h4{font-size:4cqi;margin:0;display:block}
+#dialog[data-mode] .loadout .pick-level .pick-row{flex:1;gap:1.2cqi}
+#dialog[data-mode] .pick-level button{font-size:3.87cqi}
+#dialog[data-mode] .loadout .how-to{font-size:3.63cqi;padding:0}
+#dialog[data-mode] .loadout[data-kind=bots] .how-to{display:none}
+#dialog[data-mode] .loadout:has(.pick-target){gap:clamp(9px,1.34dvh,17px)}
+#dialog[data-mode] .loadout:has(.pick-target) .play-poster{min-height:min(37cqi,17dvh);padding-block:2.1cqi 2.8cqi}
+#dialog[data-mode] .loadout:has(.pick-target) .play-poster .mode-glyph{width:min(36%,16.4dvh)}
+#dialog[data-mode] .loadout:has(.pick-target) .pick h4{margin-bottom:1.25cqi}
+#dialog[data-mode] .loadout:has(.pick-target) .session-board{gap:2cqi}
+#dialog[data-mode] .loadout:has(.pick-target) .pick-kind button{height:clamp(54px,min(8.7dvh,18cqi),82px)}
+#dialog[data-mode] .loadout:has(.pick-target) .pick-kind .arena-icon{width:min(9cqi,4.6dvh)}
+#dialog[data-mode] .loadout:has(.pick-target) .pick-color button{height:clamp(45px,min(7.4dvh,16cqi),76px)}
+#dialog[data-mode] .match-config .loadout:has(.pick-target) .play-poster h3{font-size:6.35cqi}
+#dialog[data-mode] .loadout:has(.pick-target) .session-type,
+#dialog[data-mode] .loadout:has(.pick-target) .session-board{padding-block:2cqi 2.4cqi}
+#dialog[data-mode=duplas] .loadout[data-kind=bots] .session-board{gap:2.3cqi}
+#dialog[data-mode=duplas] .loadout .ally-color{font-size:3.78cqi}
+@media(min-aspect-ratio: 10/21),(max-height:710px){
+ #dialog[data-mode] .loadout{--high:clamp(36px,5.35dvh,55px)}
+ #dialog[data-mode] .loadout:has(.pick-target) .pick-target,#dialog[data-mode] .loadout:has(.pick-target) .pick-count{display:flex;flex-direction:column}
+ #dialog[data-mode] .loadout:has(.pick-target) .session-type .pick-kind h4{display:none}
+ #dialog[data-mode] .loadout .session-type:has(.pick-level){padding-top:2.8cqi}
+ #dialog[data-mode] .loadout:has(.pick-target) .session-type{padding-block:2.6cqi 2.3cqi}
+ #dialog[data-mode] .loadout:has(.pick-target) .play-poster .mode-glyph{width:min(35%,16.5dvh)}
+ #dialog[data-mode] .loadout .pick-color button{height:min(14.7cqi,7.5dvh)}
+}
+@media(min-aspect-ratio: 4/7),(max-height:695px){
+ #dialog[data-mode] .loadout{gap:10px;--high:clamp(34px,5.6dvh,48px)}
+ #dialog[data-mode] .loadout .session-type .pick-kind h4{display:none}
+ #dialog[data-mode] .pick-kind button,#dialog[data-mode] .loadout:has(.pick-target) .pick-kind button{
+   flex-direction:row;gap:.8cqi;height:clamp(40px,6.8dvh,58px);padding-bottom:.7cqi
+ }
+ #dialog[data-mode] .loadout .pick-kind button span{font-size:3.9cqi}
+ #dialog[data-mode] .loadout .pick-kind button .arena-icon,#dialog[data-mode] .loadout:has(.pick-target) .pick-kind .arena-icon{width:6.75cqi}
+ #dialog[data-mode] .loadout .play-poster{min-height:0;padding-block:1.85cqi 2.35cqi}
+ #dialog[data-mode] .loadout .play-poster p{margin:1cqi 0 1.7cqi}
+ #dialog[data-mode] .loadout .session-type{padding-block:2.4cqi 2cqi}
+ #dialog[data-mode] .loadout .session-board{gap:2cqi}
+ #dialog[data-mode] .loadout .pick h4{margin-bottom:1cqi;min-height:4.8cqi;font-size:4.35cqi}
+}
+@media (max-height:600px) and (orientation:portrait){
+ #dialog[data-mode] .loadout .mode-tools button{height:32px}
+ #dialog[data-mode] .loadout:has(.pick-target) .pick-target{flex-direction:row;align-items:center;gap:2cqi}
+ #dialog[data-mode] .loadout .pick-target .pick-row{flex:1}
+ #dialog[data-mode] .pick-target .pick-row :is(img,.arena-icon){width:4.5cqi;height:4.5cqi}
+}

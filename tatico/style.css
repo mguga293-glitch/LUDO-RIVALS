@@ -1141,22 +1141,7 @@ body[data-screen="home"]::after {
 :is(.avatar,.lobby-avatar)[data-frame="sapphire"] {border-color:#73d7ff;box-shadow:0 0 0 2px #2766bc,0 3px #142c56}
 :is(.avatar,.lobby-avatar)[data-frame="ruby"] {border-color:#ff9c9b;box-shadow:0 0 0 2px #a33257,0 3px #48213f}
 :is(.avatar,.lobby-avatar)[data-frame="amber"] {border-color:#ffe889;box-shadow:0 0 0 2px #b6792d,0 3px #453256}
-.pawn.fx-motion::after {
-  content:"";pointer-events:none;
-  position:absolute;z-index:-1;inset:-32% -26%;
-  background:var(--fx-art) center / contain no-repeat;
-  animation:pawn-fx 630ms ease-out both;
-}
-.pawn[data-effect="sparks"] {--fx-art:url('./assets/art-11.webp')}
-.pawn[data-effect="frost"] {--fx-art:url('./assets/art-3.webp')}
-.pawn[data-effect="turbo"] {--fx-art:url('./assets/ui-7.webp')}
-.pawn[data-effect="victory-stars"] {--fx-art:url('./assets/ui-3.webp')}
-@keyframes pawn-fx {
-  0% {opacity:.86;transform:translate(-16%,16%) scale(.55)}
-  60% {opacity:.9}
-  100% {opacity:0;transform:translate(-28%,34%) scale(1.35)}
-}
-@media(prefers-reduced-motion:reduce){.pawn.fx-motion::after{display:none}}
+
 
 .league-change {display:flex;align-items:center;justify-content:center;gap:8px;margin:5px 0}
 .league-change img {width:45px;height:43px;object-fit:contain}

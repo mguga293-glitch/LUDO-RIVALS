@@ -1,0 +1,39 @@
+/* Coordenadas da janela de cada moldura, na mesma proporção dos retratos. */
+[data-frame="rank-bronze"]{--rim:url("./assets/frames/rank-bronze.webp");--portrait:13.4% 18.1% 16.1% 18.1%;--pw:63.8%;--ph:70.5%}
+[data-frame="rank-silver"]{--rim:url("./assets/frames/rank-silver.webp");--portrait:13.4% 18.1% 16.4% 18.1%;--pw:63.8%;--ph:70.2%}
+[data-frame="rank-gold"]{--rim:url("./assets/frames/rank-gold.webp");--portrait:13.1% 17.8% 18.0% 18.4%;--pw:63.8%;--ph:68.9%}
+[data-frame="rank-platinum"]{--rim:url("./assets/frames/rank-platinum.webp");--portrait:13.4% 18.0% 16.1% 18.3%;--pw:63.7%;--ph:70.5%}
+[data-frame="rank-diamond"]{--rim:url("./assets/frames/rank-diamond.webp");--portrait:20.2% 18.1% 17.5% 17.8%;--pw:64.1%;--ph:62.3%}
+[data-frame="rank-master"]{--rim:url("./assets/frames/rank-master.webp");--portrait:23.2% 19.1% 16.8% 19.1%;--pw:61.8%;--ph:60.0%}
+[data-frame="sapphire"]{--rim:url("./assets/frames/sapphire.webp");--portrait:21.2% 17.0% 17.0% 17.3%;--pw:65.7%;--ph:61.8%}
+[data-frame="ruby"]{--rim:url("./assets/frames/ruby.webp");--portrait:21.2% 17.1% 17.0% 17.4%;--pw:65.5%;--ph:61.8%}
+[data-frame="amber"]{--rim:url("./assets/frames/amber.webp");--portrait:14.9% 17.6% 17.1% 17.6%;--pw:64.8%;--ph:68.0%}
+[data-frame="rim-dragon"]{--rim:url("./assets/frames/rim-dragon.webp");--portrait:19.5% 18.4% 17.1% 18.4%;--pw:63.2%;--ph:63.4%}
+[data-frame="rim-forest"]{--rim:url("./assets/frames/rim-forest.webp");--portrait:19.9% 18.4% 15.7% 18.7%;--pw:62.9%;--ph:64.4%}
+[data-frame="rim-galaxy"]{--rim:url("./assets/frames/rim-galaxy.webp");--portrait:19.8% 18.2% 16.8% 17.9%;--pw:63.9%;--ph:63.4%}
+[data-frame="rim-ninja"]{--rim:url("./assets/frames/rim-ninja.webp");--portrait:21.0% 17.4% 14.9% 19.7%;--pw:62.9%;--ph:64.1%}
+[data-frame="rim-king"]{--rim:url("./assets/frames/rim-king.webp");--portrait:25.5% 16.8% 13.5% 17.1%;--pw:66.1%;--ph:61.0%}
+[data-frame="rim-knight"]{--rim:url("./assets/frames/rim-knight.webp");--portrait:24.9% 16.3% 16.4% 16.3%;--pw:67.4%;--ph:58.7%}
+[data-frame="rim-guardian"]{--rim:url("./assets/frames/rim-guardian.webp");--portrait:23.9% 17.9% 12.2% 17.9%;--pw:64.2%;--ph:63.9%}
+[data-frame="rim-football"]{--rim:url("./assets/frames/rim-football.webp");--portrait:16.5% 15.7% 18.7% 16.0%;--pw:68.3%;--ph:64.8%}
+[data-frame="rim-wizard"]{--rim:url("./assets/frames/rim-wizard.webp");--portrait:23.4% 15.7% 15.1% 17.2%;--pw:67.1%;--ph:61.5%}
+[data-frame="rim-astro"]{--rim:url("./assets/frames/rim-astro.webp");--portrait:23.3% 17.2% 14.8% 17.5%;--pw:65.3%;--ph:61.9%}
+[data-frame="rim-robot"]{--rim:url("./assets/frames/rim-robot.webp");--portrait:26.7% 16.7% 15.2% 17.0%;--pw:66.3%;--ph:58.1%}
+[data-frame="rim-gem"]{--rim:url("./assets/frames/rim-gem.webp");--portrait:19.3% 17.5% 17.8% 17.5%;--pw:65.0%;--ph:62.9%}
+[data-frame="rim-pirate"]{--rim:url("./assets/frames/rim-pirate.webp");--portrait:24.3% 16.0% 14.5% 17.2%;--pw:66.8%;--ph:61.2%}
+[data-frame="rim-speed"]{--rim:url("./assets/frames/rim-speed.webp");--portrait:20.1% 15.8% 19.3% 16.2%;--pw:68.0%;--ph:60.6%}
+[data-frame="rim-tide"]{--rim:url("./assets/frames/rim-tide.webp");--portrait:17.9% 17.9% 18.8% 17.7%;--pw:64.4%;--ph:63.3%}
+/* A foto ocupa a abertura real, com a moldura em uma camada independente. */
+:is(.avatar,.lobby-avatar)[data-frame]:not([data-frame="original"]){
+ position:relative;isolation:isolate;overflow:visible!important;background:none!important;
+ border:0!important;box-shadow:none!important;outline:none!important;aspect-ratio:1
+}
+:is(.avatar,.lobby-avatar)[data-frame]:not([data-frame="original"])>img{
+ position:absolute!important;inset:var(--portrait)!important;width:var(--pw)!important;height:var(--ph)!important;
+ border-radius:12%!important;object-fit:cover!important;object-position:center!important;max-width:none!important;scale:1!important
+}
+:is(.avatar,.lobby-avatar)[data-frame]:not([data-frame="original"])::before{
+ content:"";position:absolute;inset:0;z-index:1;background:var(--rim) center/contain no-repeat;pointer-events:none
+}
+:is(.avatar,.lobby-avatar)[data-frame]:not([data-frame="original"])::after{display:none!important}
+#match-screen .competidor.vez .avatar[data-frame]:not([data-frame="original"]){filter:drop-shadow(0 0 2px #fff954)}

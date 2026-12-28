@@ -29,7 +29,7 @@
  display:flex;flex-direction:column;justify-content:flex-start;gap:2.9cqi;min-height:0;
  padding:1.2cqi 1cqi 3cqi;text-align:left;overscroll-behavior:contain
 }
-#dialog[data-panel=season] #dialog-body{padding-bottom:calc(3cqi + var(--bottom-safe))}
+#dialog:is([data-panel=season],[data-panel=daily]) #dialog-body{padding-bottom:calc(3cqi + var(--bottom-safe))}
 .path-screen>*{flex:none}
 #dialog :is(.path-screen,.rival-profile) :is(.path-tabs,.path-effects){display:flex;gap:1.4cqi;align-items:stretch}
 #dialog :is(.path-screen,.rival-profile) :is(.path-tabs button,.path-btn,.path-effects button){

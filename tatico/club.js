@@ -5,16 +5,23 @@ import {items,rankRules,localPoints} from './cosmetics.js';
 import {cups} from './events.js';
 export function club(host,api){
  const root=host.attachShadow({mode:'open'});
- root.innerHTML='<link rel="stylesheet" href="./club.css?v=140"><link rel="stylesheet" href="./dock.css?v=140"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" class="rivals-dock" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
+ root.innerHTML='<link rel="stylesheet" href="./club.css?v=141"><link rel="stylesheet" href="./borders.css?v=141"><link rel="stylesheet" href="./dock.css?v=141"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" class="rivals-dock" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
  const $=q=>root.querySelector(q),app=$('#app'),topbar=$('#top'),screenBox=$('#screen'),nav=$('#nav'),pop=$('#pop');
 const clean=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const art=n=>`<i aria-hidden="true" class="arena-icon ico-${n}"></i>`;
 const img=(src,cls='')=>`<img class="${cls}" alt="" src="./assets/${src}.webp">`;
-const paths={left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',back:'M10 4l-8 8 8 8M2 12h19',close:'M5 5l14 14M19 5L5 19',add:'M12 4v16M4 12h16',yes:'M3 12l6 6 12-13',copy:'M7 7h14v14H7zM3 15V3h12',down:'M5 9l7 7 7-7',eye:'M1 12Q12-3 23 12Q12 27 1 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',search:'M16 16l5 5M18 10a8 8 0 1 0-16 0 8 8 0 0 0 16 0',group:'M9 14c-4 0-7 3-7 6h14c0-3-3-6-7-6M13 7a4 4 0 1 0-8 0 4 4 0 0 0 8 0M17 11a3.8 3.8 0 0 0 0-7M19 14q3 1 3 6h-2'};
+const paths={refresh:'M21 10A9 9 0 1 0 20 17 M21 3V10H14',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',back:'M10 4l-8 8 8 8M2 12h19',close:'M5 5l14 14M19 5L5 19',add:'M12 4v16M4 12h16',yes:'M3 12l6 6 12-13',copy:'M7 7h14v14H7zM3 15V3h12',down:'M5 9l7 7 7-7',eye:'M1 12Q12-3 23 12Q12 27 1 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',search:'M16 16l5 5M18 10a8 8 0 1 0-16 0 8 8 0 0 0 16 0',group:'M9 14c-4 0-7 3-7 6h14c0-3-3-6-7-6M13 7a4 4 0 1 0-8 0 4 4 0 0 0 8 0M17 11a3.8 3.8 0 0 0 0-7M19 14q3 1 3 6h-2'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${['eye','copy','group'].includes(k)?2.1:3.6}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 const btn=(act,html,cls='',name='',extra='')=>`<button type="button" class="${cls}" data-do="${act}" ${name?'aria-label="'+clean(name)+'"':''} ${extra}>${html}</button>`;
 const label=(txt,cls='')=>`<span class="label ${cls}">${txt}</span>`;
-const action=(act,txt,cls='gold',icon='')=>btn(act,icon+label(txt),'btn '+cls);
+const shortcuts={'go:ranked':8,'mode:legacy':30,'my-profile':26,'cup:turbo':9,match:6,forfeit:28,enter:7,invite:11,person:'friends',stop:28};
+function action(act,txt,cls='gold',icon=''){
+ const n=shortcuts[act]??shortcuts[act.split(':')[0]];
+ if(!icon&&n!==undefined)icon=art(n);
+ if(!icon&&['refresh','reload-rank','sync'].includes(act))icon=svg('refresh');
+ if(!icon&&act.startsWith('accept:'))icon=svg('yes');
+ return btn(act,icon+label(txt),'btn '+cls);
+}
 const arrow=(side,act)=>btn(act,svg(side),'arrow',side==='left'?'Anterior':'Próximo');
 const hero=(i,cls='')=>`<i class="hero ${cls} h${i}" aria-hidden="true"></i>`;
 const nf=n=>n.toLocaleString('pt-BR');
@@ -31,7 +38,10 @@ const styles={ranked:'ranqueada',friends:'amigos',events:'torneio',eventList:'ab
 const slots=Object.keys(cups),modeText=mode=>mode==='legacy'?'Histórico geral':api.modes[mode][0];
 const badge=n=>img('league-'+rankProgress(n).tier.id,'crest');
 const photo=p=>p?.photo&&items[p.photo]?.category==='photos'&&p.photo!=='default-photo'?items[p.photo].asset:'./assets/avatar-adventurer.webp';
-const avatar=p=>`<i class="avatar a1"><img src="${photo(p)}" alt=""></i>`;
+const avatar=p=>{
+ const frame=p.mine?api.state().frame:p.frame;
+ return `<i class="avatar a1" data-frame="${items[frame]?.category==='frames'?frame:'original'}"><img src="${photo(p)}" alt=""></i>`;
+};
 const onlineFriends=()=>people.friends.filter(p=>p.status==='online');
 const person=p=>p.mine?'Você':clean(p.name);
 const status={online:'Online',offline:'Offline',playing:'Em partida'};
@@ -111,7 +121,7 @@ async function loadRank(){
 function localRows(s){
  return Object.values(s.locals).sort((a,b)=>localPoints(b)-localPoints(a)||b.vitórias-a.vitórias).map((p,i)=>{
   const mine=p.nome.toLocaleLowerCase('pt-BR')===s.name.toLocaleLowerCase('pt-BR');
-  return {mine,name:p.nome,position:i+1,points:localPoints(p),wins:p.vitórias,played:p.partidas,photo:mine?s.photo:null};
+  return {mine,name:p.nome,position:i+1,points:localPoints(p),wins:p.vitórias,played:p.partidas,photo:mine?s.photo:null,frame:mine?s.frame:null};
  });
 }
 function standing(p,index){
