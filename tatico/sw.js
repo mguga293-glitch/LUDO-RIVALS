@@ -1,4 +1,4 @@
-const CACHE='ludo-rivals-v138-'+self.registration.scope;
+const CACHE='ludo-rivals-v139-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
   'close','open-door','check','chat','pawn','duel','crown','pause','flag','clock','plus','arrow','star',
@@ -31,7 +31,7 @@ const FILES=[
     'congelamento','teletransporte','velocidade-maxima','duelo-mortal','cacador-implacavel','escudo-de-protecao',
     'sorte-ou-azar','jogada-extra','troca-de-posicao','espelho-magico','ordem-real','peao-extra','verso',
     'coroa-blindada','invasao-real','cura','abrigo','investimento','seguro','imposto','arrancada','segunda-chance','tesouro'
-  ].map(name=>'./assets/cartas/'+name+'.webp?v=138'),
+  ].map(name=>'./assets/cartas/'+name+'.webp?v=139'),
   ...Array.from({length:16},(_,i)=>'./assets/art-'+i+'.webp'),
   ...Array.from({length:16},(_,i)=>'./assets/ui-'+i+'.webp')
 ];

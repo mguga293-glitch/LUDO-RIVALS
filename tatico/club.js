@@ -3,7 +3,7 @@ import {items,rankRules,localPoints} from './cosmetics.js';
 import {cups} from './events.js';
 export function club(host,api){
  const root=host.attachShadow({mode:'open'});
- root.innerHTML='<link rel="stylesheet" href="./club.css?v=138"><link rel="stylesheet" href="./dock.css?v=138"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" class="rivals-dock" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
+ root.innerHTML='<link rel="stylesheet" href="./club.css?v=139"><link rel="stylesheet" href="./dock.css?v=139"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" class="rivals-dock" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
  const $=q=>root.querySelector(q),app=$('#app'),topbar=$('#top'),screenBox=$('#screen'),nav=$('#nav'),pop=$('#pop');
 const clean=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const art=n=>`<i aria-hidden="true" class="arena-icon ico-${n}"></i>`;
@@ -63,7 +63,7 @@ function render(reset=false){
  const title=sections[page][0];
  topbar.innerHTML=btn('back',svg('back'),'square blue','Voltar')+
  `${art(sections[page][1])}<h1 tabindex="-1" class="label ${title.length>10?'smalltitle':''}">${title}</h1><span id="feedback" role="status">${clean(feedback)}</span>`+
- (s.room?btn('lobby',label('Sala'),'preview'):btn('home',art(2),'preview home-key','Início'));
+ (s.room?btn('lobby',label('Sala'),'preview'):'');
  nav.hidden=s.offline||!!s.room;
  nav.innerHTML=Object.keys(sections).slice(0,5).map(k=>btn('go:'+k,art(sections[k][1])+label(sections[k][0]),'','','aria-pressed="'+(k===page||page==='eventList'&&k==='events')+'"')).join('');
  screenBox.innerHTML=({ranking,online,events:tournament,ranked:league,friends,eventList:openCups})[page](s);

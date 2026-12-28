@@ -24,7 +24,7 @@ const orientationNotice=$('orientation-notice');
 const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer: coarse) and (hover: none)');
 const icon=id=>'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=138';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=139';
 const cardBack=cardArt({artwork:'verso'});
 const backImage='<img src="'+cardBack+'" alt="" width="525" height="815" draggable="false">';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';
@@ -2955,7 +2955,6 @@ const communityUI=club($('rivals-menu'),{
     const link={dataset:{action}};
     switch(action){
       case 'back':backPanel();break;
-      case 'home':close();break;
       case 'setup':open('setup');break;
       case 'my-profile':drill('profile',link);break;
       case 'go':open(value);break;

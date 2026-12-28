@@ -312,8 +312,6 @@ img{display:block;object-fit:contain}em{font-style:normal;color:var(--gold)}
 
 #nav[hidden]{display:none}
 #top h1:focus{outline:none}
-#top .home-key{min-width:44px}
-#top .home-key i{width:8.4cqi}
 .names strong,.player-card h3,.win strong{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:.12em .08em}
 .win strong,.standing strong{margin:0;line-height:1}
 .player-card h3{text-align:left}
