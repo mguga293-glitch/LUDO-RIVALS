@@ -125,7 +125,7 @@
 #dialog .path-screen{padding-top:2cqi}
 
 /* Loja e partículas de peão */
-#arena-market .frame-glyph{background:url(./assets/frames/sapphire.png?v=142) center/contain no-repeat}
+#arena-market .frame-glyph{background:url(./assets/frames/sapphire.png?v=143) center/contain no-repeat}
 #arena-market .frame-glyph::before{content:none}
 #arena-market .market-cost.locked{font-size:4.2cqi;background:#102762;gap:1cqi;color:#ffec96}
 .unlock-tier{width:7.6cqi;height:7.6cqi;object-fit:contain}

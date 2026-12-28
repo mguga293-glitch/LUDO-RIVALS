@@ -1,39 +1,44 @@
-[data-frame="rank-bronze"]{--rim:url("./assets/frames/rank-bronze.png?v=142")}
-[data-frame="rank-silver"]{--rim:url("./assets/frames/rank-silver.png?v=142")}
-[data-frame="rank-gold"]{--rim:url("./assets/frames/rank-gold.png?v=142")}
-[data-frame="rank-platinum"]{--rim:url("./assets/frames/rank-platinum.png?v=142")}
-[data-frame="rank-diamond"]{--rim:url("./assets/frames/rank-diamond.png?v=142")}
-[data-frame="rank-master"]{--rim:url("./assets/frames/rank-master.png?v=142")}
-[data-frame="sapphire"]{--rim:url("./assets/frames/sapphire.png?v=142")}
-[data-frame="ruby"]{--rim:url("./assets/frames/ruby.png?v=142")}
-[data-frame="amber"]{--rim:url("./assets/frames/amber.png?v=142")}
-[data-frame="rim-dragon"]{--rim:url("./assets/frames/rim-dragon.png?v=142")}
-[data-frame="rim-forest"]{--rim:url("./assets/frames/rim-forest.png?v=142")}
-[data-frame="rim-galaxy"]{--rim:url("./assets/frames/rim-galaxy.png?v=142")}
-[data-frame="rim-ninja"]{--rim:url("./assets/frames/rim-ninja.png?v=142")}
-[data-frame="rim-king"]{--rim:url("./assets/frames/rim-king.png?v=142")}
-[data-frame="rim-knight"]{--rim:url("./assets/frames/rim-knight.png?v=142")}
-[data-frame="rim-guardian"]{--rim:url("./assets/frames/rim-guardian.png?v=142")}
-[data-frame="rim-football"]{--rim:url("./assets/frames/rim-football.png?v=142")}
-[data-frame="rim-wizard"]{--rim:url("./assets/frames/rim-wizard.png?v=142")}
-[data-frame="rim-astro"]{--rim:url("./assets/frames/rim-astro.png?v=142")}
-[data-frame="rim-robot"]{--rim:url("./assets/frames/rim-robot.png?v=142")}
-[data-frame="rim-gem"]{--rim:url("./assets/frames/rim-gem.png?v=142")}
-[data-frame="rim-pirate"]{--rim:url("./assets/frames/rim-pirate.png?v=142")}
-[data-frame="rim-speed"]{--rim:url("./assets/frames/rim-speed.png?v=142")}
-[data-frame="rim-tide"]{--rim:url("./assets/frames/rim-tide.png?v=142")}
-[data-frame="original"]{--rim:url("./assets/frames/original.png?v=142")}
-/* A foto ocupa a abertura real, com a moldura em uma camada independente. */
+[data-frame="rank-bronze"]{--rim:url("./assets/frames/rank-bronze.png?v=143")}
+[data-frame="rank-silver"]{--rim:url("./assets/frames/rank-silver.png?v=143")}
+[data-frame="rank-gold"]{--rim:url("./assets/frames/rank-gold.png?v=143")}
+[data-frame="rank-platinum"]{--rim:url("./assets/frames/rank-platinum.png?v=143")}
+[data-frame="rank-diamond"]{--rim:url("./assets/frames/rank-diamond.png?v=143")}
+[data-frame="rank-master"]{--rim:url("./assets/frames/rank-master.png?v=143")}
+[data-frame="sapphire"]{--rim:url("./assets/frames/sapphire.png?v=143")}
+[data-frame="ruby"]{--rim:url("./assets/frames/ruby.png?v=143")}
+[data-frame="amber"]{--rim:url("./assets/frames/amber.png?v=143")}
+[data-frame="rim-dragon"]{--rim:url("./assets/frames/rim-dragon.png?v=143")}
+[data-frame="rim-forest"]{--rim:url("./assets/frames/rim-forest.png?v=143")}
+[data-frame="rim-galaxy"]{--rim:url("./assets/frames/rim-galaxy.png?v=143")}
+[data-frame="rim-ninja"]{--rim:url("./assets/frames/rim-ninja.png?v=143")}
+[data-frame="rim-king"]{--rim:url("./assets/frames/rim-king.png?v=143")}
+[data-frame="rim-knight"]{--rim:url("./assets/frames/rim-knight.png?v=143")}
+[data-frame="rim-guardian"]{--rim:url("./assets/frames/rim-guardian.png?v=143")}
+[data-frame="rim-football"]{--rim:url("./assets/frames/rim-football.png?v=143")}
+[data-frame="rim-wizard"]{--rim:url("./assets/frames/rim-wizard.png?v=143")}
+[data-frame="rim-astro"]{--rim:url("./assets/frames/rim-astro.png?v=143")}
+[data-frame="rim-robot"]{--rim:url("./assets/frames/rim-robot.png?v=143")}
+[data-frame="rim-gem"]{--rim:url("./assets/frames/rim-gem.png?v=143")}
+[data-frame="rim-pirate"]{--rim:url("./assets/frames/rim-pirate.png?v=143")}
+[data-frame="rim-speed"]{--rim:url("./assets/frames/rim-speed.png?v=143")}
+[data-frame="rim-tide"]{--rim:url("./assets/frames/rim-tide.png?v=143")}
+[data-frame="original"]{--rim:url("./assets/frames/original.png?v=143")}
+/* A coroa, o elmo e outros adornos deslocam a janela do PNG de 280px.
+   Só a foto acompanha o centro da abertura. O contorno permanece fixo. */
+[data-frame="rim-king"],[data-frame="rim-robot"]{--foto-y:2.68%}
+[data-frame="rim-guardian"],[data-frame="rim-knight"]{--foto-y:2.23%}
+[data-frame="rim-wizard"],[data-frame="rim-astro"],[data-frame="rim-pirate"]{--foto-y:1.85%}
 :is(.avatar,.lobby-avatar)[data-frame]{
  position:relative;isolation:isolate;overflow:visible!important;background:none!important;
  border:0!important;box-shadow:none!important;outline:none!important;aspect-ratio:1
 }
 :is(.avatar,.lobby-avatar)[data-frame]>img{
- position:absolute!important;inset:18.75%!important;width:62.5%!important;height:62.5%!important;
+ position:absolute!important;inset:calc(18.75% + var(--foto-y,0%)) auto auto 18.75%!important;
+ width:62.5%!important;height:62.5%!important;
  border-radius:10%!important;object-fit:cover!important;object-position:center!important;max-width:none!important;scale:1!important
 }
 :is(.avatar,.lobby-avatar)[data-frame]::before{
  content:"";position:absolute;inset:0;z-index:1;background:var(--rim) center/contain no-repeat;pointer-events:none
 }
 :is(.avatar,.lobby-avatar)[data-frame]::after{display:none!important}
-#match-screen .competidor.vez .avatar[data-frame]{filter:drop-shadow(0 0 2px #fff954)}
+#match-screen .competidor.vez .avatar[data-frame]{filter:drop-shadow(0 0 1px #fff954)}

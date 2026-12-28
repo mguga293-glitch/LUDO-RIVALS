@@ -98,7 +98,7 @@ img{display:block;object-fit:contain}em{font-style:normal;color:var(--gold)}
 .win{flex:1;display:flex;flex-direction:column;gap:1.2cqi;position:relative}
 .winner{display:grid;justify-items:center;gap:1cqi}
 .winner .avatar{width:clamp(52px,min(17.5cqi,8.8dvh),83px);border:3px solid #070f2d;outline:3px solid var(--metal);outline-offset:-1px}
-.w0 .avatar{width:clamp(65px,min(21.8cqi,10.65dvh),105px);rotate:-3deg}
+.w0 .avatar{width:clamp(65px,min(21.8cqi,10.65dvh),105px)}
 .winner>.arena-icon{width:10cqi;rotate:-8deg}
 .win strong{font-size:1.22em;margin-top:.18em}
 .step{display:flex;align-items:center;justify-content:center;gap:1.35cqi;width:100%;background:linear-gradient(var(--flash) 0 8%,var(--metal) 9% 78%,var(--shadow) 79%);height:min(11cqi,6.1dvh);min-height:36px;border:var(--frame);box-shadow:var(--deep);border-radius:8px 8px 4px 4px;font-size:1.04em}

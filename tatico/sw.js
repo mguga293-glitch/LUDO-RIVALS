@@ -1,4 +1,4 @@
-const CACHE='ludo-rivals-v142-'+self.registration.scope;
+const CACHE='ludo-rivals-v143-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
   'close','open-door','check','chat','pawn','duel','crown','pause','flag','clock','plus','arrow','star',
@@ -6,7 +6,7 @@ const ICONS=[
 ];
 const FILES=[
   './studio.css','./borders.css','./pawn-fx.js',
-  ...["original","rank-bronze","rank-silver","rank-gold","rank-platinum","rank-diamond","rank-master","sapphire","ruby","amber","rim-dragon","rim-forest","rim-galaxy","rim-ninja","rim-king","rim-knight","rim-guardian","rim-football","rim-wizard","rim-astro","rim-robot","rim-gem","rim-pirate","rim-speed","rim-tide"].map(id=>'./assets/frames/'+id+'.png?v=142'),
+  ...["original","rank-bronze","rank-silver","rank-gold","rank-platinum","rank-diamond","rank-master","sapphire","ruby","amber","rim-dragon","rim-forest","rim-galaxy","rim-ninja","rim-king","rim-knight","rim-guardian","rim-football","rim-wizard","rim-astro","rim-robot","rim-gem","rim-pirate","rim-speed","rim-tide"].map(id=>'./assets/frames/'+id+'.png?v=143'),
   ...["ninja","king","knight","guardian","football","wizard","astro","robot","gem","pirate","blue","speed","dragon","tiger","bandit","loti"].map(id=>'./assets/portraits/'+id+'.webp'),
   './club.js','./club.css','./stadium.css','./inicio.css','./mesa.css','./menus.css','./dock.css','./journey.css','./progression.js','./journey.js','./flair.js','./mesa.js',
   './impact.css','./impact.js','./assets/arena/equipe.png','./market.css','./market.js','./assets/arena/arena1.png','./assets/arena/arena2.png','./assets/arena/arena3.png',
@@ -34,7 +34,7 @@ const FILES=[
     'congelamento','teletransporte','velocidade-maxima','duelo-mortal','cacador-implacavel','escudo-de-protecao',
     'sorte-ou-azar','jogada-extra','troca-de-posicao','espelho-magico','ordem-real','peao-extra','verso',
     'coroa-blindada','invasao-real','cura','abrigo','investimento','seguro','imposto','arrancada','segunda-chance','tesouro'
-  ].map(name=>'./assets/cartas/'+name+'.webp?v=142'),
+  ].map(name=>'./assets/cartas/'+name+'.webp?v=143'),
   ...Array.from({length:16},(_,i)=>'./assets/art-'+i+'.webp'),
   ...Array.from({length:16},(_,i)=>'./assets/ui-'+i+'.webp')
 ];

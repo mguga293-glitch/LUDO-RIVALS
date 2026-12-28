@@ -29,7 +29,7 @@ const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer:
 const appBadges={dice:6,chat:21,ranked:8,trophy:3,cards:1,gift:23,shield:25,people:11,book:12,coin:5};
 const icon=id=>Object.hasOwn(appBadges,id)?impactIcon(appBadges[id]):'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=142';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=143';
 const cardBack=cardArt({artwork:'verso'});
 const backImage='<img src="'+cardBack+'" alt="" width="525" height="815" draggable="false">';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';

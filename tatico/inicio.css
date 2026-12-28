@@ -23,13 +23,11 @@
   box-shadow:inset 0 .65cqw #688df96b,inset 0 -.8cqw #050b304d,0 .85cqw #030e2e;
 }
 #home-screen.cidade .impact-profile{flex:1;height:100%;overflow:visible;gap:2.5cqw;min-width:0}
+/* O quadrado acompanha a altura interna da barra, inclusive no navegador do celular. */
 #home-screen.cidade .lobby-avatar{
-  flex:none;width:min(20cqw,10.4cqh);margin:0 0 0 -.8cqw;border:var(--borda);border-radius:3.9cqw;
-  box-shadow:0 .45cqw #091434,inset 0 .7cqw #69ecff;
+  flex:none;width:auto;height:100%;max-height:18cqw;aspect-ratio:1;margin:0 0 0 .35cqw;
+  filter:drop-shadow(0 1px 0 #020c2c9e)
 }
-#home-screen.cidade .lobby-avatar[data-frame=sapphire]{border-color:#72e5ff;box-shadow:0 0 0 2px #112757}
-#home-screen.cidade .lobby-avatar[data-frame=ruby]{border-color:#ff747e;box-shadow:0 0 0 2px #66143a}
-#home-screen.cidade .lobby-avatar[data-frame=amber]{border-color:#ffdf55;box-shadow:0 0 0 2px #552c03}
 #home-screen.cidade .level-info{flex:1;max-width:none;gap:.73cqh;align-self:center;padding:0 .3cqw .45cqh}
 #home-screen.cidade #lobby-player{
   font:700 min(5.7cqw,2.95cqh)/1 var(--heading);white-space:nowrap;padding:0 .4cqw .25cqh;
