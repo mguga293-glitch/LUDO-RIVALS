@@ -1,4 +1,4 @@
-const VERSION='145';
+const VERSION='148';
 const CACHE='ludo-rivals-v'+VERSION+'-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
@@ -6,8 +6,9 @@ const ICONS=[
   'table-cards','table-players','table-activity','table-emojis','duel-versus','duel-stand'
 ];
 const FILES=[
-  './studio.css','./borders.css','./pawn-fx.js',
-  ...["original","rank-bronze","rank-silver","rank-gold","rank-platinum","rank-diamond","rank-master","sapphire","ruby","amber","rim-dragon","rim-forest","rim-galaxy","rim-ninja","rim-king","rim-knight","rim-guardian","rim-football","rim-wizard","rim-astro","rim-robot","rim-gem","rim-pirate","rim-speed","rim-tide"].map(id=>'./assets/frames/'+id+'.png?v=145'),
+  './capture-art.js','./impactos.webp',
+  './studio.css','./borders.css','./pawn-fx.js','./illustrated-fx.js','./assets/efeitos/movement147.webp','./rivals-vfx.js','./assets/efeitos/rivals146.webp',
+  ...["original","rank-bronze","rank-silver","rank-gold","rank-platinum","rank-diamond","rank-master","sapphire","ruby","amber","rim-dragon","rim-forest","rim-galaxy","rim-ninja","rim-king","rim-knight","rim-guardian","rim-football","rim-wizard","rim-astro","rim-robot","rim-gem","rim-pirate","rim-speed","rim-tide"].map(id=>'./assets/frames/'+id+'.png?v=146'),
   ...["ninja","king","knight","guardian","football","wizard","astro","robot","gem","pirate","blue","speed","dragon","tiger","bandit","loti"].map(id=>'./assets/portraits/'+id+'.webp'),
   './club.js','./club.css','./stadium.css','./inicio.css','./mesa.css','./menus.css','./dock.css','./journey.css','./progression.js','./journey.js','./flair.js','./mesa.js',
   './impact.css','./impact.js','./assets/arena/equipe.webp','./market.css','./market.js',...[6,9,10,11,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31].map(id=>'./assets/arena/ico-'+id+'.webp'),'./assets/arena/arena3.webp',
@@ -22,7 +23,7 @@ const FILES=[
     .map(name=>'./assets/paineis/'+name+'.webp'),
   './assets/paineis/online-rivals.webp?v=119',
   './assets/board-tradicional.webp','./assets/board-estrela.webp',
-  ...['gelo-fundo','gelo-frente','gelo-rachadura','escudo'].map(name=>'./assets/efeitos/'+name+'.webp'),
+  './assets/efeitos/cartas148.webp',
   ...['default-pawn','crowned','crystal','knight','football','wizard','astronaut','robot-pawn','shield-knight','ninja','pirate'].map(name=>'./assets/peoes/rivals/'+name+'.webp'),
   ...['arena','ribbon','online','ranked','home','coin','level','shop','cards','trophy','gear','book'].map(name=>'./assets/lobby-'+name+'.webp'),
   ...['close','bot','local','globe','square','hex'].map(name=>'./assets/popup-'+name+'.webp'),
@@ -35,7 +36,7 @@ const FILES=[
     'congelamento','teletransporte','velocidade-maxima','duelo-mortal','cacador-implacavel','escudo-de-protecao',
     'sorte-ou-azar','jogada-extra','troca-de-posicao','espelho-magico','ordem-real','peao-extra','verso',
     'coroa-blindada','invasao-real','cura','abrigo','investimento','seguro','imposto','arrancada','segunda-chance','tesouro'
-  ].map(name=>'./assets/cartas/'+name+'.webp?v=145'),
+  ].map(name=>'./assets/cartas/'+name+'.webp?v=146'),
   ...Array.from({length:16},(_,i)=>'./assets/art-'+i+'.webp'),
   ...Array.from({length:16},(_,i)=>'./assets/ui-'+i+'.webp')
 ];

@@ -985,7 +985,7 @@ function paintPawnArtwork(canvas,ctx,cell,artwork){
   loaded.then(()=>{
     if(pendingArt.get(canvas)!==draw)return;
     pendingArt.delete(canvas);
-    if(hasPawnArtwork(artwork))draw();
+    if(hasPawnArtwork(artwork)){draw();canvas.onArtwork?.();}
   });
   return false;
 }

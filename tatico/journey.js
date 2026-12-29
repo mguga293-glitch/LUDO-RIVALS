@@ -6,7 +6,6 @@ const num=n=>n.toLocaleString('pt-BR');
 const dateLabel=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',timeZone:'America/Sao_Paulo'});
 const types={local:'Local',bots:'Bots',online:'Online',ranked:'Ranqueada',cup:'Torneio'};
 const icons={classic:6,turbo:20,king:13,survival:24,duplas:11,tycoon:5,tournament:9};
-export const captureStyles={auto:['Por modo',6],ice:['Gelo',25],sun:['Solar',20],nova:['Estelar',13]};
 const tabs=(list,current,news=false)=>`<div class="path-tabs" role="group" aria-label="Seções">${list.map(([id,name])=>
  `<button type="button" data-action="path-${id}" ${news&&id==='titles'?'class="unread"':''} aria-pressed="${current===id}">${name}</button>`).join('')}</div>`;
 const gauge=(n,max,label)=>`<progress aria-label="${label}" value="${Math.min(n,max)}" max="${max}"></progress>`;
@@ -72,10 +71,8 @@ function career(data,modes){
  <p class="path-note subtle">Até 12 resultados e maior patente registrada neste aparelho a partir da v140.</p>`;
 }
 export function profileView(data,modes,view,summary){
- const {medals,title}=progress(data),fx=data.captureStyle||'auto';
- const titles=`<section class="career-list"><h3>Efeito de captura</h3>
- <div class="path-effects">${Object.entries(captureStyles).map(([id,[label,n]])=>`<button data-action="burst-${id}" aria-pressed="${fx===id}">${badge(n)}${label}</button>`).join('')}</div></section>
- <h3>Conquistas · ${medals.filter(t=>t.ready).length}/${medals.length}</h3>
+ const {medals,title}=progress(data);
+ const titles=`<h3>Conquistas · ${medals.filter(t=>t.ready).length}/${medals.length}</h3>
  <div class="path-list">${medals.sort((a,b)=>Number(b.ready)-Number(a.ready)).map(t=>titleTask(t,data)).join('')}</div>
  <button data-action="path-prizes" class="path-btn wide">Ver temporada</button>`;
  return tabs([['summary','Perfil'],['career','Carreira'],['titles','Títulos']],view,medals.some(t=>t.ready&&!data.seenTitles?.includes(t.id)))+

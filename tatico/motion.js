@@ -1,3 +1,9 @@
+import {animateSpell,spellDuration} from './flair.js';
+import {captureReady,newCapture} from './capture-art.js';
+import {illustrated} from './illustrated-fx.js';
+import {leap} from './rivals-vfx.js';
+import {animateCosmetics} from './pawn-fx.js';
+import {items} from './cosmetics.js';
 import {geometryFor,getColor,hopDuration,pawnEffectTiming,pawnTiming,positionOf} from './game.js';
 
 export const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -70,7 +76,6 @@ export function animatePopup(dialog,transition,done){
 const travelKinds=new Set(['step','speed','start','portal','capture','swap']);
 const effects={
   start:['#8feaff','icons/star'],
-  capture:['#ff9a72','icons/duel'],
   portal:['#f3a9ff','art-4'],
   draw:['#ffdc65','icons/star']
 };
@@ -79,7 +84,16 @@ function frame(time,point,{lift=0,scale=1,opacity=1,angle=0}={}){
   return {time,point,lift,scale,opacity,angle};
 }
 
-function hop(frames,from,to,at,duration,height){
+function hop(frames,from,to,at,duration,height,theme){
+  if(illustrated(theme)||['fire','ninja','volt'].includes(theme)){
+    const sign=Math.sign(to[0]-from[0])||1;
+    for(const t of [.09,.18,.28,.39,.51,.60,.68,.736,.81,.915,1]){
+      const {advance,height:rise,scale,tilt,stretch}=leap(theme,t);
+      const point=from.map((v,axis)=>v+(to[axis]-v)*advance);
+      frames.push({...frame(at+t*duration,point,{lift:height*rise,angle:sign*tilt*180/Math.PI,scale}),stretch});
+    }
+    return at+duration*.68;
+  }
   const airTime=duration*.68;
   for(const progress of [.23,.5,.77]){
     const arch=4*progress*(1-progress);
@@ -108,7 +122,30 @@ function vanish(frames,from,to,at,duration,capture){
   frames.push(frame(at+duration,to));
 }
 
-function plan(game,events,sprites,delay){
+// Em uma captura ilustrada, o último salto entra na casa depois do impacto.
+// Usamos o mesmo intervalo reservado à volta do oponente, sem alongar o turno.
+function finalHop(landings,tracks,point,at,length,attacker){
+  const h=landings.findLast(h=>h.piece.dataset.pawn.startsWith(attacker+':')&&
+    Math.abs(h.takeoff+h.interval-at)<1&&Math.hypot(h.point[0]-point[0],h.point[1]-point[1])<.025);
+  if(!h||h.delayed)return;
+  const frames=tracks.get(h.piece.dataset.pawn);
+  if(!frames||frames.at(-1).time>at+1)return;
+  h.delayed=true;
+  while(frames.length>1&&frames.at(-1).time>h.takeoff)frames.pop();
+  h.takeoff=at+length*.34;
+  h.interval=length*.65;
+  frames.push(frame(h.takeoff,h.from));
+  h.at=hop(frames,h.from,h.point,h.takeoff,h.interval,h.lift,h.theme);
+}
+function captureOwner(game,event,player){
+  if(event.attacker)return event.attacker;
+  // Compatibilidade com salas de versões anteriores, sem atribuir tempestades a um rival.
+  const history=game.history.filter(e=>e.id?.startsWith((game.serial-1)+':')&&e.icon==='duel');
+  return game.players.find(p=>history.some(e=>e.text===p.name+' mandou um peão de '+player.name+' para a base.'||
+    e.text===p.name+' capturou um peão de '+player.name+'.'))?.id;
+}
+
+function plan(game,events,sprites,delay,cue){
   const players=new Map(game.players.map(player=>[player.id,player]));
   const tracks=new Map(),payments=[],pulses=[],landings=[],pawnEffects=[],turboTrails=[],arrivals=[];
   let landedAt=delay,portalStart=null,swapStart=null,duration=0;
@@ -121,6 +158,8 @@ function plan(game,events,sprites,delay){
     const {kind,player:id,index,from,to}=event;
     const key=id+':'+index,player=players.get(id),sprite=sprites.get(key);
     if(!player||!sprite)continue;
+    const theme=items[sprite.piece.dataset?.effect]?.theme;
+    const style=theme??(items[sprite.piece.dataset?.impact]?.theme==='volt'?'volt':null);
     const position=progress=>positionOf(game,player,index,progress);
     if(!travelKinds.has(kind)){
       if(kind==='finish'){
@@ -150,15 +189,19 @@ function plan(game,events,sprites,delay){
     const end=to===player.pawns[index].pos?sprite.point:position(to);
     let cursor=at;
     if(at>last.time)frames.push(frame(at,last.point));
-    if(kind==='step'||kind==='speed'||kind==='swap'){
+    if(cue?.id==='portal'&&['step','portal'].includes(kind)){
+      // O teletransporte é um único salto visual. O resultado vem das regras.
+      vanish(frames,last.point,end,at,spellDuration(cue),false);
+      cursor+=spellDuration(cue);
+    }else if(kind==='step'||kind==='speed'||kind==='swap'){
       const delta=Math.sign(to-from),speed=kind==='speed';
       const color=getColor(player.color).light;
       const interval=hopDuration(Math.abs(to-from),speed);
       let previous=last.point;
       for(let pos=from+delta;delta&&pos!==to+delta;pos+=delta){
         const next=pos===to?end:position(pos);
-        const at=hop(frames,previous,next,cursor,interval,speed?13:19);
-        landings.push({point:next,color,at,turbo:speed,piece:sprite.piece,takeoff:cursor,interval});
+        const at=hop(frames,previous,next,cursor,interval,speed?13:19,style);
+        landings.push({from:previous,lift:speed?13:19,theme,point:next,color,at,turbo:speed,piece:sprite.piece,takeoff:cursor,interval});
         if(speed){
           const angle=Math.atan2(next[1]-previous[1],next[0]-previous[0]);
           turboTrails.push({piece:sprite.piece,at:cursor,interval,angle});
@@ -168,15 +211,29 @@ function plan(game,events,sprites,delay){
         cursor+=interval;
       }
     }else if(kind==='start'){
-      const touchdown=hop(frames,last.point,end,at,pawnTiming.start,25);
-      landings.push({point:end,color:getColor(player.color).light,at:touchdown,piece:sprite.piece,takeoff:at,interval:pawnTiming.start});
+      const touchdown=hop(frames,last.point,end,at,pawnTiming.start,25,style);
+      landings.push({from:last.point,lift:25,theme,point:end,color:getColor(player.color).light,at:touchdown,piece:sprite.piece,takeoff:at,interval:pawnTiming.start});
       cursor+=pawnTiming.start;
       pulses.push({kind,point:end,at:cursor-45});
     }else{
       const capture=kind==='capture',length=capture?pawnTiming.capture:pawnTiming.portal;
-      vanish(frames,last.point,end,at,length,capture);
+      const owner=capture&&captureOwner(game,event,player);
+      const attacker=owner&&sprites.get(owner+':0');
+      const theme=attacker&&items[attacker.piece.dataset?.impact]?.theme;
+      const impact=newCapture(theme)&&!captureReady()?null:theme;
+      const point=position(from);
       cursor+=length;
-      pulses.push({kind,point:position(from),at});
+      if(newCapture(impact)){
+        const start=Math.max(last.time,at-.54*length);
+        if(frames.at(-1).time>start)frames.pop();
+        frames.push(frame(start,last.point),frame(start,last.point,{opacity:0}),frame(cursor,end,{opacity:0}));
+        pulses.push({kind,point,at,start,impact,ms:length,end,victim:sprite.piece.firstElementChild,
+          eliminated:player.pawns[index].life===0});
+        finalHop(landings,tracks,point,at,length,owner);
+      }else{
+        vanish(frames,last.point,end,at,length,capture);
+        pulses.push({kind,point,at,impact,ms:length});
+      }
       if(!capture)pulses.push({kind,point:end,at:at+length*.48});
     }
     if(kind!=='capture')landedAt=Math.max(landedAt,cursor);
@@ -185,18 +242,24 @@ function plan(game,events,sprites,delay){
   return {tracks,pulses,landings,pawnEffects,turboTrails,arrivals,payments,duration};
 }
 
-function animateTrack(sprite,frames,width,height){
+function animateTrack(sprite,frames,width,height,followers){
   const {piece,point}=sprite;
+  const anchor=piece.closest('.star-route')?'-48%':'-64%';
   const duration=frames.at(-1).time;
   const rise=Math.max(.77,Math.min(1,width/365));
-  const keyframes=frames.map(({time,point:[x,y],lift,scale,opacity,angle})=>({
+  const keyframes=frames.map(({time,point:[x,y],lift,scale,opacity,angle,stretch=1})=>({
     offset:time/duration,opacity,
-    transform:'translate(calc(-50% + '+((x-point[0])*width)+'px), calc(-64% + '+((y-point[1])*height-lift*rise)+'px)) '+
-      'rotate('+angle+'deg) scale('+scale+')'
+    transform:'translate(calc(-50% + '+((x-point[0])*width)+'px), calc('+anchor+' + '+((y-point[1])*height-lift*rise)+'px)) '+
+      'rotate('+angle+'deg) scale('+(scale*(2-stretch))+','+(scale*stretch)+')'
   }));
   piece.classList.add('pawn-travelling');
   const animation=piece.animate(keyframes,{duration});
   animation.onfinish=()=>piece.classList.remove('pawn-travelling');
+  // A mesma amostra move o peão e desenha as asas, inclusive em aparelhos lentos.
+  if(followers){
+    animation.pause();
+    followers.push({animation,duration});
+  }
   return ()=>{animation.cancel();piece.classList.remove('pawn-travelling');};
 }
 
@@ -291,12 +354,16 @@ function animateIce(piece,at,thaw){
     {opacity:0,scale:'1.12 .93',offset:.57},
     {opacity:0,scale:1}
   ]:[
-    {opacity:0,scale:'.88 .07'},
-    {opacity:.92,scale:'1.04 .88',offset:.53},
+    {opacity:0,scale:'.42 .12'},
+    {opacity:.95,scale:'1.04 1.09',offset:.61},
+    {opacity:1,scale:'.98 .95',offset:.8},
     {opacity:1,scale:1}
   ];
   const shell=[...piece.querySelectorAll('.pawn-ice-back,.pawn-ice-front')];
-  const cleanups=shell.map(layer=>animatePawnLayer(layer,frames,at,duration));
+  const cleanups=shell.map((layer,i)=>{
+    const offset=thaw?0:i*62;
+    return animatePawnLayer(layer,frames,at+offset,duration-offset);
+  });
   if(!thaw)return cleanups;
 
   cleanups.push(animatePawnLayer(piece.querySelector('.pawn-ice-crack'),[
@@ -332,7 +399,10 @@ function animateGuard(piece,at,kind){
     ],at,duration));
   }else{
     cleanups.push(animatePawnLayer(art,[
-      {opacity:0,scale:.64},{opacity:1,scale:1.10,offset:.61},{opacity:1,scale:1}
+      {opacity:0,scale:.1,rotate:'-40deg',translate:'0 15%'},
+      {opacity:1,scale:1.22,rotate:'12deg',translate:'0 -9%',offset:.53},
+      {opacity:1,scale:.93,rotate:'-4deg',translate:'0 3%',offset:.79},
+      {opacity:1,scale:1,rotate:'0deg',translate:'0 0'}
     ],at,duration));
   }
   if(hit){
@@ -452,51 +522,44 @@ function animatePayment(layer,game,event,width,height){
   return cleanups;
 }
 
-import {emit} from './pawn-fx.js';
-const burstByMode={classic:'sun',turbo:'nova',duplas:'ice',survival:'ice',king:'nova',tycoon:'sun'};
-export function animateBoard(layer,game,events,sprites,delay,preference='auto'){
-  const burst=['ice','sun','nova'].includes(preference)?preference:burstByMode[game.duplas?'duplas':game.mode]||'sun';
-  const {tracks,pulses,landings,pawnEffects,turboTrails,arrivals,payments,duration}=plan(game,events,sprites,delay);
+export function animateBoard(layer,game,events,sprites,delay,cue=null){
+  const {tracks,pulses,landings,pawnEffects,turboTrails,arrivals,payments,duration:movement}=plan(game,events,sprites,delay,cue);
+  const duration=cue?Math.max(movement,delay+spellDuration(cue)):movement;
   const cleanups=[];
   const {clientWidth:width,clientHeight:height}=layer;
+  const followers=[];
+  const attached=new Set(landings.filter(h=>illustrated(h.theme)||h.delayed).map(h=>h.piece));
+  for(const p of pulses)if(p.victim)attached.add(p.victim.parentNode);
   for(const [key,frames] of tracks){
     const sprite=sprites.get(key);
     if(frames.some(value=>value.lift>6&&value.opacity===1)){
       cleanups.push(animateShadow(layer,sprite,frames,width,height));
     }
-    cleanups.push(animateTrack(sprite,frames,width,height));
+    cleanups.push(animateTrack(sprite,frames,width,height,
+      !reducedMotion.matches&&width&&height&&attached.has(sprite.piece)?followers:null));
   }
   for(const payment of payments)cleanups.push(...animatePayment(layer,game,payment,width,height));
-  const apply=(piece,at,ms,event)=>{
-    if(!piece.dataset?.effect||piece.dataset.effect==='no-effect'||reducedMotion.matches)return;
-    const clear=emit(piece,at,ms,event);
-    if(clear)cleanups.push(clear);
-  };
-  for(const landing of landings){
-    cleanups.push(animateLanding(layer,landing));
-    apply(landing.piece,landing.takeoff,landing.interval,'step');
+  if(!reducedMotion.matches){
+    if(cue){
+      const span=['boost','dash','swap'].includes(cue.id)?duration-delay:spellDuration(cue);
+      const clear=animateSpell(layer,game,cue,sprites,delay,span);
+      if(clear)cleanups.push(clear);
+    }
+    const remove=animateCosmetics(layer,landings,pulses,width,height,duration,followers);
+    if(remove)cleanups.push(remove);
   }
-  for(const trail of turboTrails)cleanups.push(animateTurboTrail(trail));
+  for(const landing of landings)if(!landing.theme)cleanups.push(animateLanding(layer,landing));
+  for(const trail of turboTrails)if(!items[trail.piece.dataset?.effect]?.theme)cleanups.push(animateTurboTrail(trail));
   for(const {kind,piece,at} of pawnEffects){
-    if(kind==='freeze'||kind==='thaw')apply(piece,at,pawnEffectTiming[kind],kind);
     const animations=kind==='freeze'||kind==='thaw'?animateIce(piece,at,kind==='thaw'):
       animateGuard(piece,at,kind);
     cleanups.push(...animations);
   }
   for(const arrival of arrivals)cleanups.push(...animateArrival(layer,arrival));
   for(const pulse of pulses){
-    cleanups.push(animatePulse(layer,pulse));
     if(pulse.kind==='capture'){
-      for(let i=0;i<10;i++){
-        const a=i*Math.PI/5,d=(i%2?29:42)*Math.min(1,width/360);
-        const fall=burst==='ice'?38:burst==='nova'?-9:5;
-        const chip=boardDecoration(layer,'impact-chip burst-'+burst+(i%2?' hot':''),pulse.point);
-        const pose=(t,scale)=>'translate(calc(-50% + '+d*t*Math.cos(a)+'px),calc(-50% + '+(d*t*Math.sin(a)+t*t*fall-16*t)+'px)) rotate('+(a+t*4)+'rad) scale('+scale+')';
-        cleanups.push(animateDecoration(chip,[{opacity:0,transform:pose(0,.3)},
-          {opacity:1,offset:.22,transform:pose(.36,1.28)},{opacity:0,transform:pose(1,.42)}],
-          {duration:pawnTiming.capture,delay:pulse.at,fill:'both',easing:'ease-out'}));
-      }
-    }
+      if(!pulse.impact)cleanups.push(animateLanding(layer,{...pulse,color:'#fff2a6'}));
+    }else cleanups.push(animatePulse(layer,pulse));
   }
   return {duration,stop:()=>cleanups.forEach(cleanup=>cleanup())};
 }

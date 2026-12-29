@@ -636,7 +636,7 @@ const actionRandom=new WeakMap();
 function recordMotion(game,kind,player,pawn,from=pawn.pos){
   actionMotion.get(game).push({kind,player:player.id,index:player.pawns.indexOf(pawn),from,to:pawn.pos});
 }
-function returnPawn(game,player,pawn) {
+function returnPawn(game,player,pawn,attacker=null) {
   const from=pawn.pos;
   if(game.duplas){
     const index=player.pawns.indexOf(pawn),ally=partner(game,player);
@@ -646,7 +646,11 @@ function returnPawn(game,player,pawn) {
   Object.assign(pawn,{pos:-1,shield:'',frozen:false});
   delete pawn.houseShieldUntil;
   delete pawn.cardShieldTurns;
-  if(from>=0)recordMotion(game,'capture',player,pawn,from);
+  if(from>=0){
+    recordMotion(game,'capture',player,pawn,from);
+    // Quem vence o duelo pode ser o defensor. Tempestades e reflexos não são abates.
+    if(attacker)actionMotion.get(game).at(-1).attacker=attacker.id;
+  }
 }
 
 function thawPawns(game,player){
@@ -708,7 +712,7 @@ function attack(game,attacker,target,sourcePawn,targetPawn,ordinary=false){
 }
 
 function capture(game,attacker,target,targetPawn){
-  returnPawn(game,target,targetPawn);
+  returnPawn(game,target,targetPawn,attacker);
   attacker.captures++;
   if(game.duplas){
     attacker.captureRound=game.round;
@@ -1344,6 +1348,8 @@ export function perform(game,actorId,action,rng=Math.random,now=Date.now()) {
   actionMotion.set(game,events);
   actionRandom.set(game,rng);
   const duel=game.duel,round=game.round;
+  const taxPayers=action.type==='card'&&action.id==='tax'?
+    game.players.filter(q=>q.id!==actorId&&!q.withdrawn&&q.points>0).map(q=>q.id):null;
   try{applyAction(game,action,rng,now);}
   finally{actionMotion.delete(game);actionRandom.delete(game);}
   const actor=game.players.find(x=>x.id===actorId);
@@ -1366,8 +1372,20 @@ export function perform(game,actorId,action,rng=Math.random,now=Date.now()) {
     (action.type==='card'&&['shield','mirror'].includes(action.id)&&action.target?.player!==actorId&&actor.note.text===signals[0])))delete actor.note;
   if(game.event&&game.winner)recordFinish(game,standing(game));
   game.serial++;
-  if(events.length)game.motion={serial:game.serial,actor:actorId,events};
-  else delete game.motion;
+  if(events.length||action.type==='card'){
+    game.motion={serial:game.serial,actor:actorId,events};
+    if(action.type==='card'){
+      // Só o alvo público validado. Nunca repasse objetos de entrada, mão ou sorteio.
+      const card=CARD[action.id],cast={id:card.id};
+      if(card.target&&card.target!=='auto'&&action.target){
+        const player=game.players.find(q=>q.id===action.target.player);
+        if(player)cast.player=player.id;
+        if(Number.isInteger(action.target.index))cast.index=action.target.index;
+      }
+      if(card.id==='tax')cast.payers=taxPayers;
+      game.motion.cast=cast;
+    }
+  }else delete game.motion;
   return game;
 }
 

@@ -1,7 +1,9 @@
-import {previewEffect,emit} from './pawn-fx.js';
+import {newCapture,prepareCaptures} from './capture-art.js';
+import {illustrated,prepareIllustrations} from './illustrated-fx.js';
+import {previewEffect,paintEffects} from './pawn-fx.js';
 import {recordJourney,progress,calendar,remaining,dailyReward,peakRating} from './progression.js';
-import {profileView,missionsView,seasonView,homeJourney,captureStyles,seasonLabel} from './journey.js';
-import {announceCard,seatAnchor} from './flair.js';
+import {profileView,missionsView,seasonView,homeJourney,seasonLabel} from './journey.js';
+import {cardCue,previewSpell,prepareSpells,seatAnchor} from './flair.js';
 import {renderTable} from './mesa.js';
 import {club} from './club.js';
 import {badge as impactIcon,mascot,frame,paintMenuIcons} from './impact.js';
@@ -29,7 +31,7 @@ const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer:
 const appBadges={dice:6,chat:21,ranked:8,trophy:3,cards:1,gift:23,shield:25,people:11,book:12,coin:5};
 const icon=id=>Object.hasOwn(appBadges,id)?impactIcon(appBadges[id]):'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=145';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=146';
 const cardBack=cardArt({artwork:'verso'});
 const backImage='<img src="'+cardBack+'" alt="" width="525" height="815" draggable="false">';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';
@@ -102,7 +104,7 @@ let screen='home', matchStarted=false;
 
 function readWallet(fallback=null){
   const saved=stored(walletKey,fallback);
-  const unlocked=Array.isArray(saved?.owned)?saved.owned.filter(id=>Object.hasOwn(shopItems,id)):[];
+  const unlocked=Array.isArray(saved?.owned)?saved.owned.filter(id=>typeof id==='string'):[];
   const owned=unlocks(unlocked,readStats().peak?.points);
   const coins=Number.isSafeInteger(saved?.coins)&&saved.coins>=0?saved.coins:120;
   const equipped=appearance(saved?.equipped??{frames:saved?.frame});
@@ -262,7 +264,12 @@ function localGame(event){
 }
 const localProfilePlayer=()=>game.players.find(player=>player.id==='p0');
 function playerLooks(player){
-  if(kind==='online'&&room)return appearance(room.members.find(member=>member.id===player.id)?.looks);
+  if(kind==='online'&&room){
+    const look=appearance(room.members.find(member=>member.id===player.id)?.looks);
+    // Salas antigas podem ainda não conhecer os dois espaços de efeitos.
+    if(player.id===room.me)return {...look,effects:wallet.equipped.effects,captures:wallet.equipped.captures};
+    return look;
+  }
   return player.id===localProfilePlayer()?.id?wallet.equipped:appearance();
 }
 function avatar(player,look){
@@ -374,6 +381,7 @@ function paintPieces(locked,recordPositions){
   const p=current(game);
   const valid=new Set(!locked&&!selected&&localActor()?movable(game):[]);
   const targets=locked?[]:activeTarget();
+  if(game.mode!=='classic')prepareSpells();
   const sprites=new Map();
   const countAt=new Map();
   const playing=!game.winner&&!['won','interval','eventBreak'].includes(game.phase);
@@ -404,22 +412,10 @@ function paintPieces(locked,recordPositions){
       const canvas=document.createElement('canvas');
       canvas.setAttribute('aria-hidden','true');
       piece.append(canvas);
-      canvas.addEventListener('animationiteration',e=>{
-        if(e.animationName==='celebrate-center'&&piece.dataset.effect!=='no-effect'&&canAnimate()
-           &&piece.classList.contains('celebrating')&&screen==='match'&&!game?.winner){
-          emit(piece,68,345,'step');
-        }
-      });
-      for(const [className,file] of [
-        ['pawn-ice pawn-ice-back','gelo-fundo'],
-        ['pawn-ice pawn-ice-front','gelo-frente'],
-        ['pawn-ice pawn-ice-crack','gelo-rachadura'],
-        ['pawn-guard','escudo']
-      ]){
-        const layer=new Image();
-        layer.className=className;
-        layer.src='./assets/efeitos/'+file+'.webp';
-        layer.alt='';
+      for(const cls of ['pawn-ice pawn-ice-back','pawn-ice pawn-ice-front','pawn-ice pawn-ice-crack','pawn-guard']){
+        const layer=document.createElement('span');
+        layer.className=cls;
+        layer.setAttribute('aria-hidden','true');
         piece.append(layer);
       }
       const trail=document.createElement('span');
@@ -437,7 +433,14 @@ function paintPieces(locked,recordPositions){
       piece.dataset.skin=look.pawns;piece.dataset.team=player.color;
     }
     if(piece.dataset.position!==String(pawn.pos))piece.dataset.position=pawn.pos;
-    if(piece.dataset.effect!==look.effects)piece.dataset.effect=look.effects;
+    if(piece.dataset.effect!==look.effects){
+      piece.dataset.effect=look.effects;
+      if(illustrated(shopItems[look.effects]?.theme))prepareIllustrations();
+    }
+    if(piece.dataset.impact!==look.captures){
+      piece.dataset.impact=look.captures;
+      if(newCapture(shopItems[look.captures]?.theme))prepareCaptures();
+    }
     const legal=(player.id===p.id&&valid.has(index))||targets.some(t=>t.player===player.id&&t.index===index);
     const arrived=goal!==null&&pawn.pos===goal;
     piece.classList.toggle('celebrating',arrived&&playing&&!hidden);
@@ -501,17 +504,17 @@ function resetPresentation(){
   prevRoll='';
 }
 
-function playPresentation(events,sprites,rolling){
+function playPresentation(events,sprites,rolling,cue){
   duelRolling=events.find(event=>event.kind==='duel-roll')?.player??null;
   let delay=duelRolling?diceDuration:rolling?pawnTiming.rollLead:0;
   const dialog=$('dialog');
-  if(!rolling&&!duelRolling&&!dialog.open&&events.some(event=>pawnEffectTiming[event.kind])){
+  if(!rolling&&!duelRolling&&!dialog.open&&(cue||events.some(event=>pawnEffectTiming[event.kind]))){
     for(const animation of dialog.getAnimations()){
       const remaining=animation.effect?.getComputedTiming().endTime-Number(animation.currentTime);
       if(Number.isFinite(remaining))delay=Math.max(delay,remaining);
     }
   }
-  boardMotion=animateBoard($('pieces'),game,events,sprites,delay,readStats().captureStyle);
+  boardMotion=animateBoard($('pieces'),game,events,sprites,delay,cue);
   const duration=Math.max(boardMotion.duration,rolling||duelRolling?diceDuration:0);
   movementTimer=setTimeout(()=>{
     movementTimer=null;
@@ -614,9 +617,10 @@ function render(){
     $('board-art').setAttribute('aria-label','Tabuleiro '+(game.board==='hex'?(regulated?'em estrela':'hexagonal'):'tradicional')+' com '+geom.route.length+' casas no percurso');
     boardPainted=hash;
   }
-  const launching=rolling||events.length>0;
-  const sprites=paintPieces(launching||movementTimer!==null,events.length>0);
-  if(launching)playPresentation(events,sprites,rolling);
+  const cue=animate?cardCue(game,CARD):null;
+  const launching=rolling||events.length>0||!!cue;
+  const sprites=paintPieces(launching||movementTimer!==null,events.length>0||!!cue);
+  if(launching)playPresentation(events,sprites,rolling,cue);
   const busy=movementTimer!==null;
   const drawing=['draw','drawResult','exchange'].includes(game.phase);
   const preparingDraw=game.phase==='draw'&&(game.draw.revealAt??0)>gameNow();
@@ -725,7 +729,8 @@ function render(){
     if(canStand(game,actor))hint='Toque nas vidas e ative Último Fôlego.';
   }
   const invest=game.mode==='tycoon'&&!simpleTycoon(game)&&moveOnBoard&&canAct&&!game.boosted&&actor.points>=2&&actor.pawns.some(x=>x.pos>=0);
-  const controls=presenting?btn('Aguarde','','btn-purple','dice',true):game.phase==='purchase'?
+  const controls=presenting&&cue?'<img class="spell-card" alt="" src="'+cardArt(CARD[cue.id])+'">':
+    presenting?btn('Aguarde','','btn-purple','dice',true):game.phase==='purchase'?
     '<div class="roll-options">'+btn('Comprar · '+market(game).price,'buy','btn-green','coin',!canAct)+btn('Pular','skip-buy','btn-purple','',!canAct)+'</div>':
     invest?btn('Avançar +1 · 2 moedas','invest','btn-gold','coin'):moveOnBoard?'':game.phase==='secondChance'
     ? '<div class="roll-options">'+btn('Manter','second-keep','btn-green','check',!canAct)+btn('Rolar de novo','second-retry','btn-purple','dice',!canAct)+'</div>'
@@ -735,7 +740,7 @@ function render(){
   const turnHint=presenting?'':hint+(game.die!==game.raw?(spec?'Avanço de '+game.die+' casas.':' Total com carta: '+game.die+'.'):'');
   const allyMove=game.duplas&&game.helping&&['move','roll'].includes(game.phase);
   const turnCaption=game.phase==='eventBreak'&&!presenting?'Intervalo do torneio':game.phase==='interval'&&!presenting?'Corrida '+game.stages.length+' concluída':allyMove&&!presenting?getColor(actor.color).name+' move '+getColor(current(game).color).name:presenting?getColor(turnPlayer.color).name:game.phase==='won'?'Resultado da mesa':getColor(actor.color).name+' joga agora';
-  const turnTitle=presenting?'Em movimento':title;
+  const turnTitle=presenting?(cue?CARD[cue.id].name:'Em movimento'):title;
   $('turn-card').innerHTML=diceScene(shownDie,rolling)+'<div class="turn-content">'+
     '<div class="turn-top'+(choosingPawn&&!invest?' choosing-pawn':'')+'">'+avatar(turnPlayer)+'<div><small title="'+esc(turnCaption)+'">'+esc(turnCaption)+
     '</small><h2 title="'+esc(turnTitle)+'">'+esc(turnTitle)+'</h2></div></div>'+
@@ -760,7 +765,6 @@ function render(){
   if(modal==='eventScore'&&changed&&game.phase!=='eventBreak')close();
   if(game.phase==='eventBreak'&&!busy&&(!modal||modal==='eventScore'))open('eventScore');
   if(game.phase==='won'&&!busy&&(!modal||modal==='win')&&!userClosedWin)open('win');
-  if(animate)announceCard(game,CARD,cardArt);
   scheduleDraw();
   scheduleBot();
 }
@@ -1076,6 +1080,27 @@ function receiveOnline(msg,data,quiet){
     if(previousGame&&previousGame.serial!==msg.game.serial)selected=null;
     if(previousGame&&!previousGame.winner&&msg.game.winner)sound('win');
     kind='online';game=msg.game;
+    // Algumas salas ainda enviam apenas o registro textual da jogada.
+    if(previousGame&&previousGame.serial+1===game.serial&&!game.motion?.cast){
+      const cue=cardCue(game,CARD);
+      if(cue){
+        const action=data.type==='action'&&data.action?.id===cue.id?data.action:null;
+        if(action?.target)Object.assign(cue,{player:action.target.player,index:action.target.index});
+        for(const q of game.players){
+          const before=previousGame.players.find(p=>p.id===q.id);
+          if(!before)continue;
+          if(cue.id==='comet'&&q.royalOrder&&!before.royalOrder)cue.player=q.id;
+          if(cue.id==='armor'&&q.armored!=null&&before.armored!==q.armored)cue.index=q.armored;
+          if(cue.id==='mirror'||cue.id==='heal'){
+            const i=q.pawns.findIndex((p,k)=>cue.id==='heal'?p.life>before.pawns[k].life:p.shield==='mirror'&&before.pawns[k].shield!=='mirror');
+            if(i!==-1)Object.assign(cue,{player:q.id,index:i});
+          }
+        }
+        if(cue.id==='tax')cue.payers=previousGame.players.filter(p=>p.id!==cue.actor&&p.points>0&&!p.withdrawn).map(p=>p.id);
+        game.motion??={actor:cue.actor,serial:game.serial,events:[]};
+        game.motion.cast=cue;
+      }
+    }
     if(!previousGame)lastResult=null;
     if(game.winner)saveResult();
     matchStarted=true;
@@ -1515,14 +1540,14 @@ function configFields(){
     setupChoice('color','Sua cor',colors.map(color=>[color.id,color.name]))+
     (paired?'<p class="ally-color" role="status">'+impactIcon(11)+'Seu parceiro <b>'+ally.name+'</b></p>':'');
 }
-function itemPreview(id){
+function itemPreview(id,detail=false){
   const item=shopItems[id];
   if(item.category==='frames'||item.category==='photos'){
     const equipped={...wallet.equipped,[item.category]:id};
     return avatar({color:settings.color},equipped);
   }
   if(item.category==='pawns')return '<canvas class="shop-pawn" data-preview-pawn="'+id+'" aria-hidden="true"></canvas>';
-  if(item.category==='effects')return previewEffect(id,wallet.equipped.pawns);
+  if(['effects','captures'].includes(item.category))return previewEffect(id,wallet.equipped.pawns,detail);
   return item.asset?'<img class="shop-art" src="'+item.asset+'" alt="">':'<i class="arena-icon ico-26" aria-hidden="true"></i>';
 }
 async function selectItem(id){
@@ -1984,6 +2009,7 @@ function cardFeature(card,description,showTitle=false){
 }
 function cardContent(){
   const {id,origin}=selectedCard,live=origin==='hand';
+  prepareSpells();
   const c=cardInfo(id,live?game:catalogRules());
   const availableIn=['turbo','duplas',...Object.keys(variantDecks).filter(id=>id!=='tournament'||game.mode==='tournament')].filter(mode=>
     (variantDecks[mode]??CARDS.map(card=>card.id)).includes(id)).map(mode=>modes[mode][0]);
@@ -2002,6 +2028,7 @@ function cardContent(){
     (live&&!enabled?'<p class="quiet-note card-unavailable">'+unavailable+'</p>':'')+
     (!live&&catalogMode==='all'?'<p class="deck-note">'+availableIn.join(' · ')+'</p>':'')+
     '</div><div class="dialog-actions identity-actions">'+
+    (!live?btn('Ver efeito','card-demo','identity-primary','bolt'):'')+
     (live?btn('Usar carta','card-use','identity-primary','cards',!enabled):btn('Voltar ao catálogo','catalog-back','identity-secondary'))+
     (live&&movementTimer===null&&canDiscard(game,id)&&localActor()?btn('Descartar','card-discard','identity-secondary'):'')+
     (live?btn('Voltar às cartas','hand-back','identity-secondary'):'')+'</div>';
@@ -2573,6 +2600,7 @@ function refreshModal(resetScroll=false){
   body.innerHTML=types[modal]();
   if(modal==='win')communityUI.mountPodium(body.querySelector('.match-podium'));
   paintMenuIcons(body);
+  if(modal==='profile')paintEffects(body);
   if(modal==='profile')for(const canvas of body.querySelectorAll('[data-preview-pawn]'))paintPawn(canvas,getColor(settings.color),canvas.dataset.previewPawn);
   $('close-dialog').disabled=modal==='confirm'&&onlineBusy;
   if(modal==='confirm'&&$('exit-note'))dialog.setAttribute('aria-describedby','exit-note');
@@ -2738,13 +2766,12 @@ document.addEventListener('click',e=>{
     $('dialog-body').querySelector('[data-action="'+action+'"]')?.focus({preventScroll:true});return;
   }
   if(action.startsWith('claim-')&&modal==='daily'){receiveReward(button);return;}
-  if(action.startsWith('wear-')||action.startsWith('burst-')){
+  if(action.startsWith('wear-')){
     const stats=readStats(),id=action.slice(action.indexOf('-')+1);
-    if(action.startsWith('burst-')&&Object.hasOwn(captureStyles,id))stats.captureStyle=id;
-    else if(id==='none'||progress(stats).medals.some(t=>t.id===id&&t.ready))stats.equippedTitle=id;
+    if(id==='none'||progress(stats).medals.some(t=>t.id===id&&t.ready))stats.equippedTitle=id;
     else return;
     keep(recordKey,stats);homeJourney(stats,wallet);refreshModal();
-    message(action.startsWith('burst-')?'Efeito escolhido':id==='none'?'Título removido':'Título equipado');
+    message(id==='none'?'Título removido':'Título equipado');
     return;
   }
   if(action.startsWith('draw-pick-')){if(localActor())take({type:'draw-pick',index:Number(action.slice(10))});return;}
@@ -2855,6 +2882,18 @@ document.addEventListener('click',e=>{
     case 'catalog-open':
       catalogMode=modal==='rules'?(bookMode==='classic'?'all':bookMode):(game.duplas?'duplas':game.mode);
       deckTab='all';drill('catalog',button);break;
+    case 'card-demo':{
+      if(modal!=='card'||selectedCard?.origin!=='catalog')break;
+      const host=$('dialog-body').querySelector('.identity-content');
+      const id=selectedCard.id;
+      host.innerHTML='<div class="spell-demo"><canvas role="img" aria-label="Efeito de '+esc(CARD[id].name)+'"></canvas><p>'+esc(cardInfo(id,catalogRules()).text)+'</p></div>';
+      const blue=document.createElement('canvas'),red=document.createElement('canvas');
+      paintPawn(blue,getColor('blue'),wallet.equipped.pawns);
+      paintPawn(red,getColor('red'));
+      previewSpell(host.querySelector('canvas'),id,blue,red);
+      button.textContent='Repetir efeito';
+      host.scrollTop=0;break;
+    }
     case 'catalog-back':case 'hand-back':backPanel();break;
     case 'target-cancel':selected=null;render();break;
     case 'card-cancel':dismissDialog();break;

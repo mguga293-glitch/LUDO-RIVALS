@@ -98,21 +98,21 @@ export function variantActions(g,action,rng,ctx){
     ctx.payment(kind,tile,amount,p.id);
     log(g,(kind==='payday'?'Dia de pagamento! ':'Tesouro surpresa! ')+p.name+' ganhou '+amount+' moedas.','coin');
   }
-  function loseLife(q,x){
+  function loseLife(q,x,winner=null){
     if(q.standingGuard){
       delete q.standingGuard;
       log(g,q.name+' resistiu com Último Fôlego!','shield');
       return false;
     }
     x.life--;
-    if(x.pos>=0)sendBack(g,q,x);
+    if(x.pos>=0)sendBack(g,q,x,winner);
     if(!alive(q)){
       g.eliminated.push(q.id);
       log(g,q.name+' foi eliminado.','duel');
     }
   }
   function hunt(winner,loser,pawn){
-    loseLife(loser,pawn);
+    loseLife(loser,pawn,winner);
     if(advanced(g)&&!pawn.life&&awardCard(g,winner,rng))log(g,'Caçada! '+winner.name+' ganhou uma carta.','cards');
   }
   function finalDuel(){
@@ -240,7 +240,7 @@ export function variantActions(g,action,rng,ctx){
         if(mode==='survival'){
           hunt(p,rival,victim);
           if(g.players.filter(alive).length===1)return win(p);
-        }else sendBack(g,rival,victim);
+        }else sendBack(g,rival,victim,p);
       }
     }
     if(treasureAt(g,tile)){
@@ -293,7 +293,7 @@ export function variantActions(g,action,rng,ctx){
       const defeated=d.attackerWon?rival:p;
       for(const x of alivePawns(defeated)){
         x.life=0;
-        if(x.pos>=0)sendBack(g,defeated,x);
+        if(x.pos>=0)sendBack(g,defeated,x,winner);
       }
       g.eliminated.push(defeated.id);
       return win(winner);
