@@ -17,18 +17,18 @@
 
 /* Perfil, nível e carteira */
 #home-screen.cidade .impact-status{
-  position:absolute;inset:1.7cqh var(--m) auto;display:flex;align-items:center;
-  height:9.3cqh;gap:2.9cqw;padding:0 1.85cqw 0 0;border:var(--borda);border-radius:3.8cqw;
-  background:linear-gradient(166deg,#ffffff0c 42%,transparent 42.4%),linear-gradient(110deg,#213e86,#101e56);
+  position:absolute;inset:3.05cqh var(--m) auto 10cqw;display:flex;align-items:center;
+  height:9.48cqh;gap:2cqw;padding:0 1.85cqw 0 0;border:var(--borda);border-radius:3.5cqw;
+  background:linear-gradient(165deg,#ffffff15 47%,transparent 47.5%),linear-gradient(115deg,#0f56ab,#101952);
   box-shadow:inset 0 .65cqw #688df96b,inset 0 -.8cqw #050b304d,0 .85cqw #030e2e;
 }
-#home-screen.cidade .impact-profile{flex:1;height:100%;overflow:visible;gap:2.5cqw;min-width:0}
-/* O quadrado acompanha a altura interna da barra, inclusive no navegador do celular. */
+#home-screen.cidade .impact-profile{flex:1;height:100%;overflow:visible;gap:.45cqw;min-width:0}
+/* A moldura sobressai à esquerda da barra, com espaço próprio acima dos atalhos. */
 #home-screen.cidade .lobby-avatar{
-  flex:none;width:auto;height:100%;max-height:18cqw;aspect-ratio:1;margin:0 0 0 .35cqw;
-  filter:drop-shadow(0 1px 0 #020c2c9e)
+  flex:none;width:min(27.4cqw,14.95cqh);height:auto;aspect-ratio:1;margin:0 0 0 -9.45cqw;
+  filter:drop-shadow(0 .6cqw 0 #07123b)
 }
-#home-screen.cidade .level-info{flex:1;max-width:none;gap:.73cqh;align-self:center;padding:0 .3cqw .45cqh}
+#home-screen.cidade .level-info{flex:1;max-width:none;gap:1.1cqh;align-self:center;padding:0 .3cqw .45cqh}
 #home-screen.cidade #lobby-player{
   font:700 min(5.7cqw,2.95cqh)/1 var(--heading);white-space:nowrap;padding:0 .4cqw .25cqh;
   text-transform:none;-webkit-text-stroke:.13em #0b1743;text-shadow:0 .085em #060d2a;
@@ -43,11 +43,11 @@
 #home-screen.cidade .level-badge.high-level{font-size:min(3.2cqw,1.8cqh)}
 #home-screen.cidade .impact-coins{
   position:relative;flex:none;min-height:0;height:min(9cqw,4.9cqh);min-width:19.7cqw;max-width:27cqw;
-  border-radius:2cqw;margin-left:3.9cqw;background:#050e2f;gap:.9cqw;padding:0 2.1cqw 0 0;
+  border-radius:2cqw;margin-left:3cqw;background:#050e2f;gap:.9cqw;padding:0 2.1cqw 0 0;
   font-size:min(5.63cqw,3.16cqh);text-shadow:0 .09em #010b24;box-shadow:inset 0 .55cqw #030924,0 .36cqw #ffffff1c;
 }
 #home-screen.cidade .impact-coins:after{
-  content:"";position:absolute;right:calc(100% + 3.9cqw);top:-18%;bottom:-18%;width:.4cqw;
+  content:"";position:absolute;right:calc(100% + 3.6cqw);top:-18%;bottom:-18%;width:.4cqw;
   background:#7ca8ff82;box-shadow:.33cqw 0 #041849;
 }
 #home-screen.cidade .impact-coins .arena-icon{width:min(10cqw,5.5cqh);margin-left:-2.5cqw}
@@ -76,8 +76,8 @@
 #home-screen.cidade .palco .atalho.ranked-choice{--luz:#f3dcff;--topo:#b07cff;--base:#7040e9;--pe:#44219f;order:initial;width:auto;height:auto;margin:0}
 #home-screen.cidade .palco .atalho.events-choice{--luz:#fffaaa;--topo:#ffca31;--base:#ff9414;--pe:#ce550b}
 #home-screen.cidade .lobby-modes{
-  position:absolute;inset:13.25cqh var(--m) auto;margin:0;z-index:1;
-  display:grid;grid-template-columns:1fr 1.04fr 1fr;gap:1.75cqw;height:11.85cqh;
+  position:absolute;inset:16.45cqh var(--m) auto;margin:0;z-index:1;
+  display:grid;grid-template-columns:1fr 1.04fr 1fr;gap:1.75cqw;height:11.5cqh;
 }
 #home-screen.cidade .palco .atalho{
   flex-direction:column;min-width:0;padding:0 0 .52cqh;gap:.47cqh;

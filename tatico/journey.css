@@ -128,9 +128,8 @@
 
 /* A borda indica a vez mesmo com as animações reduzidas. */
 #match-screen .competidor.vez::before{
- border-color:#ffe94b;box-shadow:0 0 0 .45cqw #081437,0 .8cqw #071331,inset 0 .65cqw #fff5;
+ box-shadow:0 0 0 .45cqw #081437,0 .8cqw #071331,inset 0 .65cqw #fff5;
 }
-#match-screen .competidor:not(.vez) .avatar{filter:saturate(.8)}
 #board-emojis .board-emoji{width:clamp(34px,13.7%,66px)}
 #board-emojis .board-emoji::before{
  content:"";position:absolute;z-index:-1;inset:-3%;border:2px solid #10152b;background:#fff;border-radius:48%;box-shadow:0 2px #10152b

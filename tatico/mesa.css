@@ -5,7 +5,7 @@ body[data-screen=match]::before,body[data-screen=match]::after{display:none}
 #match-screen {
   --stroke:#060e25;--aro:clamp(2px,.59vw,3px) solid var(--stroke);
   --edge:min(95.5cqw,50.7cqh,calc(100cqh - var(--top) - var(--nav) - var(--play) - 2 * var(--deck) - 4cqh));
-  --deck:min(14.4cqw,7.3cqh);
+  --deck:min(17.4cqw,9.15cqh);
   --nav:max(52px,9.8cqh);
   --top:max(51px,8.55cqh);
   --play:12.15cqh;
@@ -74,34 +74,27 @@ body[data-screen=match]::before,body[data-screen=match]::after{display:none}
 .competidor.green{--light:#bfff74;--main:#66df28;--deep:#20951b}
 .competidor.yellow{--light:#fffa8b;--main:#ffcc00;--deep:#e27f00}
 #match-screen .competidor{
-  --face:var(--deck);--recuo:clamp(2px,.69cqw,3.5px);
-  position:relative;display:flex;align-items:center;gap:1.6cqw;
-  width:43.82cqw;height:var(--face);background:transparent;padding:0;border:0;isolation:isolate;
+  --face:var(--deck);
+  position:relative;display:flex;align-items:center;gap:.4cqw;
+  width:45cqw;height:var(--face);background:transparent;padding:0;border:0;isolation:isolate;
   font:700 min(4.68cqw,2.59cqh)/1 var(--display);
 }
+/* A faixa inclinada fica atrás do retrato. O quadrado ocupa a altura da linha. */
 .competidor::before{
-  content:'';position:absolute;z-index:-1;inset:0;
-  border:var(--aro);border-radius:calc(var(--face)*.23);
-  background:
-    linear-gradient(180deg,#fff1 0% 9%,transparent 10%),
-    linear-gradient(90deg,#0b1c47 0 calc(var(--face) - var(--recuo)),#4865a5 calc(var(--face) - var(--recuo)),transparent var(--face)),
-    linear-gradient(180deg,transparent 87%,var(--main) 88%),
-    linear-gradient(170deg,#233c78 38%,#132658 39%);
+  content:'';position:absolute;z-index:-1;inset:15% .8% 15% calc(var(--face)*.37);
+  transform:skew(-6deg);border:var(--aro);border-radius:1.85cqw;
+  background:linear-gradient(#fff2 0 10%,transparent 10% 88%,var(--main) 88%),linear-gradient(165deg,#233e80 44%,#12245b 45%);
   box-shadow:0 .72cqw var(--stroke);
 }
-/* Todos os lugares usam o mesmo encaixe à esquerda, sem inverter o retrato. */
-.competidor .avatar{
-  width:calc(var(--face) - 2 * var(--recuo));height:auto;aspect-ratio:1;
-  flex:none;margin-inline-start:var(--recuo)
+#match-screen .competidor .avatar{
+  width:var(--face);height:auto;aspect-ratio:1;flex:none;margin-left:-.8cqw;
+  filter:drop-shadow(0 .45cqw 0 #061235)
 }
-.competidor .info{display:grid;justify-items:start;gap:.36cqh}
+.competidor .info{display:grid;justify-items:start;gap:.22cqh}
 .competidor b{font-weight:700;white-space:nowrap}
 .competidor.vez::before{
-  background:
-    linear-gradient(180deg,#ffffff42 0% 10%,transparent 11%),
-    linear-gradient(90deg,#06184399 0 calc(var(--face) - var(--recuo)),#ffffff70 calc(var(--face) - var(--recuo)),transparent var(--face)),
-    linear-gradient(171deg,var(--main) 42%,var(--deep) 43%);
-  border-color:#fff83b
+  background:linear-gradient(#fff4 0 10%,transparent 10% 88%,var(--deep) 88%),linear-gradient(165deg,var(--main) 44%,var(--deep) 45%);
+  border-color:#ffe326
 }
 .competidor.vez::after{
   content:'';position:absolute;left:101%;width:3.2cqw;height:4.4cqw;
@@ -233,20 +226,18 @@ body[data-screen=match]::before,body[data-screen=match]::after{display:none}
 #match-screen .turn-action .btn:disabled{color:#e4eeff}
 
 /* Três colunas fixas na estrela. Uma base inativa deixa sua coluna livre. */
-#match-screen.estrela .board-panel{--deck:min(12.1cqw,6.55cqh);--edge:min(99cqw,53cqh,calc(100cqh - var(--top) - var(--nav) - var(--play) - 2 * var(--deck) - 3.8cqh))}
+#match-screen.estrela .board-panel{--deck:min(16.35cqw,8.82cqh);--edge:min(99cqw,53cqh,calc(100cqh - var(--top) - var(--nav) - var(--play) - 2 * var(--deck) - 3.8cqh))}
 #match-screen.estrela .placares{width:97.6cqw;grid-template-columns:repeat(3,1fr);justify-items:center}
 #match-screen.estrela .competidor{
-  --face:min(11.6cqw,6.35cqh);
-  width:30.05cqw;gap:1.5cqw;justify-self:center;font:700 min(4.05cqw,2.34cqh)/1 var(--display)
+  width:30.8cqw;justify-self:center;font:700 min(4.05cqw,2.34cqh)/1 var(--display)
 }
-#match-screen.estrela .competidor .info{max-width:calc(100% - var(--face) - 2.7cqw);gap:.32cqh}
 #match-screen.estrela .andamento{gap:.65cqw}
-#match-screen.estrela .andamento i{width:3.1cqw;height:min(1.8cqw,.93cqh);border-radius:.47cqw}
+#match-screen.estrela .andamento i{width:2.66cqw;height:min(1.8cqw,.93cqh);border-radius:.47cqw}
 #match-screen.estrela .competidor.vez::after{
-  left:calc(50% - 1.6cqw);right:auto;top:calc(100% + .4cqw);width:3.2cqw;height:1.83cqw;
+  left:68%;right:auto;top:90%;width:3.2cqw;height:1.83cqw;
   clip-path:polygon(0 0,100% 0,50% 100%);rotate:0deg;animation:none;
 }
-#match-screen.estrela #sul .competidor.vez::after{top:auto;bottom:calc(100% - .3cqw);rotate:180deg}
+#match-screen.estrela #sul .competidor.vez::after{top:auto;bottom:90%;rotate:180deg}
 #match-screen .board-frame{container-type:inline-size}
 #match-screen .board-frame .pawn{--pawn-width:5.9cqi}
 /* A margem transparente acomoda plumas e acessórios sem desviar o pedestal da casa. */
@@ -271,7 +262,6 @@ body[data-screen=match]::before,body[data-screen=match]::after{display:none}
 /* Ações específicas do modo */
 #match-screen:is(.duplas,.variante) .board-panel{
   --aux:clamp(38px,5.9cqh,56px);
-  --deck:min(12cqw,6.45cqh);
   --edge:min(95.5cqw,calc(100cqh - var(--top) - var(--nav) - var(--play) - 2 * var(--deck) - var(--aux) - 5.5cqh));
   grid-template-rows:var(--deck) var(--edge) var(--deck) var(--aux)
 }
@@ -294,11 +284,13 @@ body[data-screen=match]::before,body[data-screen=match]::after{display:none}
   #match-screen .match-head{gap:1.65cqw}
 }
 
-#match-screen .competidor .info{flex:1;grid-template-columns:minmax(0,1fr);max-width:calc(100% - var(--face) - 3.5cqw)}
+#match-screen .competidor .info{flex:1;grid-template-columns:minmax(0,1fr);max-width:calc(100% - var(--face) - .8cqw)}
 #match-screen .competidor .info b{margin-inline:0;box-sizing:border-box;padding-inline:.08em;font-size:min(1em,calc((100cqw - var(--face)) * .063))}
 #match-screen:not(.estrela) .competidor .info b{font-size:min(4.46cqw,2.55cqh)}
-#match-screen.estrela .competidor .info .longo{font-size:min(3.54cqw,2.12cqh)}
-#match-screen.estrela .competidor .info .local{font-size:min(3.34cqw,2cqh)}
+#match-screen .competidor .info b.longo{font-size:min(3.95cqw,2.18cqh)}
+#match-screen.estrela .competidor .info b{font-size:min(3.59cqw,1.96cqh)}
+#match-screen.estrela .competidor .info b.longo{font-size:min(2.98cqw,1.74cqh);letter-spacing:-.025em}
+#match-screen.estrela .competidor .info b.local{font-size:min(3.12cqw,1.78cqh)}
 #match-screen .competidor .info .placar-valor{margin-top:-.2cqh}
 #match-screen #pair-bar button{flex-direction:row}
 #match-screen #pair-bar button:disabled{opacity:.85;filter:saturate(.2)}
