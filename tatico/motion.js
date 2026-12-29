@@ -1,4 +1,5 @@
 import {geometryFor,getColor,hopDuration,pawnEffectTiming,pawnTiming,positionOf} from './game.js';
+import {pawnAnchor,scheduleBoardVfx} from './effekseer-vfx.js';
 
 export const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 export const diceDuration=pawnTiming.diceRoll;
@@ -477,15 +478,22 @@ export function animateBoard(layer,game,events,sprites,delay,preference='auto'){
     apply(landing.piece,landing.takeoff,landing.interval,'step');
   }
   for(const trail of turboTrails)cleanups.push(animateTurboTrail(trail));
+  const turboLanding=landings.find(landing=>landing.turbo);
+  if(turboLanding)cleanups.push(scheduleBoardVfx(layer,'turbo',turboLanding.point,turboLanding.at));
   for(const {kind,piece,at} of pawnEffects){
     if(kind==='freeze'||kind==='thaw')apply(piece,at,pawnEffectTiming[kind],kind);
     const animations=kind==='freeze'||kind==='thaw'?animateIce(piece,at,kind==='thaw'):
       animateGuard(piece,at,kind);
     cleanups.push(...animations);
+    cleanups.push(scheduleBoardVfx(layer,kind,()=>pawnAnchor(layer,piece),at));
   }
-  for(const arrival of arrivals)cleanups.push(...animateArrival(layer,arrival));
+  for(const arrival of arrivals){
+    cleanups.push(...animateArrival(layer,arrival));
+    cleanups.push(scheduleBoardVfx(layer,'finish',arrival.point,arrival.at));
+  }
   for(const pulse of pulses){
     cleanups.push(animatePulse(layer,pulse));
+    cleanups.push(scheduleBoardVfx(layer,pulse.kind,pulse.point,pulse.at,{captureStyle:burst}));
     if(pulse.kind==='capture'){
       for(let i=0;i<10;i++){
         const a=i*Math.PI/5,d=(i%2?29:42)*Math.min(1,width/360);

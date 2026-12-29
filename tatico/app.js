@@ -1,4 +1,5 @@
 import {previewEffect,emit} from './pawn-fx.js';
+import {prepareBoardVfx} from './effekseer-vfx.js';
 import {recordJourney,progress,calendar,remaining,dailyReward,peakRating} from './progression.js';
 import {profileView,missionsView,seasonView,homeJourney,captureStyles,seasonLabel} from './journey.js';
 import {announceCard,seatAnchor} from './flair.js';
@@ -589,6 +590,7 @@ function render(){
     scheduleDraw();
     return;
   }
+  prepareBoardVfx($('pieces'));
   const geom=geometryFor(game), actor=actorFor(game), viewing=viewer(), legal=movable(game);
   const regulated=followsRegulation(game);
   const animate=consecutive&&canAnimate();
