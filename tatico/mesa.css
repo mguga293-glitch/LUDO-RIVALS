@@ -238,13 +238,13 @@ body[data-screen=match]::before,body[data-screen=match]::after{display:none}
 }
 #match-screen.estrela #sul .competidor.vez::after{top:auto;bottom:90%;rotate:180deg}
 #match-screen .board-frame{container-type:inline-size}
-#match-screen .board-frame .pawn{--pawn-width:5.9cqi}
+#match-screen .board-frame .pawn{--pawn-width:5.9cqi;--art-pivot:.51}
 /* A margem transparente acomoda plumas e acessórios sem desviar o pedestal da casa. */
 #match-screen .board-frame .pawn canvas{
-  width:var(--pawn-width);transform:translate(-50%,-51%);
+  width:var(--pawn-width);transform:translate(-50%,calc(-100% * var(--art-pivot)));
   filter:drop-shadow(0 0 .65px #fff) drop-shadow(0 .45px .28px #06052c99)
 }
-#match-screen .board-frame .pawn:is([data-skin="default-pawn"],[data-skin="crystal"]) canvas{transform:translate(-50%,-56%)}
+#match-screen .board-frame .pawn:is([data-skin="default-pawn"],[data-skin="crystal"]){--art-pivot:.56}
 #match-screen .board-frame .pawn[data-position="-1"] canvas{width:calc(1.13 * var(--pawn-width))}
 #match-screen .board-frame.star-route .pawn canvas{top:48%}
 #match-screen .board-frame.star-route .pawn:not([data-position="-1"],[data-stack]) canvas{width:calc(1.07 * var(--pawn-width))}

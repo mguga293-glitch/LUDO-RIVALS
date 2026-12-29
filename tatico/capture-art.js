@@ -1,4 +1,4 @@
-import {halo,star,rand,mix,clamp,oval,ramp,out} from './rivals-vfx.js';
+import {halo,star,rand,mix,clamp,oval,ramp,out,sole} from './rivals-vfx.js';
 const {sin,cos,PI}=Math,tau=PI*2;
 const cells=[[12,19,402,394],[435,29,385,366],[845,67,398,308],
  [39,431,355,378],[428,431,395,381],[849,428,390,367],
@@ -250,13 +250,15 @@ export function impactBadge(c,theme){
  impact(c,index,.255,()=>{});
  c.restore();
 }
-export function captureScene(c,theme,t,victim,endX,endY,returning=true){
+export function captureScene(c,theme,t,victim,endX,endY,returning=true,homeSize=1){
  if(!captureReady()||t>=1||!victim?.width)return;
  const i=themes.indexOf(theme);
  function token(x,y,angle=0,size=1){
-   const w=63*size;
-   c.save();c.translate(x,y-11*size);c.rotate(angle);
-   c.drawImage(victim,-w*.5,-w*.64,w,w*400/368);c.restore();
+   // A luva, a cartola e o focinho do tubarão tocam o centro do pedestal.
+   const w=63*size*mix(1,homeSize,ease((t-.65)/.35));
+   const h=w*400/368;
+   c.save();c.translate(x,y+15*size);c.rotate(angle);
+   c.drawImage(victim,-w*.5,-h*sole,w,h);c.restore();
  }
  impact(c,i,t,token);
  if(t<.11)return;

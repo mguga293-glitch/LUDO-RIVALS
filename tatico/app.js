@@ -109,7 +109,10 @@ function readWallet(fallback=null){
   const coins=Number.isSafeInteger(saved?.coins)&&saved.coins>=0?saved.coins:120;
   const equipped=appearance(saved?.equipped??{frames:saved?.frame});
   for(const [category,item] of Object.entries(equipped))if(!owned.includes(item))equipped[category]=defaults[category];
-  return {coins,owned,equipped,claims:saved?.claims??{}};
+  // Guarde o histórico de compras retiradas fora dos itens que podem ser usados.
+  const archived=new Set(Array.isArray(saved?.archived)?saved.archived.filter(id=>typeof id==='string'):[]);
+  for(const id of unlocked)if(!owned.includes(id)&&/^(trail-|hit-|aura-|sparks$|frost$|turbo$|victory-stars$)/.test(id))archived.add(id);
+  return {coins,owned,equipped,claims:saved?.claims??{},...(archived.size?{archived:[...archived]}:{})};
 }
 
 async function changeWallet(change){

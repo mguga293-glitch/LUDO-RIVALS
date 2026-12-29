@@ -239,33 +239,41 @@
 #match-screen .turn-content:has(.spell-card){grid-template-columns:minmax(0,1fr) 23%}
 #match-screen .turn-content:has(.spell-card) .turn-top h2{color:#fff17c;font-size:min(4.55cqw,2.35cqh);overflow-wrap:normal}
 #match-screen .turn-action .spell-card{display:block;width:100%;height:min(8.8cqh,15.5cqw);object-fit:contain;transform:rotate(7deg);filter:drop-shadow(0 2px 1px #040722)}
-/* O recorte de cada camada segue a âncora do peão no tabuleiro. */
-#match-screen .board-frame .pawn{--axis:64%;--status-size:var(--pawn-width)}
-#match-screen .board-frame.star-route .pawn{--axis:48%;--status-size:calc(1.065 * var(--pawn-width))}
-#match-screen .pawn:not([data-skin="default-pawn"],[data-skin="crystal"]){--ice-rise:1.07;--ice-spread:1.04}
+/* A mesma base de apoio guia gelo, escudo e efeitos em movimento. */
+#match-screen .board-frame .pawn{
+  --axis:64%;--status-size:var(--pawn-width);
+  --sole:calc(var(--axis) + (.8925 - var(--art-pivot)) * 1.08696 * var(--status-size))
+}
+#match-screen .board-frame.star-route .pawn{--axis:48%}
+#match-screen .board-frame.star-route .pawn:not([data-position="-1"],[data-stack]){--status-size:calc(1.07 * var(--pawn-width))}
+#match-screen .board-frame .pawn[data-position="-1"]{--status-size:calc(1.13 * var(--pawn-width))}
 #match-screen .pawn :is(.pawn-ice,.pawn-guard,.pawn-ice-fragment){
   background-image:url("./assets/efeitos/cartas148.webp");
   background-repeat:no-repeat;background-size:400% 400%;height:auto;aspect-ratio:1
 }
+/* O ponto de crescimento fica na casa. A escala animada não desloca o centro. */
 #match-screen .pawn .pawn-ice{
-  top:var(--axis);width:calc(1.04 * var(--status-size));transform-origin:50% 90%;
-  transform:translate(-50%,calc(-100% + .45 * var(--status-size))) scale(var(--ice-spread,1),var(--ice-rise,1))
+  width:var(--status-size);left:calc(50% - .5 * var(--status-size));
+  top:calc(var(--sole) - .86 * var(--status-size));transform-origin:50% 86%;transform:none
 }
 #match-screen .pawn .pawn-ice-front{
-  background-position:33.33333% 0;
-  transform:translate(-50%,calc(-100% + .53 * var(--status-size))) scale(var(--ice-spread,1),var(--ice-rise,1))
+  background-position:33.33333% 0;top:calc(var(--sole) - .76 * var(--status-size));
+  transform-origin:50% 76%
 }
 #match-screen .pawn .pawn-ice-crack{
   background-position:100% 100%;width:calc(.57 * var(--status-size));
-  transform:translate(-50%,-45%)
+  left:50%;top:var(--axis);transform:translate(-50%,-45%)
 }
 #match-screen .pawn .pawn-ice-fragment{
-  clip-path:none;background-position:66.66667% 0;top:var(--axis);width:calc(.62 * var(--status-size))
+  background-color:transparent;clip-path:none;background-position:66.66667% 0;top:var(--axis);width:calc(.62 * var(--status-size))
 }
 #match-screen .pawn .pawn-guard{
-  background-position:100% 0;width:calc(.59 * var(--status-size));
-  left:calc(50% + .218 * var(--status-size));top:calc(var(--axis) + .129 * var(--status-size));
-  transform:translate(-50%,-50%) rotate(9deg);filter:drop-shadow(0 1px 1px #00084299)
+  background-position:100% 0;width:calc(.51 * var(--status-size));
+  left:calc(50% + .015 * var(--status-size));top:calc(var(--sole) - .42 * var(--status-size));
+  transform:rotate(9deg);filter:drop-shadow(0 1px .6px #00084299)
+}
+#match-screen .pawn .pawn-shield-spark{
+  left:calc(50% + .33 * var(--status-size));top:calc(var(--sole) - .25 * var(--status-size))
 }
 #match-screen .board-frame .pawn[data-frozen] canvas{
   filter:drop-shadow(0 0 1px #efffff) saturate(.82) brightness(1.19)

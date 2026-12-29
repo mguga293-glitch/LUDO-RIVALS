@@ -1,7 +1,7 @@
 import {animateSpell,spellDuration} from './flair.js';
 import {captureReady,newCapture} from './capture-art.js';
 import {illustrated} from './illustrated-fx.js';
-import {leap} from './rivals-vfx.js';
+import {leap,pawnFit} from './rivals-vfx.js';
 import {animateCosmetics} from './pawn-fx.js';
 import {items} from './cosmetics.js';
 import {geometryFor,getColor,hopDuration,pawnEffectTiming,pawnTiming,positionOf} from './game.js';
@@ -85,7 +85,7 @@ function frame(time,point,{lift=0,scale=1,opacity=1,angle=0}={}){
 }
 
 function hop(frames,from,to,at,duration,height,theme){
-  if(illustrated(theme)||['fire','ninja','volt'].includes(theme)){
+  if(illustrated(theme)){
     const sign=Math.sign(to[0]-from[0])||1;
     for(const t of [.09,.18,.28,.39,.51,.60,.68,.736,.81,.915,1]){
       const {advance,height:rise,scale,tilt,stretch}=leap(theme,t);
@@ -105,6 +105,12 @@ function hop(frames,from,to,at,duration,height,theme){
   return at+airTime;
 }
 
+// A abertura fica imóvel na casa. A peça passa por ela de baixo para cima na saída.
+function teleport(frames,from,to,at,duration){
+  for(const [t,depth] of [[.13,0],[.22,.12],[.41,.91],[.45,1],[.52,1],[.56,.91],[.74,.08],[.83,0],[1,0]]){
+    frames.push({...frame(at+duration*t,t<.5?from:to,{opacity:depth===1?0:1}),depth});
+  }
+}
 function vanish(frames,from,to,at,duration,capture){
   if(capture){
     const height=Math.min(67,25+Math.hypot(to[0]-from[0],to[1]-from[1])*52);
@@ -159,7 +165,6 @@ function plan(game,events,sprites,delay,cue){
     const key=id+':'+index,player=players.get(id),sprite=sprites.get(key);
     if(!player||!sprite)continue;
     const theme=items[sprite.piece.dataset?.effect]?.theme;
-    const style=theme??(items[sprite.piece.dataset?.impact]?.theme==='volt'?'volt':null);
     const position=progress=>positionOf(game,player,index,progress);
     if(!travelKinds.has(kind)){
       if(kind==='finish'){
@@ -191,7 +196,7 @@ function plan(game,events,sprites,delay,cue){
     if(at>last.time)frames.push(frame(at,last.point));
     if(cue?.id==='portal'&&['step','portal'].includes(kind)){
       // O teletransporte é um único salto visual. O resultado vem das regras.
-      vanish(frames,last.point,end,at,spellDuration(cue),false);
+      teleport(frames,last.point,end,at,spellDuration(cue));
       cursor+=spellDuration(cue);
     }else if(kind==='step'||kind==='speed'||kind==='swap'){
       const delta=Math.sign(to-from),speed=kind==='speed';
@@ -200,7 +205,7 @@ function plan(game,events,sprites,delay,cue){
       let previous=last.point;
       for(let pos=from+delta;delta&&pos!==to+delta;pos+=delta){
         const next=pos===to?end:position(pos);
-        const at=hop(frames,previous,next,cursor,interval,speed?13:19,style);
+        const at=hop(frames,previous,next,cursor,interval,speed?13:19,theme);
         landings.push({from:previous,lift:speed?13:19,theme,point:next,color,at,turbo:speed,piece:sprite.piece,takeoff:cursor,interval});
         if(speed){
           const angle=Math.atan2(next[1]-previous[1],next[0]-previous[0]);
@@ -211,7 +216,7 @@ function plan(game,events,sprites,delay,cue){
         cursor+=interval;
       }
     }else if(kind==='start'){
-      const touchdown=hop(frames,last.point,end,at,pawnTiming.start,25,style);
+      const touchdown=hop(frames,last.point,end,at,pawnTiming.start,25,theme);
       landings.push({from:last.point,lift:25,theme,point:end,color:getColor(player.color).light,at:touchdown,piece:sprite.piece,takeoff:at,interval:pawnTiming.start});
       cursor+=pawnTiming.start;
       pulses.push({kind,point:end,at:cursor-45});
@@ -247,9 +252,12 @@ function animateTrack(sprite,frames,width,height,followers){
   const anchor=piece.closest('.star-route')?'-48%':'-64%';
   const duration=frames.at(-1).time;
   const rise=Math.max(.77,Math.min(1,width/365));
-  const keyframes=frames.map(({time,point:[x,y],lift,scale,opacity,angle,stretch=1})=>({
+  const gate=frames.some(f=>f.depth!==undefined)?pawnFit(piece):null;
+  const bottom=gate?piece.offsetHeight*.5-gate.hinge-gate.offset-gate.width*.095:0;
+  const keyframes=frames.map(({time,point:[x,y],lift,scale,opacity,angle,stretch=1,depth=0})=>({
     offset:time/duration,opacity,
-    transform:'translate(calc(-50% + '+((x-point[0])*width)+'px), calc('+anchor+' + '+((y-point[1])*height-lift*rise)+'px)) '+
+    ...(gate?{clipPath:'inset(-60% -80% '+(bottom+depth*gate.height*1.16)+'px -80%)'}:{}),
+    transform:'translate(calc(-50% + '+((x-point[0])*width)+'px), calc('+anchor+' + '+((y-point[1])*height-lift*rise+(gate?depth*gate.height*1.16:0))+'px)) '+
       'rotate('+angle+'deg) scale('+(scale*(2-stretch))+','+(scale*stretch)+')'
   }));
   piece.classList.add('pawn-travelling');
