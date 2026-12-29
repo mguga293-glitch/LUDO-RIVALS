@@ -69,9 +69,9 @@ img{display:block;object-fit:contain}em{font-style:normal;color:var(--gold)}
 .choose .hero{width:11cqi}
 .choose .label{font-size:min(4.8cqi,23px)}
 .choose svg{width:4cqi}
-.hero{display:block;flex:none;aspect-ratio:1;background:url(./assets/arena/equipe.png) no-repeat 0 0 / 300% 200%;width:18cqi}
+.hero{display:block;flex:none;aspect-ratio:1;background:url(./assets/arena/equipe.webp) no-repeat 0 0 / 300% 200%;width:18cqi}
 .h1{background-position:50% 0}.h2{background-position:100% 0}.h3{background-position:0 100%}.h4{background-position:50% 100%}.h5{background-position:100% 100%}
-.h6,.h7,.h8,.h9{background-image:url(./assets/arena/arena3.png);background-size:200% 200%}
+.h6,.h7,.h8,.h9{background-image:url(./assets/arena/arena3.webp);background-size:200% 200%}
 .h7{background-position:100% 0}.h8{background-position:0 100%}.h9{background-position:100% 100%}
 .avatar{font-style:normal;display:grid;place-items:center;position:relative;border:2.5px solid var(--ink);border-radius:15%;box-shadow:0 2px #0a163e,inset 0 2px 0 #fff7;aspect-ratio:1;overflow:hidden;flex:none;width:min(12cqi,58px);background:var(--burst,#f3a82a)}
 .avatar img,.avatar i{width:100%;height:100%}

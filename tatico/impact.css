@@ -29,7 +29,7 @@
 #dialog [data-icon]>.arena-icon,.table-tool-icon>.arena-icon{width:100%;height:100%;display:block}
 :is(#dialog,#home-screen,#team-panel) .mode-glyph[data-art]{
   display:inline-block;aspect-ratio:1;flex:none;clip-path:inset(1% .8%);filter:none;
-  background:url('./assets/arena/equipe.png') var(--pos) / 300% 200% no-repeat;
+  background:url('./assets/arena/equipe.webp') var(--pos) / 300% 200% no-repeat;
 }
 [data-art=classic]{--pos:0 0;--tile-a:#ff637d;--tile-b:#c00a36}
 [data-art=turbo]{--pos:50% 0;--tile-a:#15d2ff;--tile-b:#1050d9}

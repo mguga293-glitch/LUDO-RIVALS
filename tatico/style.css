@@ -704,9 +704,9 @@ h1{font-size:34px;color:#fff4d1;letter-spacing:-.015em;text-shadow:0 4px #472b27
 }
 .startup::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0056da29,transparent 36%,#062a9159);z-index:-1}
 .startup img{width:min(82vw,55dvh,435px);height:auto;filter:drop-shadow(0 7px 3px #000e745e);pointer-events:none}
-.startup.leaving{opacity:0;transition:opacity .2s ease;pointer-events:none}
+.startup.leaving{opacity:0;transition:opacity .15s ease;pointer-events:none}
 .load-track{width:min(50vw,252px);height:13px;background:#102668;border:2px solid #0c1740;box-shadow:0 1px 0 1px #a3efffb3,inset 0 1px 3px #06062766;border-radius:12px;overflow:hidden}
-.load-track::before{content:"";display:block;height:100%;border-radius:9px;background:linear-gradient(#fffa94,#ffe119 44%,#ff980d);animation:load 1s ease-out both}
+.load-track::before{content:"";display:block;height:100%;border-radius:9px;background:linear-gradient(#fffa94,#ffe119 44%,#ff980d);animation:load .55s ease-out both}
 @keyframes load{from{width:20%}to{width:100%}}
 @media(max-width:460px){
  .hand .play-card:not(.illustrated){grid-template-columns:27px minmax(0,1fr);gap:3px}

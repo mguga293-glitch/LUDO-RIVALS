@@ -15,7 +15,7 @@ import {localBot,levels} from './tactics.js';
 import {variants,variantOf,variantDetail,variantScore,lives,owned,circuit} from './variants.js';
 import {checkpoint,restore,saveKey} from './checkpoint.js';
 import {partner,cooperation,signals,fortress} from './game.js';
-import {actorFor,boardEmojiLifetime,geometryFor,CARD,CARDS,canCard,canDiscard,cardInfo,colorsForCount,createGame,current,currentBoardLayout,currentRulesVersion,drawTiming,EMOJI_GROUPS,EMOJIS,followsRegulation,getColor,handLimit,houseShielded,houseShieldRounds,maxProgress,mirrorRounds,movable,pawnEffectTiming,pawnTiming,perform,positionOf,REACTIONS,referenceRules,standing,starterCards,targetsFor,tileRole,timedAction} from './game.js';
+import {actorFor,boardEmojiLifetime,geometryFor,CARD,CARDS,canCard,canDiscard,cardInfo,colorsForCount,createGame,current,currentBoardLayout,currentRulesVersion,drawTiming,EMOJIS,followsRegulation,getColor,handLimit,houseShielded,houseShieldRounds,maxProgress,mirrorRounds,movable,pawnEffectTiming,pawnTiming,perform,positionOf,REACTIONS,referenceRules,standing,starterCards,targetsFor,tileRole,timedAction} from './game.js';
 import {icons,paintEstate,paintBoard,paintPawn,preloadBoardArt} from './art.js';
 import {unlocks,wear,appearance,categories,defaults,items as shopItems,localPoints,rankRules} from './cosmetics.js';
 import {animateBoard,animatePopup,canAnimate,diceDuration,nativePopupExit,reducedMotion,stopPopupMotion} from './motion.js';
@@ -29,7 +29,7 @@ const landscapePhone=window.matchMedia?.('(orientation: landscape) and (pointer:
 const appBadges={dice:6,chat:21,ranked:8,trophy:3,cards:1,gift:23,shield:25,people:11,book:12,coin:5};
 const icon=id=>Object.hasOwn(appBadges,id)?impactIcon(appBadges[id]):'<span data-icon="'+id+'" aria-hidden="true"></span>';
 const art=i=>'./assets/art-'+i+'.webp';
-const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=144';
+const cardArt=card=>'./assets/cartas/'+card.artwork+'.webp?v=145';
 const cardBack=cardArt({artwork:'verso'});
 const backImage='<img src="'+cardBack+'" alt="" width="525" height="815" draggable="false">';
 const emojiAsset=group=>'./assets/emojis/'+group+'.webp';
@@ -232,7 +232,6 @@ const arenaStore=initMarket($('arena-market'),{
   purchase:selectItem,back:()=>backPanel(true)
 });
 let drawTimer=null, serverClockOffset=0;
-let deckPreloaded=false, emojisPreloaded=false;
 let presentedSerial=0, movementTimer=null, boardMotion=null, duelRolling=null;
 const pawns=new Map();
 
@@ -379,22 +378,26 @@ function paintPieces(locked,recordPositions){
   const countAt=new Map();
   const playing=!game.winner&&!['won','interval','eventBreak'].includes(game.phase);
   const onStar=game.board==='hex'&&game.layout===currentBoardLayout;
-  const totals=new Map();
+  const totals=new Map(),positions=new Map();
+  const goal=circuit(game)?null:maxProgress(game);
+  const looks=new Map(game.players.map(player=>[player,playerLooks(player)]));
   if(onStar)for(const player of game.players)for(const [index,pawn] of player.pawns.entries()){
     if(player.withdrawn||pawn.life===0)continue;
-    const place=positionOf(game,player,index).join(',');
+    const point=positionOf(game,player,index);
+    positions.set(pawn,point);
+    const place=point.join(',');
     totals.set(place,(totals.get(place)||0)+1);
   }
   for(const player of game.players) for(const [index,pawn] of player.pawns.entries()){
     const key=player.id+':'+index;
-    const [x,y]=positionOf(game,player,index);
+    const [x,y]=positions.get(pawn)??positionOf(game,player,index);
     const place=x+','+y;
     const overlap=countAt.get(place)||0;
     const hidden=!!player.withdrawn||pawn.life===0;
     if(!onStar||!hidden)countAt.set(place,overlap+1);
     keepKeys.add(key);
     let piece=pawns.get(key);
-    const look=playerLooks(player);
+    const look=looks.get(player);
     if(!piece){
       piece=document.createElement('button');
       piece.type='button';piece.className='pawn';piece.dataset.pawn=key;
@@ -433,10 +436,10 @@ function paintPieces(locked,recordPositions){
       paintPawn(piece.firstElementChild,getColor(player.color),look.pawns);
       piece.dataset.skin=look.pawns;piece.dataset.team=player.color;
     }
-    piece.dataset.position=pawn.pos;
-    piece.dataset.effect=look.effects;
+    if(piece.dataset.position!==String(pawn.pos))piece.dataset.position=pawn.pos;
+    if(piece.dataset.effect!==look.effects)piece.dataset.effect=look.effects;
     const legal=(player.id===p.id&&valid.has(index))||targets.some(t=>t.player===player.id&&t.index===index);
-    const arrived=!circuit(game)&&pawn.pos===maxProgress(game);
+    const arrived=goal!==null&&pawn.pos===goal;
     piece.classList.toggle('celebrating',arrived&&playing&&!hidden);
     let offX=0,offY=0;
     const total=totals.get(place)||1;
@@ -461,10 +464,11 @@ function paintPieces(locked,recordPositions){
     piece.style.left=(point[0]*100)+'%';
     piece.style.top=(point[1]*100)+'%';
     piece.style.setProperty('--piece-depth',Math.round((y+offY)*1000));
-    piece.disabled=!legal;
-    piece.hidden=hidden;
-    if(pawn.life&&game.target>1&&(pawn.pos>=0||pawn.life<game.target))piece.dataset.life=pawn.life;
-    else delete piece.dataset.life;
+    if(piece.disabled===legal)piece.disabled=!legal;
+    if(piece.hidden!==hidden)piece.hidden=hidden;
+    if(pawn.life&&game.target>1&&(pawn.pos>=0||pawn.life<game.target)){
+      if(piece.dataset.life!==String(pawn.life))piece.dataset.life=pawn.life;
+    }else if(piece.hasAttribute('data-life'))delete piece.dataset.life;
     const shielded=pawn.shield==='shield'||houseShielded(player,pawn);
     const fortified=fortress(game,player,pawn);
     piece.toggleAttribute('data-fortress',fortified);
@@ -472,8 +476,11 @@ function paintPieces(locked,recordPositions){
     piece.toggleAttribute('data-guard',shielded);
     const state=pawn.frozen?(shielded?' congelado e protegido':' congelado'):
       shielded?' protegido':arrived?' na chegada':pawn.pos<0?' na base':' na rota';
-    piece.setAttribute('aria-label','Peão '+(index+1)+', '+player.name+', '+getColor(player.color).name+','+state+(fortified?', fortaleza':'')+(pawn.life?', vidas '+pawn.life:''));
-    piece.title=piece.getAttribute('aria-label');
+    const label='Peão '+(index+1)+', '+player.name+', '+getColor(player.color).name+','+state+(fortified?', fortaleza':'')+(pawn.life?', vidas '+pawn.life:'');
+    if(piece.getAttribute('aria-label')!==label){
+      piece.setAttribute('aria-label',label);
+      piece.title=label;
+    }
   }
   for(const [key,el] of pawns)if(!keepKeys.has(key)){el.remove();pawns.delete(key);}
   return sprites;
@@ -572,7 +579,7 @@ function variantTable(){
 }
 
 function render(){
-  renderProfile();
+  if(screen==='home')renderProfile();
   const serial=game?.serial??0;
   const changed=serial!==presentedSerial;
   const consecutive=serial===presentedSerial+1;
@@ -598,15 +605,6 @@ function render(){
       recent.some(e=>e.icon==='crown'||e.icon==='shield')?'secure':
       recent.some(e=>e.text?.startsWith('Tempestade'))?'danger':null;
     if(tone)sound(tone);
-  }
-  if((game.mode==='turbo'||hasVariantCards(game))&&!deckPreloaded){
-    deckPreloaded=true;
-    for(const card of catalogCards)new Image().src=cardArt(card);
-    new Image().src=cardBack;
-  }
-  if(!emojisPreloaded){
-    emojisPreloaded=true;
-    for(const group of EMOJI_GROUPS)new Image().src=emojiAsset(group.id);
   }
   const hash=[game.board,game.layout,game.rulesVersion,game.mode,game.edition,game.trackVersion,game.offer,game.auction?.tile,game.supreme,...Object.entries(game.buildings||{}),...Object.values(game.plots||{}),...game.players.map(other=>other.color+':'+(other.armored??''))].join('-');
   if(boardPainted!==hash){
@@ -3080,16 +3078,23 @@ const linkedMenu=menuLinks.get(query.get('menu'));
 if(linkedMenu||query.has('loja')||openTournament||openOnline||openSetup||query.has('modo')||query.has('ranqueada')||stored('ludo-room',null,sessionStore)){
   startup.remove();
 }else{
+  // O tempo do carregamento já conta para a animação de abertura.
+  let introTimer;
   const dismissStartup=()=>{
+    clearTimeout(introTimer);
     startup.remove();
     document.removeEventListener('keydown',dismissStartup);
   };
-  startup.addEventListener('click',dismissStartup,{once:true});
-  document.addEventListener('keydown',dismissStartup,{once:true});
-  const logo=startup.querySelector('img');
-  Promise.race([logo.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,1200))]).then(()=>{
-    setTimeout(()=>{startup.classList.add('leaving');setTimeout(dismissStartup,205);},1000);
-  });
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)dismissStartup();
+  else{
+    startup.addEventListener('click',dismissStartup,{once:true});
+    document.addEventListener('keydown',dismissStartup,{once:true});
+    const leave=()=>{
+      startup.classList.add('leaving');
+      introTimer=setTimeout(dismissStartup,155);
+    };
+    introTimer=setTimeout(leave,Math.max(0,550-performance.now()));
+  }
 }
 const session=stored('ludo-room',null,sessionStore);
 if(!localOnly&&session)send({type:'join',...session},true);

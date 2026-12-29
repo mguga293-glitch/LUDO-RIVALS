@@ -7,32 +7,32 @@
 .ico-3{--art:url("./assets/lobby-trophy.webp");--pos:center;--dim:contain;--cut:0}
 .ico-4{--art:url("./assets/lobby-gear.webp");--pos:center;--dim:contain;--cut:0}
 .ico-5{--art:url("./assets/lobby-coin.webp");--pos:center;--dim:contain;--cut:0}
-.ico-6{--art:url("./assets/arena/arena1.png");--pos:65.47862% 34.10771%;--dim:461.0294% 408.4691%;--cut:0.0000% 5.7003%}
+.ico-6{--art:url("./assets/arena/ico-6.webp");--pos:center;--dim:100% 100%;--cut:0.0000% 5.7003%}
 .ico-7{--art:url("./assets/lobby-online.webp");--pos:center;--dim:contain;--cut:0}
 .ico-8{--art:url("./assets/lobby-ranked.webp");--pos:center;--dim:contain;--cut:0}
-.ico-9{--art:url("./assets/arena/arena1.png");--pos:33.19012% 67.05142%;--dim:388.2353% 416.6113%;--cut:3.4056% 0.0000%}
-.ico-10{--art:url("./assets/arena/arena1.png");--pos:66.42183% 66.98212%;--dim:416.6113% 413.8614%;--cut:0.0000% 0.3300%}
-.ico-11{--art:url("./assets/arena/arena1.png");--pos:99.25926% 66.90947%;--dim:405.8252% 427.9863%;--cut:2.5890% 0.0000%}
+.ico-9{--art:url("./assets/arena/ico-9.webp");--pos:center;--dim:100% 100%;--cut:3.4056% 0.0000%}
+.ico-10{--art:url("./assets/arena/ico-10.webp");--pos:center;--dim:100% 100%;--cut:0.0000% 0.3300%}
+.ico-11{--art:url("./assets/arena/ico-11.webp");--pos:center;--dim:100% 100%;--cut:2.5890% 0.0000%}
 .ico-12{--art:url("./assets/lobby-book.webp");--pos:center;--dim:contain;--cut:0}
-.ico-13{--art:url("./assets/arena/arena1.png");--pos:33.92670% 99.17441%;--dim:419.3980% 440.0000%;--cut:2.3411% 0.0000%}
-.ico-14{--art:url("./assets/arena/arena1.png");--pos:65.50308% 100.00000%;--dim:447.8571% 412.5000%;--cut:0.0000% 3.9474%}
-.ico-15{--art:url("./assets/arena/arena1.png");--pos:99.78378% 98.57579%;--dim:381.1550% 462.7306%;--cut:8.8146% 0.0000%}
-.ico-16{--art:url("./assets/arena/arena2.png");--pos:2.69151% 3.03030%;--dim:435.4167% 422.2222%;--cut:0.0000% 1.5152%}
-.ico-17{--art:url("./assets/arena/arena2.png");--pos:33.54565% 6.33663%;--dim:401.9231% 513.9344%;--cut:10.8974% 0.0000%}
-.ico-18{--art:url("./assets/arena/arena2.png");--pos:66.14256% 3.02083%;--dim:418.0000% 426.5306%;--cut:1.0000% 0.0000%}
-.ico-19{--art:url("./assets/arena/arena2.png");--pos:97.79874% 2.61780%;--dim:418.0000% 419.3980%;--cut:0.1667% 0.0000%}
-.ico-20{--art:url("./assets/arena/arena2.png");--pos:4.61847% 34.45026%;--dim:486.0465% 419.3980%;--cut:0.0000% 6.8562%}
-.ico-21{--art:url("./assets/arena/arena2.png");--pos:32.91005% 34.85952%;--dim:405.8252% 427.9863%;--cut:2.5890% 0.0000%}
-.ico-22{--art:url("./assets/arena/arena2.png");--pos:65.61181% 34.45026%;--dim:409.8039% 419.3980%;--cut:1.1438% 0.0000%}
-.ico-23{--art:url("./assets/arena/arena2.png");--pos:98.93617% 34.17989%;--dim:399.3631% 405.8252%;--cut:0.7962% 0.0000%}
-.ico-24{--art:url("./assets/arena/arena2.png");--pos:0.64240% 66.42183%;--dim:391.8750% 416.6113%;--cut:2.9687% 0.0000%}
-.ico-25{--art:url("./assets/arena/arena2.png");--pos:34.16149% 66.28151%;--dim:435.4167% 415.2318%;--cut:0.0000% 2.3179%}
-.ico-26{--art:url("./assets/arena/arena2.png");--pos:64.48413% 66.31799%;--dim:509.7561% 420.8054%;--cut:0.0000% 8.7248%}
-.ico-27{--art:url("./assets/arena/arena2.png");--pos:99.57311% 66.35121%;--dim:395.5836% 413.8614%;--cut:2.2082% 0.0000%}
-.ico-28{--art:url("./assets/arena/arena2.png");--pos:2.39334% 99.79014%;--dim:427.9863% 416.6113%;--cut:0.0000% 1.3289%}
-.ico-29{--art:url("./assets/arena/arena2.png");--pos:33.54430% 99.46865%;--dim:409.8039% 400.6390%;--cut:0.0000% 1.1182%}
-.ico-30{--art:url("./assets/arena/arena2.png");--pos:65.11868% 99.14984%;--dim:440.0000% 400.6390%;--cut:0.0000% 4.4728%}
-.ico-31{--art:url("./assets/arena/arena2.png");--pos:98.39572% 99.78746%;--dim:393.1034% 400.6390%;--cut:0.9404% 0.0000%}
+.ico-13{--art:url("./assets/arena/ico-13.webp");--pos:center;--dim:100% 100%;--cut:2.3411% 0.0000%}
+.ico-14{--art:url("./assets/arena/ico-14.webp");--pos:center;--dim:100% 100%;--cut:0.0000% 3.9474%}
+.ico-15{--art:url("./assets/arena/ico-15.webp");--pos:center;--dim:100% 100%;--cut:8.8146% 0.0000%}
+.ico-16{--art:url("./assets/arena/ico-16.webp");--pos:center;--dim:100% 100%;--cut:0.0000% 1.5152%}
+.ico-17{--art:url("./assets/arena/ico-17.webp");--pos:center;--dim:100% 100%;--cut:10.8974% 0.0000%}
+.ico-18{--art:url("./assets/arena/ico-18.webp");--pos:center;--dim:100% 100%;--cut:1.0000% 0.0000%}
+.ico-19{--art:url("./assets/arena/ico-19.webp");--pos:center;--dim:100% 100%;--cut:0.1667% 0.0000%}
+.ico-20{--art:url("./assets/arena/ico-20.webp");--pos:center;--dim:100% 100%;--cut:0.0000% 6.8562%}
+.ico-21{--art:url("./assets/arena/ico-21.webp");--pos:center;--dim:100% 100%;--cut:2.5890% 0.0000%}
+.ico-22{--art:url("./assets/arena/ico-22.webp");--pos:center;--dim:100% 100%;--cut:1.1438% 0.0000%}
+.ico-23{--art:url("./assets/arena/ico-23.webp");--pos:center;--dim:100% 100%;--cut:0.7962% 0.0000%}
+.ico-24{--art:url("./assets/arena/ico-24.webp");--pos:center;--dim:100% 100%;--cut:2.9687% 0.0000%}
+.ico-25{--art:url("./assets/arena/ico-25.webp");--pos:center;--dim:100% 100%;--cut:0.0000% 2.3179%}
+.ico-26{--art:url("./assets/arena/ico-26.webp");--pos:center;--dim:100% 100%;--cut:0.0000% 8.7248%}
+.ico-27{--art:url("./assets/arena/ico-27.webp");--pos:center;--dim:100% 100%;--cut:2.2082% 0.0000%}
+.ico-28{--art:url("./assets/arena/ico-28.webp");--pos:center;--dim:100% 100%;--cut:0.0000% 1.3289%}
+.ico-29{--art:url("./assets/arena/ico-29.webp");--pos:center;--dim:100% 100%;--cut:0.0000% 1.1182%}
+.ico-30{--art:url("./assets/arena/ico-30.webp");--pos:center;--dim:100% 100%;--cut:0.0000% 4.4728%}
+.ico-31{--art:url("./assets/arena/ico-31.webp");--pos:center;--dim:100% 100%;--cut:0.9404% 0.0000%}
 .ico-friends{--art:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke='%2306143b' stroke-width='2.5' stroke-linejoin='round'%3E%3Cg fill='%239aefff'%3E%3Cpath d='M18 32v-4c0-12 20-12 20 0v4z'/%3E%3Ccircle cx='28' cy='12.7' r='6.3'/%3E%3C/g%3E%3Cg fill='white'%3E%3Cpath d='M2 35v-5c0-13.5 24-13.5 24 0v5z'/%3E%3Ccircle cx='14' cy='12' r='8.3'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");--pos:center;--dim:contain;--cut:0}
 
 /* As telas definem a quantidade de colunas e o espaço seguro do aparelho. */

@@ -1,4 +1,5 @@
-const CACHE='ludo-rivals-v144-'+self.registration.scope;
+const VERSION='145';
+const CACHE='ludo-rivals-v'+VERSION+'-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
   'close','open-door','check','chat','pawn','duel','crown','pause','flag','clock','plus','arrow','star',
@@ -6,10 +7,10 @@ const ICONS=[
 ];
 const FILES=[
   './studio.css','./borders.css','./pawn-fx.js',
-  ...["original","rank-bronze","rank-silver","rank-gold","rank-platinum","rank-diamond","rank-master","sapphire","ruby","amber","rim-dragon","rim-forest","rim-galaxy","rim-ninja","rim-king","rim-knight","rim-guardian","rim-football","rim-wizard","rim-astro","rim-robot","rim-gem","rim-pirate","rim-speed","rim-tide"].map(id=>'./assets/frames/'+id+'.png?v=144'),
+  ...["original","rank-bronze","rank-silver","rank-gold","rank-platinum","rank-diamond","rank-master","sapphire","ruby","amber","rim-dragon","rim-forest","rim-galaxy","rim-ninja","rim-king","rim-knight","rim-guardian","rim-football","rim-wizard","rim-astro","rim-robot","rim-gem","rim-pirate","rim-speed","rim-tide"].map(id=>'./assets/frames/'+id+'.png?v=145'),
   ...["ninja","king","knight","guardian","football","wizard","astro","robot","gem","pirate","blue","speed","dragon","tiger","bandit","loti"].map(id=>'./assets/portraits/'+id+'.webp'),
   './club.js','./club.css','./stadium.css','./inicio.css','./mesa.css','./menus.css','./dock.css','./journey.css','./progression.js','./journey.js','./flair.js','./mesa.js',
-  './impact.css','./impact.js','./assets/arena/equipe.png','./market.css','./market.js','./assets/arena/arena1.png','./assets/arena/arena2.png','./assets/arena/arena3.png',
+  './impact.css','./impact.js','./assets/arena/equipe.webp','./market.css','./market.js',...[6,9,10,11,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31].map(id=>'./assets/arena/ico-'+id+'.webp'),'./assets/arena/arena3.webp',
   './','./index.html','./tabuleiros.html','./tabuleiros.js','./style.css','./app.js','./events.js','./events.css','./hosting.js','./game.js','./checkpoint.js','./variants.js','./variant-cards.js','./challenges.js','./season-ui.js','./celebrations.js','./season.css','./tactics.js','./assets/icons/heart.svg','./assets/icons/duplas.svg','./art.js','./cosmetics.js','./motion.js','./ranks.js','./manifest.webmanifest',
   './dialogs.css','./dialog-reading-controls.css','./dialog-progress.css','./dialog-table.css','./dialog-menu.css','./navigation.css','./arena.css','./assets/modos.webp','./assets/fredoka.woff2',
   './assets/brand/rivals.webp','./assets/mesa.webp','./assets/lilita-one.woff2','./assets/nunito.woff2','./assets/icon-192.png?v=115','./assets/icon-512.png?v=115',
@@ -34,19 +35,54 @@ const FILES=[
     'congelamento','teletransporte','velocidade-maxima','duelo-mortal','cacador-implacavel','escudo-de-protecao',
     'sorte-ou-azar','jogada-extra','troca-de-posicao','espelho-magico','ordem-real','peao-extra','verso',
     'coroa-blindada','invasao-real','cura','abrigo','investimento','seguro','imposto','arrancada','segunda-chance','tesouro'
-  ].map(name=>'./assets/cartas/'+name+'.webp?v=144'),
+  ].map(name=>'./assets/cartas/'+name+'.webp?v=145'),
   ...Array.from({length:16},(_,i)=>'./assets/art-'+i+'.webp'),
   ...Array.from({length:16},(_,i)=>'./assets/ui-'+i+'.webp')
 ];
-const pathOf=file=>new URL(file,self.registration.scope).pathname;
-const paths=new Set(FILES.map(pathOf));
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(file=>new Request(new URL(file,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&(k.startsWith('ludo-tatico-')||k.startsWith('ludo-rivals-'))&&k.endsWith(self.registration.scope)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{
-  const url=new URL(e.request.url);
-  if(e.request.method!=='GET'||url.origin!==self.location.origin||!paths.has(url.pathname))return;
-  e.respondWith(fetch(e.request).catch(async()=>{
-    const cache=await caches.open(CACHE);
-    return await cache.match(e.request,{ignoreSearch:true}) || Response.error();
-  }));
+// A página de entrada sempre consulta a rede para descobrir novas versões.
+// Módulos e estilos do site publicado usam a versão como parte da chave.
+const scope=self.registration.scope;
+const pathFor=file=>new URL(file,scope);
+const resources=new Map(FILES.map(file=>{
+  const url=pathFor(file);
+  if(/\.(css|js)$/.test(url.pathname))url.search='?v='+VERSION;
+  return [url.pathname,url.href];
+}));
+
+async function install(){
+  const cache=await caches.open(CACHE);
+  const queue=resources.values();
+  // Limita as transferências simultâneas sem bloquear a partida em andamento.
+  async function worker(){
+    for(const href of queue){
+      // Reaproveita downloads do navegador. Atualiza sempre as páginas de entrada.
+      const page=href===scope||href.endsWith('.html');
+      await cache.add(new Request(href,{cache:page?'reload':'default',priority:'low'}));
+    }
+  }
+  await Promise.all(Array.from({length:6},worker));
+  await self.skipWaiting();
+}
+self.addEventListener('install',e=>e.waitUntil(install()));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&(k.startsWith('ludo-tatico-')||k.startsWith('ludo-rivals-'))&&k.endsWith(scope)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+
+async function respond(request,key){
+  const exact=request.url===key&&request.mode!=='navigate';
+  if(exact){
+    const hit=await caches.match(key,{cacheName:CACHE}).catch(()=>null);
+    if(hit)return hit;
+  }
+  try{return await fetch(request);}
+  catch{
+    // Atalhos e a versão local sem parâmetros também funcionam offline.
+    return await caches.match(key,{cacheName:CACHE})||Response.error();
+  }
+}
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method!=='GET'||request.headers.has('range'))return;
+  const url=new URL(request.url);
+  if(url.origin!==self.location.origin)return;
+  const key=resources.get(url.pathname);
+  if(key)event.respondWith(respond(request,key));
 });
