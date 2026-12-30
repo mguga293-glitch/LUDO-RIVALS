@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1740">
+  <title>Efeitos 2D • Ludo Rivals</title>
+  <meta name="description" content="Veja os efeitos de movimento, captura e cartas nos tabuleiros do Ludo Rivals.">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="preload" href="./assets/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./estilos.css?v=152">
+  <link rel="stylesheet" href="./replay2d.css?v=153">
+  <script type="module" src="./replay2d.js?v=153"></script>
+</head>
+<body>
+  <header><div class="bar">
+    <a href="./?v=151" aria-label="Voltar ao jogo" class="key back"><svg viewBox="0 0 32 32"><path d="M15 5 4 16l11 11M5 16h23"/></svg></a>
+    <h1>Efeitos 2D</h1>
+    <a id="amount" href="./estilos.html?v=152">Galeria anterior</a>
+  </div></header>
+  <main>
+    <nav aria-label="Categoria">
+      <button data-group="movimento"><img src="./assets/icons/pawn.webp" alt="">Movimento</button>
+      <button data-group="captura"><img src="./assets/icons/duel.webp" alt="">Captura</button>
+      <button data-group="cartas"><img src="./assets/icons/cards.webp" alt="">Cartas</button>
+    </nav>
+    <section id="screen" aria-label="Prévia do efeito">
+    <div class="picker">
+      <button id="prev" class="key" aria-label="Efeito anterior"><svg viewBox="0 0 32 32"><path d="M21 5 10 16l11 11"/></svg></button>
+      <label class="effect">
+        <img id="picture" alt=""><canvas id="token" width="104" height="104"></canvas>
+        <span><small id="position"></small><strong id="name"></strong></span>
+        <svg viewBox="0 0 32 32"><path d="m6 11 10 10 10-10"/></svg>
+        <select id="select" aria-label="Escolher efeito"></select>
+      </label>
+      <button id="next" class="key" aria-label="Próximo efeito"><svg viewBox="0 0 32 32"><path d="m11 5 11 11-11 11"/></svg></button>
+    </div>
+    <section id="panel" aria-busy="true">
+      <div id="stage" class="perto">
+        <canvas id="board" aria-hidden="true"></canvas>
+        <canvas id="film" role="img"></canvas>
+        <div id="load" role="status">Carregando os desenhos…</div>
+      </div>
+      <div class="views" role="group" aria-label="Vista">
+        <button data-view="perto">De perto</button>
+        <button data-view="tradicional"><img src="./assets/popup-square.webp" alt="">Tradicional</button>
+        <button data-view="estrela"><img src="./assets/popup-hex.webp" alt="">Estrela</button>
+      </div>
+    </section>
+    <section class="transport" aria-label="Reprodução">
+      <button id="play" class="key" aria-label="Pausar"><svg viewBox="0 0 32 32"><path d="M10 6v20M22 6v20"/></svg></button>
+      <button id="again" class="key" aria-label="Repetir"><svg viewBox="0 0 32 32"><path d="M5 14A11.6 11.6 0 1 1 6.3 23M5 4.5v10h10"/></svg></button>
+      <input id="timeline" type="range" min="0" max="1000" step="1" value="0" aria-label="Instante da animação">
+      <button id="rate" class="key" aria-label="Velocidade da animação">1×</button>
+    </section>
+    <p id="desc"></p>
+    </section>
+    <section id="library" aria-label="Escolher pela imagem"><div id="deck"></div></section>
+    <footer>Prévia do Ludo Rivals. As partidas continuam com os efeitos atuais.</footer>
+  </main>
+</body>
+</html>
