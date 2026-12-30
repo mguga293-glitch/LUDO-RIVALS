@@ -140,6 +140,7 @@ export function setupTable(canvas,mode,id){
 }
 export function duration(id){
  if(id.startsWith('trail-'))return 2530;
+ if(id==='hit-spring')return 2260;
  if(id.startsWith('hit-'))return 2130;
  return ({boost:1760,portal:1930,duel:2140,swap:1900,strike:2060,freeze:2020,tax:2160,dash:1550})[id]||1870;
 }
@@ -179,11 +180,14 @@ function movement(c,id,t,table){
  const {path,unit}=table,start=.1,end=.81;
  const {point,roll,air,pos}=steps(table,t,start,end,4);
  const spread=pop(t,.012,.18,.8,.94),beat=turn*pos;
+ shadow(c,point[0],point[1]+31*air*unit,air,unit);
  for(let i=0;i<=4;i++){
   const age=(t-start-i*(end-start)/4+.012)/.33;
   if(age<=0||age>=1)continue;
   pose(c,...path[i],0,unit,()=>{
    const u=age,rise=1-(1-u)**3;
+   if(id==='trail-phoenix')grains(c,u*1.36,9,-6,5,.68,coals);
+   if(id==='trail-wisp')grains(c,u*1.52,10,-5,4,.6,spray);
    if(id==='trail-sakura'){
     const flower=u<.1?'bud':u<.19?'open':'bloom';
     sprite(c,flower,0,-5-8*rise,(17+15*rise)*pop(u,0,.28,.55,1),u*.8-.4);
@@ -234,6 +238,122 @@ function movement(c,id,t,table){
  });
 }
 
+// A elipse é o chão da casa. A metade da frente é também a máscara
+// de profundidade da luva, da mola e das peças que passam pelo alçapão.
+function oval(c,x,y,rx,ry,fill){
+ c.beginPath();c.ellipse(x,y,rx,ry,0,0,turn);c.fillStyle=fill;c.fill();
+}
+function shadow(c,x,y,lift=0,scale=1){
+ pose(c,x,y,0,scale,()=>{
+  oval(c,0,-3,20-7*lift,5.8-1.8*lift,'#180f3a');
+ },.27-.14*lift);
+}
+// Grãos com impulso, gravidade e um quique curto. Os parâmetros são fixos
+// para que pausar, voltar e mudar de tabuleiro preservem a trajetória.
+function grains(c,age,x,y,count,scale,palette){
+ if(age<=0||age>=1)return;
+ for(let i=0;i<count;i++){
+  const u=phase(age,(i%3)*.072,.8+.04*(i%6));
+  if(u<=0||u>=1)continue;
+  const d=i%2?1:-1;
+  const a=u<.7?u/.7:(u-.7)/.3;
+  const h=4*a*(1-a)*(u<.7?1:.16);
+  const dist=scale*(13+(i*13%30))*(u*1.55-.55*u*u);
+  const size=scale*(1.7+(i*7%5)*.55)*show(u,0,.13,.56,1);
+  if(size<.2)continue;
+  const px=d*(x+dist),py=y-h*scale*(10+(i*17%36))+u*5;
+  oval(c,px,py,size*1.19,size*1.22,palette[0]);
+  oval(c,px,py-size*.15,size,size*.92,palette[i%3===1?1:2]);
+  if(size>2.5)oval(c,px-.26*size,py-.52*size,size*.37,size*.29,'#fffbe7');
+ }
+}
+const sand=['#883b21','#ffc655','#fff1b3'],spray=['#112365','#3daeff','#99fbff'],
+ frostDust=['#1440a1','#84efff','#f5ffff'],coals=['#a12a14','#ff7416','#ffdb45'];
+
+// A mola de prata é a ilustração original. A parte comprimida fica
+// escondida no alçapão, mantendo as espiras legíveis durante o recuo.
+function silverSpring(c,hand){
+ if(hand.y>=4)return;
+ const length=Math.max(32,6-hand.y),width=31.5-.9*clamp(-hand.y/48);
+ const img=frames.get('spring');
+ const slope=Math.atan2(hand.x,length);
+ sprite(c,'spring',hand.x,hand.y-3,width,slope,.50,.045,1,false,length*img.width/(width*img.height));
+}
+function punchPose(t){
+ const wind=arch(t,.15,.285);
+ const launch=ease(t,.285,.428),bounce=ease(t,.428,.505),echo=ease(t,.505,.56);
+ const retract=ease(t,.56,.739);
+ const x=-4*launch+6*bounce-3*echo+retract;
+ const y=59-7*ease(t,.127,.24)-11*wind-100*launch+18*bounce-9*echo+98*retract;
+ const angle=(-.087*wind-.13*launch+.205*bounce-.1*echo+.025*retract);
+ // A boca da braçadeira é a origem da luva. O topo toca a base do rival.
+ return {x,y,angle,top:Math.min(0,y-45.35)};
+}
+function launchPad(c,t,hand){
+ const open=ease(t,.055,.184)*(1-ease(t,.71,.811));
+ if(open<=0)return;
+ const ink='#170e2b';
+ pose(c,0,-9,0,open,()=>{
+  oval(c,0,2.5,30.4,12.5,ink);
+  oval(c,0,1.5,28.6,11.9,'#90401c');
+  oval(c,0,-.6,29.9,12.1,ink);
+  oval(c,0,-.6,28.4,10.9,'#ffac13');
+  oval(c,0,-1.3,27.7,9.75,'#ffe052');
+  oval(c,0,-.75,25,8.4,ink);
+  oval(c,0,1,23.1,6.25,'#332449');
+  oval(c,0,3,21,4.8,'#150f2b');
+  for(const d of sides){
+   oval(c,d*26.7,-.9,1.32,1.08,ink);
+   oval(c,d*26.7,-1.3,.85,.71,'#fff6bc');
+   oval(c,d*15.4,7.34,2.1,.64,'#fff9a3');
+  }
+ });
+ if(hand.y>52.5||open<.98)return;
+ c.save();
+ // A parte da luva ainda dentro do chão fica oculta pela borda frontal.
+ c.beginPath();
+ c.moveTo(-60,-173);c.lineTo(60,-173);c.lineTo(60,-28);
+ c.lineTo(24.6,-9.75);
+ c.ellipse(0,-9.75,24.6,8.12,0,0,PI);
+ c.lineTo(-60,-28);c.closePath();c.clip();
+ silverSpring(c,hand);
+ sprite(c,'glove',hand.x,hand.y,52,hand.angle,.515,.895);
+ c.restore();
+}
+function boxing(c,t,table,at){
+ const hit=.339,hand=punchPose(t);
+ const {unit,end}=table;
+ pose(c,...at,0,unit,()=>{
+  launchPad(c,t,hand);
+  if(t<hit){
+   const push=ease(t,.285,hit);
+   pawn(c,[hand.x+48*sin(hand.angle)*push,hand.top],'red',-.08*arch(t,.155,.285)-.1*push,1-.05*arch(t,.185,.297));
+  }
+ });
+ if(t>=hit){
+  const release=punchPose(hit),u=phase(t,hit,.793);
+  const x=release.x+48*sin(release.angle);
+  const aim=end||[at[0]+106,at[1]+4];
+  const start=[at[0]+x*unit,at[1]+release.top*unit];
+  const jump=4*u*(1-u)*(end?151:80*(1.67-1.56*u));
+  const p=[mix(start[0],aim[0],1-(1-u)**2.38),mix(start[1],aim[1],u*u)];
+  p[1]-=unit*(jump+9*arch(t,.793,.86));
+  const size=unit*(1-(end?.17:.58)*arch(u));
+  const spin=-.1*(1-u)+turn*ease(u)+.18*arch(u);
+  pose(c,p[0],p[1]-30*size,spin,size,()=>pawn(c,[0,30],'red'),end?1:1-ease(u,.5,.857));
+ }
+ pose(c,...at,0,unit,()=>{
+  for(const d of sides){
+   const u=phase(t,.296+(d+1)*.009,.536),arc=4*u*(1-u);
+   sprite(c,'poof',d*(15+23*u),-7-13*arc,18*arch(u),d*u,.5,.5,1,d<0);
+   const v=phase(t,hit+(d+1)*.024,.607+(d+1)*.025);
+   sprite(c,'star',d*(12+27*(2*v-v*v)),-46-49*4*v*(1-v)+12*d*v,15*pop(v,0,.335,.56,1),v*d*2.9);
+  }
+  grains(c,(t-.291)/.272,17,-4,5,.76,sand);
+  grains(c,(t-.676)/.153,12,-3,4,.54,sand);
+ });
+}
+
 function captured(c,table,t,at,when,tilt=0){
  const u=phase(t,when,when+.44),{end,unit}=table;
  const goal=end||[at[0]+104,at[1]+5];
@@ -247,12 +367,13 @@ function captured(c,table,t,at,when,tilt=0){
 function capture(c,id,t,table){
  const {path,unit,end}=table,at=path[2];
  const magic=id==='hit-magic',punch=id==='hit-spring',sea=id==='hit-shark';
- const hit=magic?.425:punch?.352:sea?.378:.39;
+ const hit=magic?.425:sea?.378:.39;
  const take=steps(table,t,0,.21,1);
  const land=ease(t,.69,.913);
  const arrival=toward(take.point,at,land,32*unit);
  const blue=()=>pawn(c,arrival,'blue',take.roll-.13*arch(t,.25,.45)+.14*sin(turn*land),unit);
  const local=fn=>pose(c,...at,0,unit,fn);
+ shadow(c,arrival[0],arrival[1]+unit*(31*take.air+32*arch(land)),Math.max(take.air,arch(land)),unit);
  if(sea){
   local(()=>{
    const u=ease(t,.04,.32);
@@ -262,7 +383,8 @@ function capture(c,id,t,table){
  }else if(!magic&&!punch){
   local(()=>sprite(c,'moon',0,-57-9*arch(t,.08,.73),68*pop(t,.08,.4,.48,.74),-.38+.6*t));
  }
- if(magic){
+ if(punch)boxing(c,t,table,at);
+ else if(magic){
   const down=ease(t,.256,.45);
   local(()=>{
    const w=pop(t,.072,.31,.65,.806),lip=-40*w;
@@ -295,17 +417,9 @@ function capture(c,id,t,table){
     sprite(c,'drop',d*(9+u*(22+j*3)),-(28+6*j)*arch(u),arch(u)*(8+j),d*(u*2-1),.5,.85);
    }
    sprite(c,'splash',15,3,58*pop(t,.545,.7,.707,.84),0,.5,1);
-  }else if(punch){
-   const arm=pop(t,.273,.522,.505,.716),k=pop(t,.103,.355,.565,.75);
-   const top=-8-57*arm+6*arch(t,.21,.3)+3*arch(t,.49,.58);
-   sprite(c,'spring',0,2,30*k,0,.5,.99,1,false,(2-top)/38);
-   sprite(c,'glove',0,top+6,54*k,-.1+.12*arm,.5,.95);
-   for(const d of sides){
-    let u=phase(t,.32,.64);
-    sprite(c,'poof',d*(10+25*u),-10-25*u,27*arch(u),d*u);
-    sprite(c,'star',d*(13+24*u),top-31+9*d,16*arch(u),u*d*3);
-   }
-  }else if(!magic){
+   grains(c,(t-.293)/.464,14,-8,7,1.01,spray);
+   grains(c,(t-.566)/.26,16,-4,5,.72,spray);
+  }else if(!magic&&!punch){
    for(const d of sides){
     const u=ease(t,.185+(d+1)*.04,.535+(d+1)*.04);
     const fly=pop(t,.16,.37,.49,.693);
@@ -328,10 +442,12 @@ function race(c,t,table,quick){
  const {point,roll,air,pos}=steps(table,t,from,to,count,true);
  const prep=arch(t,.055,from),stop=arch(t,to-.02,to+.152);
  const angle=roll-.29*prep-.1*stop;
+ shadow(c,point[0],point[1]+9*air*unit,air*.5,unit);
  for(let j=0;j<=count;j++){
   const at=from+(to-from)*Math.acos(1-2*j/count)/PI;
   pose(c,...path[j],0,unit,()=>{
    const u=(t-at+.02)/(j===count?.265:.225);
+   grains(c,u,10,-3,j===count?7:4,j===count?.95:.59,sand);
    if(j===count)prints(c,u,1.16);
    else if(u>0&&u<1){
     for(let i=0;i<2;i++){
@@ -427,6 +543,7 @@ function attack(c,id,t,table){
 
 function freeze(c,t){
  const prison=pop(t,.155,.434,.727,.912);
+ grains(c,(t-.734)/.241,17,-4,7,.83,frostDust);
  const shiver=show(t,.27,.372,.663,.757);
  sprite(c,'ice',0,3,81*prison,0,.5,.989);
  pawn(c,[shiver*sin(turn*11*t)*1.1,0],'red',.026*shiver*sin(t*65));
@@ -444,6 +561,7 @@ function guard(c,t){
  const distance=ease(t,.225,.486);
  const recoil=ease(t,.486,.717);
  pawn(c,[0,0],'blue',-.104*block);
+ pose(c,38,-13,0,1,()=>grains(c,(t-.479)/.257,1,-3,4,.54,sand));
  sprite(c,'shield',19*shield-5*block,-19*shield,42*shield,.15-.51*(1-shield)-.16*block);
  sprite(c,'dart',127-87*distance+42*recoil,-18-37*arch(recoil),39*show(t,.23,.32,.578,.73),
   PI+1.98*recoil,.975,.5);
