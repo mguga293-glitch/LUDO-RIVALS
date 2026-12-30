@@ -232,11 +232,15 @@ export function launch(i){
 }
 
 // A loja e a partida usam a mesma cena. Somente a distância até a base muda.
-const themes=['shark','spring','magic'];
+import {loadSelected,selectedReady,impactSelected,badgeSelected} from './selecionados.js';
+const themes=['shark','spring','magic','hammer'];
 export const newCapture=theme=>themes.includes(theme);
-export const captureReady=()=>gfx.length===cells.length;
+const chosen=theme=>theme==='spring'||theme==='hammer';
+export const captureReady=theme=>chosen(theme)?selectedReady(theme):gfx.length===cells.length;
 let ready;
-export function prepareCaptures(){
+export function prepareCaptures(theme){
+ if(chosen(theme))return loadSelected(theme);
+ if(!theme)return Promise.all([prepareCaptures('shark'),loadSelected('spring','hammer')]).then(a=>a.every(Boolean));
  if(ready)return ready;
  const img=new Image();
  img.src='./impactos.webp';
@@ -244,14 +248,16 @@ export function prepareCaptures(){
  return ready;
 }
 export function impactBadge(c,theme){
- if(!captureReady())return;
+ if(!captureReady(theme))return;
+ if(chosen(theme))return badgeSelected(c,theme);
  const index=themes.indexOf(theme);
  c.save();c.translate(80,72);c.scale(.84,.84);
  impact(c,index,.255,()=>{});
  c.restore();
 }
 export function captureScene(c,theme,t,victim,endX,endY,returning=true,homeSize=1){
- if(!captureReady()||t>=1||!victim?.width)return;
+ if(!captureReady(theme)||t>=1||!victim?.width)return;
+ if(chosen(theme))return impactSelected(c,theme,t,victim,endX,endY,returning,homeSize);
  const i=themes.indexOf(theme);
  function token(x,y,angle=0,size=1){
    // A luva, a cartola e o focinho do tubarão tocam o centro do pedestal.

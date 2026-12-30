@@ -8,7 +8,8 @@ export function seatAnchor(player,fallback){
   return [Math.max(.086,Math.min(.914,x)),r.top<board.top?.059:.941];
 }
 import {halo,star,clamp,mix,rand,out,oval,ramp,sole,pawnFit} from './rivals-vfx.js';
-import {prepareSpells,sprite,wake,racePath,slipstream,gust,hunt,bullseyeTime,exchange,royalTile,umbrella,policy} from './spell-art.js';
+import {loadSelected,selectedReady,hasArt,iceBlock,vortex,teleportPose,cardLayer,sprintPath,dust,sprintDetails} from './selecionados.js';
+import {prepareSpells as originalSpells,sprite,sprite150,wake,gust,hunt,bullseyeTime,exchange,royalTile,umbrella,policy} from './spell-art.js';
 import {geometryFor,maxProgress,positionOf} from './game.js';
 const {PI,sin,cos}=Math,tau=2*PI;
 // Cor, sombra e tempo do efeito em milissegundos. O estoque de cartas não é um cosmético.
@@ -30,7 +31,10 @@ function local(c,x,y,s,r,draw){
  if(s<.001)return;
  c.save();c.translate(x,y);c.rotate(r);c.scale(s,s);draw();c.restore();
 }
-export {prepareSpells};
+export function prepareSpells(...ids){
+ const cards=ids.length?ids:Object.keys(spells);
+ return Promise.all([originalSpells(),loadSelected(...cards)]).then(a=>a.every(Boolean));
+}
 function coin(c,x,y,s,t){
  local(c,x,y,s,.14*sin(t),()=>{
   c.scale(.32+.68*Math.abs(cos(t)),1);sprite(c,12,0,0,28);
@@ -128,6 +132,15 @@ function shards(c,t,count=8){
 // Em uma partida, o gelo e o escudo permanecem no próprio peão após a conjuração.
 export function paintSpell(c,id,t,attached=false,plane="both",top=-27,origin){
  if(!spells[id]||t<=0||t>=1)return;
+ if(selectedReady(id)){
+   if(plane!=='back')local(c,0,footY,1,0,()=>{
+     if(id==='freeze') {if(!attached)iceBlock(c,t);}
+     else if(id==='portal')vortex(c,t,false);
+     else if(id==='boost'||id==='dash')sprintDetails(c,sprintPath([[0,0],[64,0]],id==='dash'),t,top);
+     else cardLayer(c,id,t,top);
+   });
+   return;
+ }
  const col=spells[id],s=fade(t),p=bell(t),pop=s*(1+.16*bell((t-.12)/.33));
  c.save();c.lineJoin=c.lineCap='round';
  if(plane!=='front'){
@@ -207,9 +220,12 @@ export function paintSpell(c,id,t,attached=false,plane="both",top=-27,origin){
    break;
   }
   case 'armor':case 'invasion':royalTile(c,t,id==='invasion');break;
-  case 'extra':case 'fortune':case 'reroll':
+  case 'extra':
+   sprite150(c,13,0,-10-29*p,39*pop,out(t)*tau-.16);
+   sprite150(c,9,20,-20*p,22*pop,.1);
+   break;
+  case 'fortune':case 'reroll':
    sprite(c,13,0,-10-29*p,39*pop,out(t)*tau-.16);
-   if(id==='extra')sprite(c,9,20,-20*p,22*pop,.1);
    if(id==='fortune')coin(c,27,10-37*p,pop,t*8);
    if(id==='reroll')local(c,0,-29,pop,t*tau,()=>sprite(c,14,0,-19,42));
    break;
@@ -258,7 +274,7 @@ export function spellDuration(cue){
  return cue?spells[cue.id][2]:0;
 }
 export function animateSpell(layer,game,cue,sprites,delay,duration){
- prepareSpells();
+ prepareSpells(cue.id);
  const {id,actor}=cue,events=game.motion?.serial===game.serial?game.motion.events:[];
  const owner=game.players.find(q=>q.id===actor),board=geometryFor(game);
  if(!owner||!layer.clientWidth||!layer.clientHeight)return;
@@ -278,7 +294,8 @@ export function animateSpell(layer,game,cue,sprites,delay,duration){
    const move=events[0],piece=sprites.get(move.player+':'+move.index);
    if(piece){
      const fit=pawnFit(piece.piece);
-     add(piece.previous,null,1,0,.69,fit);add(piece.point,null,1,.31,.69,fit);
+     add(piece.previous,null,1,0,1,fit);add(piece.point,null,1,0,1,fit);
+     nodes.at(-1).arrival=true;
    }
  }else if(id==='swap'){
    for(const ev of events.filter(e=>e.kind==='swap'||e.kind==='portal')){
@@ -305,6 +322,10 @@ export function animateSpell(layer,game,cue,sprites,delay,duration){
    attach(target,idx??options[0]?.i??0);
  }
  else if(Number.isInteger(idx)&&target.pawns[idx])attach(target,idx);
+ else if(['insurance','investment','treasure','reroll','extra'].includes(id)){
+   const first=owner.pawns.findIndex(p=>p.pos>=0&&p.life!==0&&p.pos!==maxProgress(game));
+   attach(owner,first>=0?first:0);
+ }
  if(!nodes.length)add(base(owner));
  const canvas=document.createElement('canvas');
  const ratio=Math.min(2.5,devicePixelRatio||1),width=layer.clientWidth,height=layer.clientHeight;
@@ -328,7 +349,7 @@ export function animateSpell(layer,game,cue,sprites,delay,duration){
    const u=clamp((now-start)/duration);
    c.clearRect(0,0,width,height);rear.clearRect(0,0,width,height);
    const rect=layer.getBoundingClientRect();
-   for(const {pt,el,fit,scale,off,span,trail,race,group} of nodes){
+   for(const {pt,el,fit,scale,off,span,trail,race,group,arrival} of nodes){
      const clock=race?.animation?.currentTime;
      const t=clock!=null?(clock-race.at)/race.length:(u-off)/span;
      if(t<=0||t>=1)continue;
@@ -351,14 +372,29 @@ export function animateSpell(layer,game,cue,sprites,delay,duration){
        k=Math.max(k,unit);
        y=pt[1]*height;
      }
+     const top=headY(el?.parentElement.dataset.skin);
      if(race){
-       local(rear,x,y+footY*k,k,0,()=>slipstream(rear,race.path,t,width/k));
-     }else if(id==='swap'&&t>=.13){
+       const state=race.path.sample(t);
+       dust(rear,race.path,t,k,([a,b])=>[a*width,b*height+(fit?.offset||0)]);
+       local(c,x,y+footY*k,k*state.scale,state.tilt,()=>sprintDetails(c,race.path,t,top));
+       continue;
+     }
+     if(id==='portal'){
+       local(rear,x,y+footY*k,k,0,()=>vortex(rear,t,arrival));
+       continue;
+     }
+     if(id==='freeze')continue; // O bloco é uma camada persistente do próprio peão.
+     if(selectedReady(id)){
+       const safeY=Math.max(y+footY*k,(id==='shelter'?124:id==='reroll'?129:94)*k);
+       const size=id==='shelter'&&y<85*k?.75:1;
+       local(c,x,id==='shelter'?y+footY*k:safeY,k*size,0,()=>cardLayer(c,id,t,top,x>width-84*k?-1:1));
+       continue;
+     }
+     if(id==='swap'&&t>=.13){
        trail.unshift([x,y+8*k,now]);
        while(trail.length>1&&now-trail.at(-1)[2]>148)trail.pop();
        wake(rear,trail,k,t,el?.parentElement.dataset.team);
      }
-     const top=headY(el?.parentElement.dataset.skin);
      const origin=victim?[(launcher[0]-victim[0])*width/k,(launcher[1]-victim[1])*height/k-8]:undefined;
      local(rear,x,y,k,0,()=>paintSpell(rear,id,t,true,'back',top,origin));
      local(c,x,y,k,0,()=>paintSpell(c,id,t,true,'front',top,origin));
@@ -387,7 +423,7 @@ export function previewSpell(canvas,id,blue,red,skin){
  canvas.width=W*2;canvas.height=H*2;c.scale(2,2);
  let start;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const race=id==='boost'?racePath([[46,116],[104,116],[162,116],[220,116],[278,116]]):null;
+ const race=id==='boost'||id==='dash'?sprintPath([[46,116],[104,116],[162,116],[220,116],[278,116]].slice(0,id==='dash'?4:5),id==='dash'):null;
  const mobile=['portal','boost','dash','reservePawn','swap','strike'].includes(id);
  const target=['freeze','duel','comet'].includes(id);
  function draw(now){
@@ -417,40 +453,34 @@ export function previewSpell(canvas,id,blue,red,skin){
     const top=headY(target?null:skin);
     local(c,x,base-footY*unit,unit,0,()=>paintSpell(c,id,at,true,plane,top,origin));
   }
-  if(id==='freeze'||id==='shield'){
-    const frozen=id==='freeze',release=clamp((t-.67)/.30);
+  if(id==='freeze'){
+    const freeze=out((t-.06)/.22)*(1-out((t-.72)/.19));
+    drawPawn(red,162+1.7*sin(19*tau*t)*freeze,y,1-.15*freeze);
+    local(c,162,y,unit,0,()=>iceBlock(c,t));
+  }else if(id==='shield'){
+    const release=clamp((t-.67)/.30);
     const lift=out(t/.25)*(1-out(release)),base=y-3*bell(t/.25);
-    cast(162,base,t/.66,'back');
-    if(frozen)sprite(c,0,162,base-21*lift,54*lift);
-    drawPawn(frozen?red:blue,162,base);
-    cast(162,base,t/.66,'front');
-    if(frozen){
-      const rim=out((t-.065)/.21)*(1-out(release));
-      sprite(c,1,162,base-7*rim,54*rim);
-      local(c,162,base-9,.92,0,()=>shards(c,release));
-    }else{
-      const settle=bell((t-.12)/.19),hit=bell((t-.62)/.22);
-      sprite(c,3,178-5*hit,base-10-3*settle,30*lift*(1+.13*settle),.14-.37*hit);
-      star(c,185,base-16,12*hit,.35,'#fff','#ffb200');
-    }
+    cast(162,base,t/.66,'back');drawPawn(blue,162,base);cast(162,base,t/.66,'front');
+    const settle=bell((t-.12)/.19),hit=bell((t-.62)/.22);
+    sprite(c,3,178-5*hit,base-10-3*settle,30*lift*(1+.13*settle),.14-.37*hit);
+    star(c,185,base-16,12*hit,.35,'#fff','#ffb200');
   }else if(id==='portal'){
-    const sink=out((v-.14)/.31)-out((v-.53)/.30);
-    for(const [x,at] of [[104,t/.69],[220,(t-.31)/.69]]){
-      cast(x,y,at,'back');
-      if(x===(v<.5?104:220)){
-        c.save();c.beginPath();c.rect(x-43,0,86,y+6);c.clip();
-        drawPawn(blue,x,y+61*sink,1-.32*sink);
-        c.restore();
-      }
-      cast(x,y,at,'front');
+    const {arrival,size,spin}=teleportPose(t);
+    for(const x of [104,220]){
+      local(c,x,y,unit,0,()=>vortex(c,t,x===220));
+      if(arrival===(x===220))drawPawn(blue,x,y-32*unit*(1-size),size,tau*spin);
     }
   }else if(race){
-    const {point:[x],lift,tilt,stretch}=race.pose(t);
-    const base=y-lift*unit;
-    cast(x,base,t,'back');
-    local(c,x,base,unit,0,()=>slipstream(c,race,t,1/unit));
-    drawPawn(blue,x,base,1,tilt,stretch);
-    cast(x,base,t,'front');
+    const {point:[x],air,tilt,scale}=race.sample(t);
+    const base=y-9*air*unit;
+    dust(c,race,t,unit,p=>p);
+    drawPawn(blue,x,base,scale,tilt);
+    local(c,x,base,unit*scale,tilt,()=>sprintDetails(c,race,t,headY(skin)));
+  }else if(hasArt(id)){
+    const held=id==='shelter'||id==='reroll';
+    const x=held?162:141,base=held?127:y;
+    drawPawn(blue,x,base);
+    local(c,x,base,held?.84:unit,0,()=>cardLayer(c,id,t,headY(skin)));
   }else if(id==='swap'){
     const paths=[
       [red,q=>exchange([220,108],[104,108],q,27)],
@@ -499,5 +529,5 @@ export function previewSpell(canvas,id,blue,red,skin){
   c.restore();
   if(!reduced)requestAnimationFrame(draw);
  }
- prepareSpells().then(()=>{start=performance.now();draw(start)});
+ prepareSpells(id).then(()=>{start=performance.now();draw(start)});
 }

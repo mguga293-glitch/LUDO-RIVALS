@@ -1,4 +1,5 @@
-import {bullseyeTime,exchange,racePath} from './spell-art.js';
+import {sprintPath,teleportPose} from './selecionados.js';
+import {bullseyeTime,exchange} from './spell-art.js';
 import {animateSpell,spellDuration} from './flair.js';
 import {captureReady,newCapture} from './capture-art.js';
 import {illustrated} from './illustrated-fx.js';
@@ -77,6 +78,7 @@ export function animatePopup(dialog,transition,done){
 const travelKinds=new Set(['step','speed','start','portal','capture','swap']);
 const effects={
   start:['#8feaff','icons/star'],
+  capture:['#ff9a72','icons/duel'],
   portal:['#f3a9ff','art-4'],
   draw:['#ffdc65','icons/star']
 };
@@ -106,10 +108,11 @@ function hop(frames,from,to,at,duration,height,theme){
   return at+airTime;
 }
 
-// A abertura fica imóvel na casa. A peça passa por ela de baixo para cima na saída.
+// A troca de casa ocorre dentro do vórtice, quando a peça fica invisível.
 function teleport(frames,from,to,at,duration){
-  for(const [t,depth] of [[.13,0],[.22,.12],[.41,.91],[.45,1],[.52,1],[.56,.91],[.74,.08],[.83,0],[1,0]]){
-    frames.push({...frame(at+duration*t,t<.5?from:to,{opacity:depth===1?0:1}),depth});
+  for(let i=1;i<=48;i++){
+    const t=i/48,{arrival,size,spin}=teleportPose(t);
+    frames.push(frame(at+duration*t,arrival?to:from,{scale:size,angle:360*spin,opacity:Math.min(1,18*size)}));
   }
 }
 function vanish(frames,from,to,at,duration,capture){
@@ -161,7 +164,8 @@ function plan(game,events,sprites,delay,cue){
   // Se a carta acionar uma casa Turbo, a arrancada inclui as três casas
   // extras sem trocar de animação nem repetir o movimento.
   const [move,bonus]=events;
-  const continuous=cue?.id==='boost'&&move?.kind==='step'&&bonus?.kind==='speed'&&
+  const sprint=cue?.id==='boost'||cue?.id==='dash';
+  const continuous=sprint&&move?.kind==='step'&&bonus?.kind==='speed'&&
     bonus.player===move.player&&bonus.index===move.index&&bonus.from===move.to;
   for(const event of events){
     if(continuous&&event===bonus)continue;
@@ -209,14 +213,14 @@ function plan(game,events,sprites,delay,cue){
       // O teletransporte é um único salto visual. O resultado vem das regras.
       teleport(frames,last.point,end,at,spellDuration(cue));
       cursor+=spellDuration(cue);
-    }else if(cue?.id==='boost'&&event===events[0]&&to>from&&['step','speed'].includes(kind)){
+    }else if(sprint&&event===events[0]&&to>from&&['step','speed'].includes(kind)){
       const n=(continuous?bonus.to:to)-from,length=raceDuration(n,cue);
-      const path=racePath([last.point,...Array.from({length:n-1},(_,j)=>position(from+j+1)),continuous?sprite.point:end]);
+      const path=sprintPath([last.point,...Array.from({length:n-1},(_,j)=>position(from+j+1)),continuous?sprite.point:end],cue.id==='dash');
       sprite.race={path,at,length};
       // Amostras próximas deixam o navegador interpolar até em telas de 120 Hz.
       for(let i=1;i<=72;i++){
-        const t=i/72,{point,tilt,lift,stretch}=path.pose(t);
-        frames.push({...frame(at+length*t,point,{angle:tilt*180/Math.PI,lift}),stretch});
+        const t=i/72,{point,tilt,air,scale}=path.sample(t);
+        frames.push(frame(at+length*t,point,{angle:tilt*180/Math.PI,lift:3*air,scale}));
       }
       cursor+=length;
     }else if(cue?.id==='swap'&&(kind==='swap'||kind==='portal')){
@@ -255,11 +259,11 @@ function plan(game,events,sprites,delay,cue){
       const owner=capture&&captureOwner(game,event,player);
       const attacker=owner&&sprites.get(owner+':0');
       const theme=attacker&&items[attacker.piece.dataset?.impact]?.theme;
-      const impact=newCapture(theme)&&!captureReady()?null:theme;
+      const impact=newCapture(theme)&&(!captureReady(theme)||reducedMotion.matches)?null:theme;
       const point=position(from);
       cursor+=length;
       if(newCapture(impact)){
-        const start=Math.max(last.time,at-.54*length);
+        const start=Math.max(last.time,at-(impact==='hammer'?.86:impact==='spring'?.64:.54)*length);
         if(frames.at(-1).time>start)frames.pop();
         frames.push(frame(start,last.point),frame(start,last.point,{opacity:0}),frame(cursor,end,{opacity:0}));
         pulses.push({kind,point,at,start,impact,ms:length,end,victim:sprite.piece.firstElementChild,
@@ -393,9 +397,9 @@ function animateIce(piece,at,thaw){
     {opacity:0,scale:'1.12 .93',offset:.57},
     {opacity:0,scale:1}
   ]:[
-    {opacity:0,scale:'.42 .12'},
-    {opacity:.95,scale:'1.04 1.09',offset:.61},
-    {opacity:1,scale:'.98 .95',offset:.8},
+    {opacity:0,scale:.07},
+    {opacity:1,scale:1.11,offset:.61},
+    {opacity:1,scale:.97,offset:.8},
     {opacity:1,scale:1}
   ];
   const shell=[...piece.querySelectorAll('.pawn-ice-back,.pawn-ice-front')];
@@ -522,6 +526,19 @@ function animatePulse(layer,{kind,point:[x,y],at}){
   ],{duration:625,delay:at,easing:'ease-out',fill:'both'});
 }
 
+function solarChips(layer,pulse,width){
+  const cleanups=[animatePulse(layer,pulse)];
+  for(let i=0;i<10;i++){
+    const a=i*Math.PI/5,d=(i%2?29:42)*Math.min(1,width/360);
+    const chip=boardDecoration(layer,'impact-chip burst-sun'+(i%2?' hot':''),pulse.point);
+    const pose=(t,scale)=>'translate(calc(-50% + '+d*t*Math.cos(a)+'px),calc(-50% + '+(d*t*Math.sin(a)+t*t*5-16*t)+'px)) rotate('+(a+t*4)+'rad) scale('+scale+')';
+    cleanups.push(animateDecoration(chip,[{opacity:0,transform:pose(0,.3)},
+      {opacity:1,offset:.22,transform:pose(.36,1.28)},{opacity:0,transform:pose(1,.42)}],
+      {duration:pawnTiming.capture,delay:pulse.at,fill:'both',easing:'ease-out'}));
+  }
+  return cleanups;
+}
+
 function animatePayment(layer,game,event,width,height){
   const {kind,tile,amount,payer,recipient,at}=event;
   const board=geometryFor(game);
@@ -581,7 +598,7 @@ export function animateBoard(layer,game,events,sprites,delay,cue=null){
   if(!reducedMotion.matches){
     if(cue){
       const route=events[0];
-      const sprint=cue.id==='boost'&&route&&sprites.get(route.player+':'+route.index)?.race;
+      const sprint=(cue.id==='boost'||cue.id==='dash')&&route&&sprites.get(route.player+':'+route.index)?.race;
       const span=sprint?sprint.length:cue.id==='dash'?duration-delay:spellDuration(cue);
       const clear=animateSpell(layer,game,cue,sprites,delay,span);
       if(clear)cleanups.push(clear);
@@ -599,7 +616,8 @@ export function animateBoard(layer,game,events,sprites,delay,cue=null){
   for(const arrival of arrivals)cleanups.push(...animateArrival(layer,arrival));
   for(const pulse of pulses){
     if(pulse.kind==='capture'){
-      if(!pulse.impact)cleanups.push(animateLanding(layer,{...pulse,color:'#fff2a6'}));
+      if(pulse.impact==='classic'&&!reducedMotion.matches)cleanups.push(...solarChips(layer,pulse,width));
+      else if(!pulse.impact)cleanups.push(animateLanding(layer,{...pulse,color:'#fff2a6'}));
     }else cleanups.push(animatePulse(layer,pulse));
   }
   return {duration,stop:()=>cleanups.forEach(cleanup=>cleanup())};

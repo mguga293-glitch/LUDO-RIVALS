@@ -60,6 +60,14 @@ function tileFor(c,name,size){
  for(const level of chain)if(level.width>=pixels*.91)image=level;
  return image;
 }
+// A edição 150 usava a proporção do recorte original em todos os níveis.
+export function sprite150(c,name,x,y,size,angle=0){
+ const image=tileFor(c,name,size),src=atlas[name]?.[0];
+ if(!image)return;
+ const h=size*src.height/src.width;
+ c.save();c.translate(x,y);c.rotate(angle);
+ c.drawImage(image,-size/2,-h/2,size,h);c.restore();
+}
 export function sprite(c,name,x,y,size,angle=0,flip=false){
  const image=tileFor(c,name,size);
  if(!image)return;

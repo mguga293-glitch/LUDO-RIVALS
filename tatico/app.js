@@ -438,11 +438,11 @@ function paintPieces(locked,recordPositions){
     if(piece.dataset.position!==String(pawn.pos))piece.dataset.position=pawn.pos;
     if(piece.dataset.effect!==look.effects){
       piece.dataset.effect=look.effects;
-      if(illustrated(shopItems[look.effects]?.theme))prepareIllustrations();
+      if(illustrated(shopItems[look.effects]?.theme))prepareIllustrations(shopItems[look.effects].theme);
     }
     if(piece.dataset.impact!==look.captures){
       piece.dataset.impact=look.captures;
-      if(newCapture(shopItems[look.captures]?.theme))prepareCaptures();
+      if(newCapture(shopItems[look.captures]?.theme))prepareCaptures(shopItems[look.captures].theme);
     }
     const legal=(player.id===p.id&&valid.has(index))||targets.some(t=>t.player===player.id&&t.index===index);
     const arrived=goal!==null&&pawn.pos===goal;

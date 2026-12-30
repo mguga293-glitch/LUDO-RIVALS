@@ -1,7 +1,7 @@
 // Acervo de prévias do Ludo Rivals. Reprodução isolada da partida.
-import {newCapture,prepareCaptures,impactBadge,captureScene} from '../capture-art.js';
+import {newCapture,prepareCaptures,impactBadge,captureScene} from './hits152.js';
 import {leap,sole,pawnFit} from '../rivals-vfx.js';
-import {illustrated,prepareIllustrations,paintTrail,paintBadge} from '../illustrated-fx.js';
+import {illustrated,prepareIllustrations,paintTrail,paintBadge} from './trails152.js';
 // Animação vetorial em coordenadas do tabuleiro. O catálogo usa os mesmos desenhos.
 
 const ink='#1a113c',white='#fffef6',tau=Math.PI*2;

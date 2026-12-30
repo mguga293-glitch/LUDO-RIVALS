@@ -27,6 +27,13 @@ const touches=['freeze','shield','boost','dash',...status];
 // Estas edições usam a mesma animação. Mantemos uma entrada por versão visual.
 const versions={swap:[149,148]};
 for(const id of ['freeze','portal','duel','fortune','extra','mirror','investment','dash','reroll','treasure'])versions[id]=[150,148];
+// O identificador da escolha antiga continua válido nos links salvos.
+const live157={
+ 'trail-phoenix':'atual','trail-wisp':'pintura','hit-spring':'atual',
+ 'hit-hammer':'pintura','hit-classic':'sun',freeze:'arte1',portal:'arte1',
+ boost:'atual',extra:'150',shelter:'atual',investment:'arte3',insurance:'arte3',
+ dash:'atual',reroll:'atual',treasure:'arte1'
+};
 function register(id,title,tag){
  const group=CARD[id]?'cartas':id.startsWith('hit-')?'captura':'movimento';
  const options=[],study=experiments.findIndex(list=>list.includes(id));
@@ -61,6 +68,13 @@ function register(id,title,tag){
  if(archived.includes(id))add('146b','Segunda versão','Estudo 146');
  if(archived.includes(id)||id==='trail-sakura'||id==='hit-ninja')add('146','Primeira versão','Estudo 146');
  if(id in auras)add('141','Partículas','Loja original');
+ if(live157[id]){
+   for(const opt of options){
+     if(opt.code==='jogo')Object.assign(opt,{label:'Versão 151',source:'Arquivo'});
+     if(opt.code===live157[id])opt.source='No jogo · '+opt.source;
+   }
+   if(id==='hit-hammer'||id==='hit-classic')tag='No jogo';
+ }
  groups[group].push(id);
  catalog.set(id,{id,title,group,tag,options,study,index:study<0?-1:experiments[study].indexOf(id)});
 }

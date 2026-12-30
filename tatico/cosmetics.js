@@ -37,7 +37,9 @@ for(const [type,rows] of Object.entries({
   ['shark','Maré de tubarão',120,null,'Um tubarão salta da onda e lança o rival de volta à base.'],
   ['spring','Soco de mola',90,null,'Uma luva salta da casa e manda o rival para a base.'],
   ['magic','Abracadabra',110,null,'O rival desaparece na cartola e volta à base num passe de mágica.'],
-  ['ninja','Corte lunar',65,'aura-knight','Dois cortes de katana se cruzam na casa da captura.']
+  ['ninja','Corte lunar',65,'aura-knight','Dois cortes de katana se cruzam na casa da captura.'],
+  ['hammer','Martelo Real',120,null,'Um martelo eletrizado atinge a casa e lança o rival de volta à base.'],
+  ['classic','Impacto clássico · Solar',0,null,'Raios dourados se espalham da casa enquanto o rival volta à base.']
  ]
 })){
  for(const [theme,name,price,legacy,description] of rows){
@@ -81,7 +83,7 @@ for(const [category,rows] of Object.entries(additions)){
 }
 export function unlocks(owned,peak){
  const score=Number.isSafeInteger(peak)?peak:0;
- return [...new Set([...Object.values(defaults),...owned.map(id=>previous.get(id)??id).filter(id=>Object.hasOwn(items,id)&&!items[id].rank),
+ return [...new Set([...Object.values(defaults),'hit-classic',...owned.map(id=>previous.get(id)??id).filter(id=>Object.hasOwn(items,id)&&!items[id].rank),
    ...rankTiers.filter(t=>score>=t.minimum).map(t=>'rank-'+t.id)])];
 }
 export function wear(state,id,unlimited=false){

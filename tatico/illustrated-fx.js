@@ -1,5 +1,6 @@
 import {halo,star,clamp,mix,rand,out,oval,ramp} from './rivals-vfx.js';
 const {PI,sin,cos}=Math,TAU=PI*2;
+import {loadSelected,selectedReady,phoenix as wings,spirits as wisps,badgeSelected} from './selecionados.js';
 const sprites=[];
 let resolution=1;
 const S={wing:0,wisp:1,flame:2,star:3,flower:4,raven:5,scarlet:6,feather:7};
@@ -191,7 +192,9 @@ function ravens(c,at,t,end,lands){
 const effects={phoenix,wisp:spirits,shuriken:blades,sakura:blossoms,ravens};
 export const illustrated=theme=>Object.hasOwn(effects,theme);
 let ready;
-export function prepareIllustrations(){
+export function prepareIllustrations(theme){
+ if(theme==='phoenix'||theme==='wisp')return loadSelected(theme);
+ if(!theme)return Promise.all([prepareIllustrations('sakura'),loadSelected('phoenix','wisp')]).then(a=>a.every(Boolean));
  if(ready)return ready;
  const img=new Image();
  img.src='./assets/efeitos/movement147.webp';
@@ -201,6 +204,7 @@ export function prepareIllustrations(){
  return ready;
 }
 export function paintBadge(c,theme){
+ if(selectedReady(theme)){badgeSelected(c,theme);return true;}
  if(!sprites.length)return false;
  resolution=c.getTransform().a;
  if(theme==='phoenix'){
@@ -244,7 +248,18 @@ function touchdown(c,theme,at,t,lands){
  });
 }
 export function paintTrail(c,theme,pose,t,end,lands,front=c){
- if(!sprites.length||t<=0||t>=end+391||!illustrated(theme))return;
+ if(t<=0||t>=end+391||!illustrated(theme))return;
+ if(selectedReady(theme)){
+   const at=ms=>pose(clamp(ms/(end||1))*end);
+   c.save();c.lineJoin=c.lineCap='round';
+   if(theme==='phoenix')wings(c,at,t,end,lands);
+   else{
+     c.globalAlpha*=ease(t/118)*ease((end+391-t)/366);
+     wisps(c,at,t,end,lands);
+   }
+   c.restore();return;
+ }
+ if(!sprites.length)return;
  // Cada partícula mantém a orientação do salto em que nasceu.
  const at=ms=>pose(Math.max(0,ms));
  resolution=c.getTransform().a;

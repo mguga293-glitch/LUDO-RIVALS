@@ -9,8 +9,10 @@ const {sin,cos,PI}=Math;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>1-(1-clamp(x))**3;
 const mix=(a,b,t)=>a+(b-a)*t;
-const orbits=theme=>['wisp','shuriken','sakura'].includes(theme);
+import {solar,prepareSun,badgeSelected} from './selecionados.js';
+const orbits=theme=>['shuriken','sakura'].includes(theme);
 const palettes={
+ hammer:['#8cfaff','#192f97'],classic:['#fff58f','#ed5126'],
  shark:['#49f3ff','#173cba','#018cff','#edfffc'],
  spring:['#ffcb46','#a60e31','#fb433d','#fff7af'],
  magic:['#fd9af5','#50188c','#c329f5','#ffebf6'],
@@ -133,6 +135,7 @@ function moon(c,x,y,size,rotation=0){
  c.restore();
 }
 function poster(c,it,source){
+ if(it.theme==='classic')return badgeSelected(c,'classic');
  if(newCapture(it.theme)){impactBadge(c,it.theme);return;}
  const painted=illustrated(it.theme);
  if(!painted&&!atlas?.naturalWidth){orbit(c,80,57,0,.96,()=>lunarCut(c,.365));return;}
@@ -186,7 +189,8 @@ function capturePreview(c,theme,source,rival,ms){
  c.save();c.translate(17,8);c.scale(.87,.90);
  lane(c);
  oval(c,x,111,17-pose.height*6,5,'#10245466');
- orbit(c,246.5,98,0,.83,()=>captureScene(c,theme,t,rival,-194,0,false));
+ const selected=['hammer','spring'].includes(theme);
+ orbit(c,246.5,98,0,selected?.73:.83,()=>captureScene(c,theme,t,rival,-194,0,false));
  actor(c,source,x,109-33*pose.height,53*pose.scale*(2-pose.stretch),pose.tilt,pose.stretch/(2-pose.stretch));
  c.restore();
 }
@@ -230,7 +234,10 @@ function scene(c,it,source,rival,ms,foreground){
    const f=leap(it.theme,(u*3)%1,.73);
    actor(c,source,x,y,53*f.scale*(2-f.stretch),f.tilt,f.stretch/(2-f.stretch));
  }else actor(c,source,x,y,53,.13*sin(phase*PI),1-(when>0&&u<1&&phase===1?.075:0));
- if(strike&&k>=0&&k<1)orbit(c,246,91,0,1.19,()=>lunarCut(c,k));
+ if(strike&&k>=0&&k<1){
+   if(it.theme==='classic')orbit(c,246,98,0,.78,()=>solar(c,k));
+   else orbit(c,246,91,0,1.19,()=>lunarCut(c,k));
+ }
  if(!strike)c.restore();
  if(foreground){
    c.save();c.resetTransform();c.drawImage(foreground.canvas,0,0);c.restore();
@@ -255,8 +262,9 @@ export function paintEffects(root){
   const still=()=>draw(it.category==='captures'?1630:815);
   if(source)source.onArtwork=still;
   if(rival)rival.onArtwork=still;
-  if(newCapture(it.theme))prepareCaptures().then(()=>{if(sheet.isConnected)still()});
-  else if(illustrated(it.theme))prepareIllustrations().then(()=>{if(sheet.isConnected)still();});
+  if(it.theme==='classic')prepareSun().then(()=>{if(sheet.isConnected)still()});
+  else if(newCapture(it.theme))prepareCaptures(it.theme).then(()=>{if(sheet.isConnected)still()});
+  else if(illustrated(it.theme))prepareIllustrations(it.theme).then(()=>{if(sheet.isConnected)still();});
   else if(!atlas?.naturalWidth)loadArt().then(()=>{if(sheet.isConnected)still();});
   still();
   if(!detail)continue;
@@ -323,7 +331,7 @@ export function animateCosmetics(layer,landings,pulses,width,height,duration,fol
    const offset=fit.offset/homeSize;
    captures.set(hit,{scale,offset,homeSize});
  }
- if(groups.size)prepareIllustrations();
+ for(const theme of new Set(landings.map(h=>h.theme).filter(illustrated)))prepareIllustrations(theme);
  if(hits.some(h=>h.impact==='ninja'))loadArt();
  const canvas=document.createElement('canvas');
  canvas.setAttribute('aria-hidden','true');

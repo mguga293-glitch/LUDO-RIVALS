@@ -256,9 +256,13 @@
   width:var(--status-size);left:calc(50% - .5 * var(--status-size));
   top:calc(var(--sole) - .86 * var(--status-size));transform-origin:50% 86%;transform:none
 }
+#match-screen .pawn .pawn-ice-back{display:none}
 #match-screen .pawn .pawn-ice-front{
-  background-position:33.33333% 0;top:calc(var(--sole) - .76 * var(--status-size));
-  transform-origin:50% 76%
+  background-image:url("./assets/efeitos/rivais.webp");
+  background-size:426.531% 425.085%;background-position:33.4375% 65.7977%;
+  width:calc(1.21 * var(--status-size));aspect-ratio:294/295;
+  left:calc(50% - .605 * var(--status-size));top:calc(var(--sole) - 1.09 * var(--status-size));
+  transform-origin:50% 90%
 }
 #match-screen .pawn .pawn-ice-crack{
   background-position:100% 100%;width:calc(.57 * var(--status-size));
@@ -276,7 +280,7 @@
   left:calc(50% + .33 * var(--status-size));top:calc(var(--sole) - .25 * var(--status-size))
 }
 #match-screen .board-frame .pawn[data-frozen] canvas{
-  filter:drop-shadow(0 0 1px #efffff) saturate(.82) brightness(1.19)
+  scale:.85;transform-origin:50% 89.25%;filter:drop-shadow(0 0 1px #efffff) saturate(.82) brightness(1.19)
 }
 @media(prefers-reduced-motion:no-preference){
   .pawn[data-guard] .pawn-guard::after,.pawn[data-frozen] .pawn-ice-front::after{

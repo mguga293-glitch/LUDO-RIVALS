@@ -1,4 +1,4 @@
-const VERSION='151';
+const VERSION='157';
 const CACHE='ludo-rivals-v'+VERSION+'-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
@@ -6,7 +6,8 @@ const ICONS=[
   'table-cards','table-players','table-activity','table-emojis','duel-versus','duel-stand'
 ];
 const FILES=[
-  './capture-art.js','./impactos.webp',
+  './capture-art.js','./impactos.webp','./selecionados.js','./arquivo156/partes.webp',
+  ...['saltos153','capturas153','cartas153','itens153','rivais','poderes2d','aventura','impacto'].map(name=>'./assets/efeitos/'+name+'.webp'),
   './studio.css','./borders.css','./pawn-fx.js','./illustrated-fx.js','./assets/efeitos/movement147.webp','./rivals-vfx.js','./assets/efeitos/rivals146.webp',
   ...["original","rank-bronze","rank-silver","rank-gold","rank-platinum","rank-diamond","rank-master","sapphire","ruby","amber","rim-dragon","rim-forest","rim-galaxy","rim-ninja","rim-king","rim-knight","rim-guardian","rim-football","rim-wizard","rim-astro","rim-robot","rim-gem","rim-pirate","rim-speed","rim-tide"].map(id=>'./assets/frames/'+id+'.png?v=146'),
   ...["ninja","king","knight","guardian","football","wizard","astro","robot","gem","pirate","blue","speed","dragon","tiger","bandit","loti"].map(id=>'./assets/portraits/'+id+'.webp'),
