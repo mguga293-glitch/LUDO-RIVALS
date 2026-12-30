@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1740">
+  <title>Galeria de efeitos • Ludo Rivals</title>
+  <meta name="description" content="Compare as animações de movimento, captura e cartas e escolha os seus estilos na galeria do Ludo Rivals.">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="preload" href="./assets/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./estilos.css?v=152">
+  <script type="module" src="./estilos.js?v=152"></script>
+</head>
+<body>
+  <header><div class="bar">
+    <a href="./?v=151" aria-label="Voltar ao jogo" class="key back"><svg viewBox="0 0 32 32"><path d="M15 5 4 16l11 11M5 16h23"/></svg></a>
+    <h1>Galeria de efeitos</h1>
+    <output id="amount" aria-label="Favoritos"></output>
+  </div></header>
+  <main>
+    <nav aria-label="Categoria">
+      <button data-group="movimento"><img src="./assets/icons/pawn.webp" alt="">Movimento</button>
+      <button data-group="captura"><img src="./assets/icons/duel.webp" alt="">Captura</button>
+      <button data-group="cartas"><img src="./assets/icons/cards.webp" alt="">Cartas</button>
+    </nav>
+    <div class="picker">
+      <button id="prev" class="key" aria-label="Efeito anterior"><svg viewBox="0 0 32 32"><path d="M21 5 10 16l11 11"/></svg></button>
+      <label class="effect">
+        <img id="picture" alt=""><canvas id="token" width="104" height="104"></canvas>
+        <span><small id="position"></small><strong id="name"></strong></span>
+        <svg viewBox="0 0 32 32"><path d="m6 11 10 10 10-10"/></svg>
+        <select id="select" aria-label="Escolher efeito"></select>
+      </label>
+      <button id="next" class="key" aria-label="Próximo efeito"><svg viewBox="0 0 32 32"><path d="m11 5 11 11-11 11"/></svg></button>
+    </div>
+    <section id="gallery" aria-label="Três estilos em sincronia" aria-busy="true"></section>
+    <div id="load" role="status">Preparando as animações…</div>
+    <button id="compare" class="key" hidden>Voltar às três versões</button>
+    <section class="transport" aria-label="Reprodução">
+      <button id="play" class="key" aria-label="Pausar"><svg viewBox="0 0 32 32"><path d="M10 6v20M22 6v20"/></svg></button>
+      <button id="again" class="key" aria-label="Repetir"><svg viewBox="0 0 32 32"><path d="M5 14A11.6 11.6 0 1 1 6.3 23M5 4.5v10h10"/></svg></button>
+      <input id="timeline" type="range" min="0" max="1000" step="1" value="0" aria-label="Instante da animação">
+      <button id="rate" class="key" aria-label="Velocidade da animação">1×</button>
+    </section>
+    <div class="meta">
+      <p id="feedback" role="status"></p>
+      <button id="restore" hidden>Remover favorito</button>
+    </div>
+    <footer>Prévia de arte 2D do Ludo Rivals. Os favoritos ficam neste navegador. As partidas continuam com os efeitos atuais.</footer>
+  </main>
+  <template id="panel">
+    <article>
+      <div class="label">
+        <canvas class="badge" width="124" height="124" aria-hidden="true"></canvas>
+        <h2></h2>
+        <button class="use">Escolher</button>
+      </div>
+      <button class="focus" aria-expanded="false"><canvas class="scene" role="img"></canvas><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19 5h8v8M13 27H5v-8m14-6 7-7M6 26l7-7"/></svg></button>
+    </article>
+  </template>
+</body>
+</html>
