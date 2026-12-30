@@ -1,6 +1,6 @@
 import {CARD} from './game.js';
 import {items} from './cosmetics.js';
-import {prepare,badges,icon,setupTable,render,duration} from './sprites2d.js?v=154';
+import {prepare,badges,icon,setupTable,render,duration} from './sprites2d.js?v=155';
 
 const $=id=>document.getElementById(id),tabs=[...document.querySelectorAll('[data-group]')];
 const views=[...document.querySelectorAll('[data-view]')];
@@ -20,7 +20,7 @@ const last={[group]:key};
 const film=$('film'),board=$('board'),timeline=$('timeline');
 let playing=!reduced.matches,loaded=false,frame=0,table,clock=0,previous=null,rate=1;
 function link(){
- const q=new URLSearchParams({v:'154',efeito:key,vista:view});
+ const q=new URLSearchParams({v:'155',efeito:key,vista:view});
  history.replaceState(null,'','?'+q);
 }
 // O tabuleiro é fixo. Só a região percorrida pela jogada precisa de novos

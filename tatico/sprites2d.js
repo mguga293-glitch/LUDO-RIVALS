@@ -31,7 +31,7 @@ export const badges={
  'hit-shark':'shark','hit-spring':'glove','hit-magic':'hat','hit-ninja':'moon'
 };
 const frames=new Map(),boards={};
-const image=async file=>{const img=new Image();img.src='./assets/'+file+'.webp';await img.decode();return img};
+const image=async (file,base='./assets/')=>{const img=new Image();img.src=base+file+'.webp';await img.decode();return img};
 function crop(key,img,[x,y,r,b]){
  // Um cache pequeno por pose evita a reamostragem da folha inteira a cada quadro.
  const el=document.createElement('canvas');
@@ -46,6 +46,8 @@ export async function prepare(){
    const img=await image('efeitos/'+file+'153');
    names.split(' ').forEach((key,i)=>crop(key,img,boxes[i]));
   }),
+  // Mesma ilustração do impacto usada por punch() nas partidas.
+  image('impactos','./').then(img=>crop('impact',img,[428,431,823,812])),
   image('peoes/rivals/default-pawn').then(img=>{
    ['blue','red','yellow','green','purple','orange'].forEach((key,i)=>{
     const x=(i%3)*368,y=(i>=3?400:0);
@@ -322,8 +324,18 @@ function launchPad(c,t,hand){
 }
 function boxing(c,t,table,at){
  const hit=.339,hand=punchPose(t);
- const {unit,end}=table;
+ const {unit,end}=table,release=punchPose(hit);
+ const contact=release.x+48*sin(release.angle);
+ const flash=phase(t,hit,hit+.103);
+ const xHit=contact+11*ease(flash,0,.43);
+ const yHit=release.top-40*ease(flash,-.076,.45);
  pose(c,...at,0,unit,()=>{
+  // A faísca começa entre o punho e o pedestal. As pontas da
+  // ilustração aparecem atrás dos dois e se dissipam no lançamento.
+  if(flash>0&&flash<1){
+   const size=92*(1-(1-phase(flash,0,.39))**3)*(1-.19*ease(flash,.42,1));
+   sprite(c,'impact',xHit,yHit,size,.14-.32*flash,.5,.5,1-ease(flash,.38,1));
+  }
   launchPad(c,t,hand);
   if(t<hit){
    const push=ease(t,.285,hit);
@@ -331,10 +343,9 @@ function boxing(c,t,table,at){
   }
  });
  if(t>=hit){
-  const release=punchPose(hit),u=phase(t,hit,.793);
-  const x=release.x+48*sin(release.angle);
+  const u=phase(t,hit,.793);
   const aim=end||[at[0]+106,at[1]+4];
-  const start=[at[0]+x*unit,at[1]+release.top*unit];
+  const start=[at[0]+contact*unit,at[1]+release.top*unit];
   const jump=4*u*(1-u)*(end?151:80*(1.67-1.56*u));
   const p=[mix(start[0],aim[0],1-(1-u)**2.38),mix(start[1],aim[1],u*u)];
   p[1]-=unit*(jump+9*arch(t,.793,.86));
@@ -343,10 +354,14 @@ function boxing(c,t,table,at){
   pose(c,p[0],p[1]-30*size,spin,size,()=>pawn(c,[0,30],'red'),end?1:1-ease(u,.5,.857));
  }
  pose(c,...at,0,unit,()=>{
+  if(flash>0&&flash<.43){
+   const light=arch(flash,0,.43);
+   sprite(c,'glint',xHit,yHit,23*light,-.48+.87*flash);
+  }
   for(const d of sides){
    const u=phase(t,.296+(d+1)*.009,.536),arc=4*u*(1-u);
    sprite(c,'poof',d*(15+23*u),-7-13*arc,18*arch(u),d*u,.5,.5,1,d<0);
-   const v=phase(t,hit+(d+1)*.024,.607+(d+1)*.025);
+   const v=phase(t,hit+.065+(d+1)*.012,.607+(d+1)*.025);
    sprite(c,'star',d*(12+27*(2*v-v*v)),-46-49*4*v*(1-v)+12*d*v,15*pop(v,0,.335,.56,1),v*d*2.9);
   }
   grains(c,(t-.291)/.272,17,-4,5,.76,sand);
