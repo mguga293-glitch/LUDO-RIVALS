@@ -22,6 +22,7 @@ let playing=!reduced.matches,loaded=false,frame=0,table,clock=0,previous=null,ra
 function link(){
  const q=new URLSearchParams({v:'155',efeito:key,vista:view});
  history.replaceState(null,'','?'+q);
+ $('amount').href='./comparar.html?v=156&efeito='+encodeURIComponent(key);
 }
 // O tabuleiro é fixo. Só a região percorrida pela jogada precisa de novos
 // quadros, mantendo a mesma densidade de pixels que as casas e as bases.

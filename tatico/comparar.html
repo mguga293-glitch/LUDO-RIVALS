@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#091839">
+ <title>Escolha os efeitos • Ludo Rivals</title>
+ <meta name="description" content="Compare e escolha as animações de movimento, captura e cartas do Ludo Rivals.">
+ <link rel="icon" href="./assets/icon-192.png">
+ <link rel="preload" href="./assets/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="./estilos.css?v=152">
+ <link rel="stylesheet" href="./arquivo156/mesa145.css">
+ <link rel="stylesheet" href="./arquivo156/estreia.css">
+ <link rel="stylesheet" href="./arquivo156/comparar.css">
+ <script type="module" src="./arquivo156/comparar.js"></script>
+</head>
+<body>
+<header><div class="bar">
+ <a id="back" href="./efeitos-2d.html?v=155" aria-label="Voltar à prévia 2D" class="key back"><svg viewBox="0 0 32 32"><path d="M15 5 4 16l11 11M5 16h23"/></svg></a>
+ <h1>Efeitos</h1>
+ <button id="chosen" class="gold"><img src="./assets/icons/star.webp" alt="">Escolhas <span id="number">0</span></button>
+</div></header>
+<main>
+ <nav aria-label="Categoria">
+   <button data-group="movimento"><img src="./assets/icons/pawn.webp" alt="">Movimento</button>
+   <button data-group="captura"><img src="./assets/icons/duel.webp" alt="">Captura</button>
+   <button data-group="cartas"><img src="./assets/icons/cards.webp" alt="">Cartas</button>
+ </nav>
+ <div class="picker">
+   <button id="prev" class="key" aria-label="Efeito anterior"><svg viewBox="0 0 32 32"><path d="M21 5 10 16l11 11"/></svg></button>
+   <button id="find" class="effect" aria-label="Ver todos os efeitos" aria-haspopup="dialog">
+    <img id="symbol" alt=""><span><small id="position"></small><strong id="name"></strong></span>
+    <svg viewBox="0 0 32 32"><path d="m6 11 10 10 10-10"/></svg>
+   </button>
+   <button id="next" class="key" aria-label="Próximo efeito"><svg viewBox="0 0 32 32"><path d="m11 5 11 11-11 11"/></svg></button>
+ </div>
+ <section id="pair" aria-label="Comparação de animações"></section>
+ <section class="transport" aria-label="Reprodução das prévias">
+   <button id="play" class="key" aria-label="Pausar"><svg viewBox="0 0 32 32"><path d="M10 6v20M22 6v20"/></svg></button>
+   <button id="again" class="key" aria-label="Repetir"><svg viewBox="0 0 32 32"><path d="M5 14A11.6 11.6 0 1 1 6.3 23M5 4.5v10h10"/></svg></button>
+   <input id="timeline" type="range" min="0" max="1000" step="1" value="0" aria-label="Instante das animações">
+   <button id="rate" class="key" aria-label="Velocidade">1×</button>
+ </section>
+ <div id="warning" role="status" hidden></div>
+ <div class="row">
+  <h2 id="title">Versões</h2>
+  <button class="key" id="showAll"><img src="./assets/icons/book.webp" alt="">Todos os efeitos</button>
+ </div>
+ <div id="editions" aria-labelledby="title"></div>
+ <div class="actions">
+   <a id="boards" href="./efeitos-2d.html?v=155"><img src="./assets/popup-hex.webp" alt="">Ver prévia 2D no tabuleiro</a>
+   <a id="previous" href="./estilos.html?v=152">Galeria anterior</a>
+ </div>
+ <footer>Suas escolhas ficam neste navegador. As partidas e a loja continuam como estão.</footer>
+</main>
+<template id="comparePanel">
+ <div class="duo">
+  <div class="ribbon">
+   <button class="slot" aria-pressed="false"><b></b><span></span><svg viewBox="0 0 32 32"><path d="M6 11 16 21 26 11"/></svg></button>
+   <button class="choose" aria-pressed="false"><img src="./assets/icons/star.webp" alt=""><span>Escolher</span></button>
+  </div>
+  <div class="well">
+   <div class="output"></div>
+   <div class="loading">Carregando…</div>
+   <button class="enlarge" aria-label="Ampliar"><svg viewBox="0 0 32 32"><path d="M5 12V5h7m8 0h7v7m0 8v7h-7m-8 0H5v-7"/></svg></button>
+  </div>
+ </div>
+</template>
+<dialog id="library" aria-labelledby="heading">
+ <div class="top"><h2 id="heading">Todos os efeitos</h2><button class="dismiss" aria-label="Fechar"><img src="./assets/icons/close.webp" alt=""></button></div>
+ <div class="search"><input id="query" type="search" placeholder="Buscar efeito ou carta" aria-label="Pesquisar efeito ou carta" autocomplete="off"><button id="pending">Pendentes</button></div>
+ <div id="results"></div>
+ <div class="bottom" id="summary"></div>
+</dialog>
+<dialog id="picks" aria-labelledby="pickedTitle">
+ <div class="top"><h2 id="pickedTitle">Minhas escolhas</h2><button class="dismiss" aria-label="Fechar"><img src="./assets/icons/close.webp" alt=""></button></div>
+ <div id="saved"></div>
+ <div id="shareBar" class="bottom">
+  <p id="note" role="status">Copie a lista e cole na conversa quando terminar.</p>
+  <div><button id="copy" class="gold">Copiar lista</button><button id="link" class="key">Copiar link</button></div>
+  <textarea id="manual" aria-label="Seleção para copiar" readonly hidden></textarea>
+ </div>
+</dialog>
+<dialog id="ed" aria-labelledby="edHeading">
+ <div class="top"><h2 id="edHeading">Versões</h2><button class="dismiss" aria-label="Fechar"><img src="./assets/icons/close.webp" alt=""></button></div>
+ <div id="alt"></div>
+</dialog>
+</body>
+</html>

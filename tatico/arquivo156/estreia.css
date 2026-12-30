@@ -1,0 +1,12 @@
+.cast{position:absolute;translate:-50% -50%;width:15%;aspect-ratio:525/815;pointer-events:none;z-index:5}
+.cast img{width:100%;display:block;filter:drop-shadow(0 0 5px var(--tint)) drop-shadow(0 2px 2px #070c26)}
+.cast i{position:absolute;left:44%;top:44%;width:20%;aspect-ratio:1;background:var(--tint);box-shadow:0 0 4px var(--tint)}
+.cast .spark-ring{border-radius:50%;background:none;border:2px solid var(--tint)}
+.cast .spark-coin{border-radius:50%;border:2px solid #ffab1c}
+.cast .spark-plus{clip-path:polygon(32% 0,68% 0,68% 32%,100% 32%,100% 68%,68% 68%,68% 100%,32% 100%,32% 68%,0 68%,0 32%,32% 32%)}
+.cast .spark-ice,.impact-chip.burst-ice{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(135deg,#fff,#93ffff 44%,#0894e0 45%)}
+.cast .spark-blade{clip-path:polygon(0 80%,90% 0,30% 100%)}
+.cast .spark-bolt,.impact-chip.burst-sun{clip-path:polygon(43% 0,94% 0,61% 41%,94% 41%,12% 100%,35% 55%,3% 55%)}
+.cast .spark-star,.impact-chip.burst-nova{clip-path:polygon(50% 0,64% 33%,100% 37%,72% 62%,79% 100%,50% 78%,19% 100%,28% 62%,0 37%,36% 33%)}
+.aura{pointer-events:none;position:absolute;inset:0;z-index:4}
+.aura>svg{position:absolute;width:44%;height:auto;left:28%;top:24%;overflow:visible;filter:drop-shadow(0 0 1px var(--light))}

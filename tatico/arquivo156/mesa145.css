@@ -1,0 +1,64 @@
+.pawn-ice,.pawn-guard,.pawn-turbo-trail{position:absolute;opacity:0;pointer-events:none}
+.pawn-ice{
+  width:calc(1.30 * var(--pawn-width));height:auto;left:50%;top:64%;
+  transform:translate(-50%,calc(-100% + .486 * var(--pawn-width))) scale(var(--ice-spread,1),var(--ice-rise,1));transform-origin:50% 88%;
+}
+.pawn:not([data-skin="default-pawn"],[data-skin="crystal"]){--ice-rise:1.19;--ice-spread:1.08}
+.pawn-ice-back{z-index:0}
+.pawn-ice-front{z-index:2}
+.pawn-ice-crack{z-index:3}
+.pawn[data-frozen] :is(.pawn-ice-back,.pawn-ice-front),.pawn[data-guard] .pawn-guard{opacity:1}
+.pawn-guard{
+  z-index:4;width:calc(.72 * var(--pawn-width));height:auto;
+  left:calc(50% + .25 * var(--pawn-width));top:calc(64% - .045 * var(--pawn-width));
+  transform:translate(-50%,-50%) rotate(6deg);
+}
+.pawn-turbo-trail{
+  z-index:0;left:50%;top:calc(64% - .37 * var(--pawn-width));width:calc(1.42 * var(--pawn-width));height:calc(.34 * var(--pawn-width));
+}
+.pawn-turbo-trail::before,.pawn-turbo-trail::after{
+  content:"";position:absolute;left:2%;width:47%;height:22%;border-radius:90% 30% 60% 80%;
+  background:linear-gradient(90deg,transparent,#ffbd4a 67%,#fff5c0);
+}
+.pawn-turbo-trail::before{top:18%;transform:rotate(-9deg)}
+.pawn-turbo-trail::after{top:62%;left:13%;width:39%;transform:rotate(-12deg)}
+.pawn-ice-fragment,.pawn-shield-spark{position:absolute;pointer-events:none;z-index:6}
+.pawn-ice-fragment{
+  left:50%;top:calc(64% - .31 * var(--pawn-width));width:46%;height:46%;
+  clip-path:polygon(6% 8%,93% 37%,75% 82%,23% 100%);
+  background:linear-gradient(137deg,#f1ffff,#82daef 44%,#267cc0 72%,#b5efff);
+}
+.pawn-shield-spark{
+  left:calc(50% + .45 * var(--pawn-width));top:calc(64% - .24 * var(--pawn-width));width:45%;aspect-ratio:1;
+  clip-path:polygon(50% 0,63% 38%,100% 50%,63% 62%,50% 100%,37% 62%,0 50%,37% 38%);
+  background:radial-gradient(#fffdec 22%,#ffdf86 60%,#ffb83e);
+}
+.mirror-ripple,.mirror-glint{
+  position:absolute;z-index:2600;pointer-events:none;transform:translate(-50%,-50%);
+}
+.mirror-ripple{
+  width:clamp(23px,9%,42px);aspect-ratio:1;margin-top:-5px;border:1.5px solid #e0faff;border-radius:50%;
+  box-shadow:0 0 0 2px #a38bef,0 0 13px #a0ecff;
+  background:radial-gradient(circle,#e7dfff40,#b8e8ff86 68%,transparent 96%);
+}
+.mirror-glint{
+  width:clamp(7px,3%,14px);aspect-ratio:1;background:radial-gradient(#fff 27%,#b9f1ff 58%,#b59bff);
+  clip-path:polygon(50% 0,62% 40%,100% 50%,62% 60%,50% 100%,38% 60%,0 50%,38% 40%);
+}
+.board-pulse{
+  position:absolute;z-index:2600;width:clamp(28px,10.5%,48px);aspect-ratio:1;
+  display:grid;place-items:center;transform:translate(-50%,-50%);pointer-events:none;
+  border:2px solid var(--pulse-color);border-radius:50%;
+  background:radial-gradient(ellipse,transparent 33%,color-mix(in srgb,var(--pulse-color) 62%,transparent) 78%,transparent 96%);
+  box-shadow:0 0 11px var(--pulse-color),inset 0 0 5px #fffadd;
+}
+.board-pulse::after{
+  content:"";position:absolute;inset:-23%;border:1px dashed var(--pulse-color);border-radius:50%;opacity:.85;
+}
+.board-pulse img{width:54%;height:54%;object-fit:contain;transform:translateY(-18%);filter:drop-shadow(0 1px 1px #2b164b)}
+.board-pulse-portal{border-style:double;border-width:4px}
+.cheer-star,.impact-chip,.finish-rays {position:absolute;pointer-events:none;z-index:3100;display:block}
+.cheer-star,.impact-chip {background:linear-gradient(135deg,#fffbd8,#ffc228 75%);width:11px;height:11px;clip-path:polygon(50% 0,66% 35%,100% 50%,66% 63%,50% 100%,35% 63%,0 50%,35% 35%)}
+.impact-chip.hot {background:#ff7939;clip-path:polygon(50% 0,100% 85%,0 100%)}
+.retro-stage .impact-chip.burst-nova.hot{background:#da82ff}.retro-stage .impact-chip.burst-ice.hot{background:#5acfff}.retro-stage .impact-chip.burst-sun{height:15px}
+.retro-stage .retro-token{position:absolute;top:0;left:0;width:100%;height:auto;z-index:1}.retro-panel{width:384px;height:200px;position:absolute;transform-origin:0 0;left:0;top:0}.retro-body{--pawn-width:69px;position:absolute;width:69px;height:75px;left:157.5px;top:86px}.retro-panel:has(.impact-chip){isolation:isolate}
