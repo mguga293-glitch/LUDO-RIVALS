@@ -1,4 +1,4 @@
-import {bullseyeTime,exchange} from './spell-art.js';
+import {bullseyeTime,exchange,racePath} from './spell-art.js';
 import {animateSpell,spellDuration} from './flair.js';
 import {captureReady,newCapture} from './capture-art.js';
 import {illustrated} from './illustrated-fx.js';
@@ -158,7 +158,13 @@ function plan(game,events,sprites,delay,cue){
   const players=new Map(game.players.map(player=>[player.id,player]));
   const tracks=new Map(),payments=[],pulses=[],landings=[],pawnEffects=[],turboTrails=[],arrivals=[];
   let landedAt=delay,portalStart=null,swapStart=null,duration=0;
+  // Se a carta acionar uma casa Turbo, a arrancada inclui as três casas
+  // extras sem trocar de animação nem repetir o movimento.
+  const [move,bonus]=events;
+  const continuous=cue?.id==='boost'&&move?.kind==='step'&&bonus?.kind==='speed'&&
+    bonus.player===move.player&&bonus.index===move.index&&bonus.from===move.to;
   for(const event of events){
+    if(continuous&&event===bonus)continue;
     if(event.recipient){
       payments.push({...event,at:landedAt});
       duration=Math.max(duration,landedAt+pawnTiming.payment);
@@ -203,21 +209,15 @@ function plan(game,events,sprites,delay,cue){
       // O teletransporte é um único salto visual. O resultado vem das regras.
       teleport(frames,last.point,end,at,spellDuration(cue));
       cursor+=spellDuration(cue);
-    }else if(cue?.id==='boost'&&event===events[0]&&['step','speed'].includes(kind)){
-      // Compressão, corrida contínua por cada casa e uma única freada.
-      const n=to-from,length=raceDuration(n,cue);
-      const pose=(t,point,angle,stretch,lift=0)=>frames.push({...frame(at+t*length,point,{angle,lift}),stretch});
-      const sign=Math.sign(end[0]-last.point[0]);
-      pose(.13,last.point,-10*sign,.78);
-      let previous=last.point;
-      for(let j=1;j<=n;j++){
-        const point=j===n?end:position(from+j);
-        const lean=24*Math.sign(point[0]-previous[0]);
-        pose(.16+.51*(j-.5)/n,point.map((p,i)=>(p+previous[i])/2),lean,.93,3);
-        pose(.16+.51*j/n,point,j===n?lean*.6:lean,j===n?.79:.98,0);
-        previous=point;
+    }else if(cue?.id==='boost'&&event===events[0]&&to>from&&['step','speed'].includes(kind)){
+      const n=(continuous?bonus.to:to)-from,length=raceDuration(n,cue);
+      const path=racePath([last.point,...Array.from({length:n-1},(_,j)=>position(from+j+1)),continuous?sprite.point:end]);
+      sprite.race={path,at,length};
+      // Amostras próximas deixam o navegador interpolar até em telas de 120 Hz.
+      for(let i=1;i<=72;i++){
+        const t=i/72,{point,tilt,lift,stretch}=path.pose(t);
+        frames.push({...frame(at+length*t,point,{angle:tilt*180/Math.PI,lift}),stretch});
       }
-      pose(.8,end,-8*sign,1.09);pose(.94,end,0,1);
       cursor+=length;
     }else if(cue?.id==='swap'&&(kind==='swap'||kind==='portal')){
       const length=spellDuration(cue);
@@ -292,6 +292,7 @@ function animateTrack(sprite,frames,width,height,followers){
   }));
   piece.classList.add('pawn-travelling');
   const animation=piece.animate(keyframes,{duration});
+  if(sprite.race)sprite.race.animation=animation;
   animation.onfinish=()=>piece.classList.remove('pawn-travelling');
   // A mesma amostra move o peão e desenha as asas, inclusive em aparelhos lentos.
   if(followers){
@@ -580,8 +581,8 @@ export function animateBoard(layer,game,events,sprites,delay,cue=null){
   if(!reducedMotion.matches){
     if(cue){
       const route=events[0];
-      const span=cue.id==='boost'&&route?.to>route?.from?raceDuration(route.to-route.from,cue):
-        cue.id==='dash'?duration-delay:spellDuration(cue);
+      const sprint=cue.id==='boost'&&route&&sprites.get(route.player+':'+route.index)?.race;
+      const span=sprint?sprint.length:cue.id==='dash'?duration-delay:spellDuration(cue);
       const clear=animateSpell(layer,game,cue,sprites,delay,span);
       if(clear)cleanups.push(clear);
     }

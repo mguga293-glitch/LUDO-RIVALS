@@ -2036,6 +2036,18 @@ function cardContent(){
     (live&&movementTimer===null&&canDiscard(game,id)&&localActor()?btn('Descartar','card-discard','identity-secondary'):'')+
     (live?btn('Voltar às cartas','hand-back','identity-secondary'):'')+'</div>';
 }
+function showCardDemo(button){
+  if(modal!=='card'||selectedCard?.origin!=='catalog'||!button)return;
+  const host=$('dialog-body').querySelector('.identity-content');
+  const id=selectedCard.id;
+  host.innerHTML='<div class="spell-demo"><canvas role="img" aria-label="Efeito de '+esc(CARD[id].name)+'"></canvas><p>'+esc(cardInfo(id,catalogRules()).text)+'</p></div>';
+  const blue=document.createElement('canvas'),red=document.createElement('canvas');
+  paintPawn(blue,getColor('blue'),wallet.equipped.pawns);
+  paintPawn(red,getColor('red'));
+  previewSpell(host.querySelector('canvas'),id,blue,red,wallet.equipped.pawns);
+  button.textContent='Repetir efeito';
+  host.scrollTop=0;
+}
 function cardChoiceContent(){
   const {id,target}=selected;
   let options, prompt;
@@ -2885,18 +2897,7 @@ document.addEventListener('click',e=>{
     case 'catalog-open':
       catalogMode=modal==='rules'?(bookMode==='classic'?'all':bookMode):(game.duplas?'duplas':game.mode);
       deckTab='all';drill('catalog',button);break;
-    case 'card-demo':{
-      if(modal!=='card'||selectedCard?.origin!=='catalog')break;
-      const host=$('dialog-body').querySelector('.identity-content');
-      const id=selectedCard.id;
-      host.innerHTML='<div class="spell-demo"><canvas role="img" aria-label="Efeito de '+esc(CARD[id].name)+'"></canvas><p>'+esc(cardInfo(id,catalogRules()).text)+'</p></div>';
-      const blue=document.createElement('canvas'),red=document.createElement('canvas');
-      paintPawn(blue,getColor('blue'),wallet.equipped.pawns);
-      paintPawn(red,getColor('red'));
-      previewSpell(host.querySelector('canvas'),id,blue,red,wallet.equipped.pawns);
-      button.textContent='Repetir efeito';
-      host.scrollTop=0;break;
-    }
+    case 'card-demo':showCardDemo(button);break;
     case 'catalog-back':case 'hand-back':backPanel();break;
     case 'target-cancel':selected=null;render();break;
     case 'card-cancel':dismissDialog();break;
@@ -3144,7 +3145,20 @@ else if(!localOnly&&query.has('ranqueada'))open('ranked');
 else{
   const modeParam=new Map([['turbo','turbo'],['classico','classic'],['duplas','duplas'],['rei','king'],['sobrevivencia','survival'],['magnata','tycoon']]).get(query.get('modo'));
   if(query.has('loja'))open('shop');
-  else if(linkedMenu){bookOverview=linkedMenu==='rules';if(linkedMenu==='season')viewPath('season');open(linkedMenu);}
+  else if(linkedMenu){
+    bookOverview=linkedMenu==='rules';
+    if(linkedMenu==='season')viewPath('season');
+    open(linkedMenu);
+    if(linkedMenu==='catalog'&&query.has('efeito')){
+      const card=catalogCards.find(c=>c.artwork===query.get('efeito'));
+      const entry=card&&$('dialog-body').querySelector('[data-card="'+card.id+'"]');
+      if(entry){
+        selectedCard={id:card.id,origin:'catalog'};
+        drill('card',entry);
+        showCardDemo($('dialog-body').querySelector('[data-action="card-demo"]'));
+      }
+    }
+  }
   else if(openTournament)open('events');
   else if(openOnline)open('online');
   else if(openSetup)open('setup');

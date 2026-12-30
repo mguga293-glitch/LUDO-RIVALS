@@ -1,4 +1,4 @@
-const VERSION='150';
+const VERSION='151';
 const CACHE='ludo-rivals-v'+VERSION+'-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
@@ -23,7 +23,7 @@ const FILES=[
     .map(name=>'./assets/paineis/'+name+'.webp'),
   './assets/paineis/online-rivals.webp?v=119',
   './assets/board-tradicional.webp','./assets/board-estrela.webp',
-  './assets/efeitos/cartas148.webp',
+  './assets/efeitos/cartas148.webp','./assets/efeitos/cartas151.webp',
   ...['default-pawn','crowned','crystal','knight','football','wizard','astronaut','robot-pawn','shield-knight','ninja','pirate'].map(name=>'./assets/peoes/rivals/'+name+'.webp'),
   ...['arena','ribbon','online','ranked','home','coin','level','shop','cards','trophy','gear','book'].map(name=>'./assets/lobby-'+name+'.webp'),
   ...['close','bot','local','globe','square','hex'].map(name=>'./assets/popup-'+name+'.webp'),

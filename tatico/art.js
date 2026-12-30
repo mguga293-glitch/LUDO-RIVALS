@@ -1,4 +1,5 @@
 import {currentBoardLayout,geometryFor,hexArtwork,tileRole,squareArtwork,squareInset as boardInset} from './game.js';
+import {armorReady,armoredCrown,prepareSpells} from './spell-art.js';
 import {simpleTycoon,treasureAt} from './challenges.js';
 import {defaults,items} from './cosmetics.js';
 
@@ -627,13 +628,16 @@ function modeArtwork(ctx,game,emblem){
   }
   for(const [key,id] of Object.entries(game.plots)){
     const player=game.players.find(p=>p.id===id);
+    const armored=player?.armored===Number(key);
+    const crest=armored&&armorReady();
     atCell(ctx,game,board,Number(key),()=>{
       const ownerTone=player?.color==='purple'
         ?{ink:'#510461',dark:'#9700b7',hex:'#d400ed',light:'#ffaafa'}
         :player&&boardColor(player.color);
       const featured=game.supreme===Number(key);
       tileFace(ctx,ownerTone||tone,null,game.offer===Number(key)||featured||game.auction?.tile===Number(key));
-      if(player?.armored===Number(key)){
+      if(crest)return;
+      if(armored){
         shape(ctx,[[-18,26],[0,21],[18,26],[14,39],[0,48],[-14,39]],'#34ceff','#27154e',4);
         shape(ctx,[[-7,33],[0,29],[7,33],[0,41]],'#fffbdc',null);
       }else if(player&&game.buildings?.[key]&&!modern){
@@ -641,7 +645,10 @@ function modeArtwork(ctx,game,emblem){
         for(let i=0;i<n;i++)oval(ctx,18*(i-(n-1)/2),38,7,7,'#ffe453','#502800',3);
       }else if(player&&!game.buildings?.[key])shape(ctx,[[-14,44],[0,33],[14,44]],'#fffbdc',ownerTone.ink,2);
     },()=>{
-      if(modern&&player&&game.buildings?.[key]){
+      if(crest){
+        if(game.supreme===Number(key))boardStar(ctx,0,0,48,'#fff7a6','#ae5500');
+        armoredCrown(ctx);
+      }else if(modern&&player&&game.buildings?.[key]){
         estateArt(ctx,game.buildings[key]);
       }else if(game.supreme===Number(key)){
         boardStar(ctx,0,0,48,'#fff7a6','#ae5500');
@@ -917,8 +924,18 @@ function drawBoardArtwork(ctx,game,artwork){
   return true;
 }
 
+const pendingCrest=new WeakMap();
 export function paintBoard(canvas,game){
   pendingArt.delete(canvas);
+  pendingCrest.delete(canvas);
+  // Ao abrir uma partida salva, o tabuleiro pode aparecer antes das texturas.
+  if(typeof Image!=='undefined'&&game.mode==='king'&&!armorReady()&&game.players.some(p=>p.armored!=null)){
+    const drawing={};
+    pendingCrest.set(canvas,drawing);
+    prepareSpells().then(()=>{
+      if(pendingCrest.get(canvas)===drawing&&armorReady())paintBoard(canvas,game);
+    });
+  }
   const ctx=canvas.getContext('2d');
   const illustrated=game.layout===currentBoardLayout||(game.board==='square'&&game.layout==='reference');
   if(illustrated&&typeof Image!=='undefined'){
