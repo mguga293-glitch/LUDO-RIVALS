@@ -2893,7 +2893,7 @@ document.addEventListener('click',e=>{
       const blue=document.createElement('canvas'),red=document.createElement('canvas');
       paintPawn(blue,getColor('blue'),wallet.equipped.pawns);
       paintPawn(red,getColor('red'));
-      previewSpell(host.querySelector('canvas'),id,blue,red);
+      previewSpell(host.querySelector('canvas'),id,blue,red,wallet.equipped.pawns);
       button.textContent='Repetir efeito';
       host.scrollTop=0;break;
     }

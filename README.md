@@ -6,11 +6,17 @@
 
 Jogue com amigos pela internet, compartilhe um aparelho ou enfrente os bots. Escolha entre Clássico, Turbo, Duplas, Rei do Tabuleiro, Sobrevivência e Magnata. Cada modo tem sua própria classificação ranqueada.
 
-## Efeitos na v149
+## Cartas na v150
 
-Em [Movimentação](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?loja=efeitos&v=149) você pode testar Fênix, Fogo-fátuo, Shuriken, Sakura e Corvos. Em [Captura](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?loja=capturas&v=149) escolha entre Maré de tubarão, Soco de mola, Abracadabra e Corte lunar. Toque num item para testar no seu peão. **Comprar e usar** desconta o valor em fichas e ativa o efeito. Você pode combinar, trocar ou desativar cada um sem pagar novamente.
+Em **Cartas**, escolha uma carta e toque em **Ver efeito** para acompanhar a jogada. Velocidade Máxima percorre as casas em uma arrancada. Na Troca de Posição, cada peão deixa um rastro da própria cor. O Caçador Implacável lança um dardo no alvo antes do recuo.
 
-No [catálogo de cartas](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=cartas&v=149), escolha uma carta e toque em **Ver efeito**. Durante a partida, a animação acontece automaticamente. As cartas não exigem compras ou equipamento.
+Em Rei do Tabuleiro, a blindagem se fecha sobre a coroa e a invasão anuncia a disputa pelo castelo. No modo Sobrevivência, os guarda-chuvas indicam quais peões recebem o Abrigo. Em Magnata, o comprovante do Seguro indica que o próximo aluguel está coberto.
+
+## Efeitos na loja
+
+Em [Movimentação](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?loja=efeitos&v=150) você pode testar Fênix, Fogo-fátuo, Shuriken, Sakura e Corvos. Em [Captura](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?loja=capturas&v=150) escolha entre Maré de tubarão, Soco de mola, Abracadabra e Corte lunar. Toque num item para testar no seu peão. **Comprar e usar** desconta o valor em fichas e ativa o efeito. Você pode combinar, trocar ou desativar cada um sem pagar novamente.
+
+No [catálogo de cartas](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=cartas&v=150), escolha uma carta e toque em **Ver efeito**. Durante a partida, a animação acontece automaticamente. As cartas não exigem compras ou equipamento.
 
 Os rastros acompanham a inclinação e a aterrissagem dos 11 peões. O gelo se forma em volta da base e o escudo protege a lateral. No teletransporte, o peão entra em um portal e sai pelo outro. A câmera permanece parada.
 
@@ -28,20 +34,20 @@ As fotos aparecem maiores no início e nas partidas. A moldura se destaca à esq
 
 As [25 molduras](https://mguga293-glitch.github.io/LUDO-RIVALS/molduras-v142.png), incluindo a Original, são PNGs transparentes de 280 × 280 pixels. O jogo centraliza a mesma área quadrada para a foto em todas elas e mantém a proporção do desenho, inclusive nas molduras com coroas e asas.
 
-- Em [Nova partida](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?nova-partida&v=149), escolha um modo e ajuste a mesa. O botão amarelo inicia a partida ou cria a sala.
-- [Missões](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=missoes&v=149) e [Temporada](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=temporada&v=149) têm telas independentes.
-- A loja tem 24 [molduras ilustradas](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?loja=molduras&v=149). As seis primeiras são exclusivas de divisão. Bronze é a inicial. Prata, Ouro, Platina, Diamante e Mestre são liberadas ao marcar 1.100, 1.250, 1.450, 1.700 e 2.000 pontos em qualquer modo. A maior pontuação registrada mantém o prêmio mesmo se sua classificação cair.
-- Escolha entre 16 novas [fotos de perfil](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?loja=fotos&v=149). Você pode combinar a foto, a moldura, o peão e o efeito que preferir.
+- Em [Nova partida](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?nova-partida&v=150), escolha um modo e ajuste a mesa. O botão amarelo inicia a partida ou cria a sala.
+- [Missões](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=missoes&v=150) e [Temporada](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=temporada&v=150) têm telas independentes.
+- A loja tem 24 [molduras ilustradas](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?loja=molduras&v=150). As seis primeiras são exclusivas de divisão. Bronze é a inicial. Prata, Ouro, Platina, Diamante e Mestre são liberadas ao marcar 1.100, 1.250, 1.450, 1.700 e 2.000 pontos em qualquer modo. A maior pontuação registrada mantém o prêmio mesmo se sua classificação cair.
+- Escolha entre 16 novas [fotos de perfil](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?loja=fotos&v=150). Você pode combinar a foto, a moldura, o peão e o efeito que preferir.
 
 ## Progresso pessoal da v140
 
-Abra [Missões](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=missoes&v=149) para receber até 45 fichas por dia. As metas levam em conta partidas concluídas. Resgate as fichas antes da meia-noite no horário de Brasília.
+Abra [Missões](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=missoes&v=150) para receber até 45 fichas por dia. As metas levam em conta partidas concluídas. Resgate as fichas antes da meia-noite no horário de Brasília.
 
-A [Temporada](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=temporada&v=149) acompanha o mês. Cada partida concluída vale uma estrela. Uma vitória e ao menos uma captura rendem mais uma estrela cada. Com 3, 8 e 16 estrelas você ganha títulos que pode usar mesmo depois da virada do mês. As patentes ranqueadas continuam valendo.
+A [Temporada](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=temporada&v=150) acompanha o mês. Cada partida concluída vale uma estrela. Uma vitória e ao menos uma captura rendem mais uma estrela cada. Com 3, 8 e 16 estrelas você ganha títulos que pode usar mesmo depois da virada do mês. As patentes ranqueadas continuam valendo.
 
 Em **Meu perfil** abra **Carreira** para ver o aproveitamento por modo, os últimos 12 resultados e a maior patente registrada desde esta atualização. Em **Títulos**, escolha um título para exibir no perfil. Toque em **Em uso** para retirar o título. Esses dados pessoais ficam no navegador deste aparelho.
 
-O [Ranking](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=ranking&v=149) mostra quantos pontos faltam para ultrapassar quem está à sua frente. A faixa de posição aparece quando você entra na classificação da categoria selecionada.
+O [Ranking](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=ranking&v=150) mostra quantos pontos faltam para ultrapassar quem está à sua frente. A faixa de posição aparece quando você entra na classificação da categoria selecionada.
 
 ## Peões e menus da v138
 
@@ -55,11 +61,11 @@ O pódio mostra os avatares e nomes no estilo do Ranking. As barras indicam apen
 
 ## Menus da v135
 
-Em [Duplas](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?modo=duplas&v=149), toque no nome da dupla para conferir o progresso, enviar recados ou escolher uma carta pela ilustração. O título e o botão de fechar ficam visíveis enquanto você rola o painel. Na saída da partida, toque em **Continuar jogando** para voltar à mesa ou em **Abandonar** para encerrar.
+Em [Duplas](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?modo=duplas&v=150), toque no nome da dupla para conferir o progresso, enviar recados ou escolher uma carta pela ilustração. O título e o botão de fechar ficam visíveis enquanto você rola o painel. Na saída da partida, toque em **Continuar jogando** para voltar à mesa ou em **Abandonar** para encerrar.
 
 ## Coleção de peões da v134
 
-Abra a [loja de peões](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?loja=peoes&v=149) e toque em uma peça para experimentar suas seis cores. A prévia não altera sua cor na partida. As 11 novas artes aparecem também no perfil e na mesa. Seus peões já adquiridos continuam disponíveis.
+Abra a [loja de peões](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?loja=peoes&v=150) e toque em uma peça para experimentar suas seis cores. A prévia não altera sua cor na partida. As 11 novas artes aparecem também no perfil e na mesa. Seus peões já adquiridos continuam disponíveis.
 
 ## Cartas na v133
 
@@ -67,11 +73,11 @@ Ao tocar em uma carta na mão ou no catálogo, você pode ler o efeito inteiro s
 
 ## Baralho da v132
 
-Abra o [catálogo de cartas](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=cartas&v=149) para ver os peões dos modos em ação. O verso tem os peões vermelho e azul com o raio do Ludo Rivals. As regras e os efeitos das cartas continuam os mesmos.
+Abra o [catálogo de cartas](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=cartas&v=150) para ver os peões dos modos em ação. O verso tem os peões vermelho e azul com o raio do Ludo Rivals. As regras e os efeitos das cartas continuam os mesmos.
 
 ## Novidades da v130
 
-As cartas ganharam novas ilustrações e os peões foram realinhados nas bases do tabuleiro Estrela. Abra [Meu perfil](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=perfil&v=149) para editar seu nome ou personalizar seus itens. Na mesa, **Jogadores** mostra de quem é a vez e quantos peões estão na base, na pista e na chegada.
+As cartas ganharam novas ilustrações e os peões foram realinhados nas bases do tabuleiro Estrela. Abra [Meu perfil](https://mguga293-glitch.github.io/LUDO-RIVALS/tatico/?menu=perfil&v=150) para editar seu nome ou personalizar seus itens. Na mesa, **Jogadores** mostra de quem é a vez e quantos peões estão na base, na pista e na chegada.
 
 **Nova partida** retoma a partida local em andamento no mesmo navegador. Para iniciar outra, termine a atual ou use a porta na mesa e confirme **Abandonar**.
 

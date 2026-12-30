@@ -1,3 +1,4 @@
+import {bullseyeTime,exchange} from './spell-art.js';
 import {animateSpell,spellDuration} from './flair.js';
 import {captureReady,newCapture} from './capture-art.js';
 import {illustrated} from './illustrated-fx.js';
@@ -151,6 +152,8 @@ function captureOwner(game,event,player){
     e.text===p.name+' capturou um peão de '+player.name+'.'))?.id;
 }
 
+const raceDuration=(steps,cue)=>spellDuration(cue)*(.48+.52*Math.min(1,steps/6));
+
 function plan(game,events,sprites,delay,cue){
   const players=new Map(game.players.map(player=>[player.id,player]));
   const tracks=new Map(),payments=[],pulses=[],landings=[],pawnEffects=[],turboTrails=[],arrivals=[];
@@ -190,7 +193,9 @@ function plan(game,events,sprites,delay,cue){
     const last=frames.at(-1);
     if(kind==='portal'&&portalStart===null)portalStart=landedAt;
     if(kind==='swap'&&swapStart===null)swapStart=landedAt;
-    const at=Math.max(last.time,kind==='portal'?portalStart:kind==='swap'?swapStart:landedAt);
+    const chase=cue?.id==='strike'&&kind==='step'&&events[0].kind==='step';
+    const at=Math.max(last.time,kind==='portal'?portalStart:kind==='swap'?swapStart:landedAt,
+      chase?delay+spellDuration(cue)*bullseyeTime:0);
     const end=to===player.pawns[index].pos?sprite.point:position(to);
     let cursor=at;
     if(at>last.time)frames.push(frame(at,last.point));
@@ -198,10 +203,35 @@ function plan(game,events,sprites,delay,cue){
       // O teletransporte é um único salto visual. O resultado vem das regras.
       teleport(frames,last.point,end,at,spellDuration(cue));
       cursor+=spellDuration(cue);
+    }else if(cue?.id==='boost'&&event===events[0]&&['step','speed'].includes(kind)){
+      // Compressão, corrida contínua por cada casa e uma única freada.
+      const n=to-from,length=raceDuration(n,cue);
+      const pose=(t,point,angle,stretch,lift=0)=>frames.push({...frame(at+t*length,point,{angle,lift}),stretch});
+      const sign=Math.sign(end[0]-last.point[0]);
+      pose(.13,last.point,-10*sign,.78);
+      let previous=last.point;
+      for(let j=1;j<=n;j++){
+        const point=j===n?end:position(from+j);
+        const lean=24*Math.sign(point[0]-previous[0]);
+        pose(.16+.51*(j-.5)/n,point.map((p,i)=>(p+previous[i])/2),lean,.93,3);
+        pose(.16+.51*j/n,point,j===n?lean*.6:lean,j===n?.79:.98,0);
+        previous=point;
+      }
+      pose(.8,end,-8*sign,1.09);pose(.94,end,0,1);
+      cursor+=length;
+    }else if(cue?.id==='swap'&&(kind==='swap'||kind==='portal')){
+      const length=spellDuration(cue);
+      // Os vetores inversos separam os dois arcos sem alterar os destinos.
+      for(let i=1;i<=24;i++){
+        const u=i/24,wave=Math.sin(Math.PI*Math.max(0,Math.min(1,(u-.13)/.68)));
+        const pos=exchange(last.point,end,u,.052).map(n=>Math.max(.021,Math.min(.979,n)));
+        frames.push(frame(at+u*length,u>=.81?end:pos,{angle:wave*18*Math.sign(end[0]-last.point[0]),scale:1+.1*wave}));
+      }
+      cursor+=length;
     }else if(kind==='step'||kind==='speed'||kind==='swap'){
       const delta=Math.sign(to-from),speed=kind==='speed';
       const color=getColor(player.color).light;
-      const interval=hopDuration(Math.abs(to-from),speed);
+      const interval=chase?Math.min(173,490/Math.abs(to-from)):hopDuration(Math.abs(to-from),speed);
       let previous=last.point;
       for(let pos=from+delta;delta&&pos!==to+delta;pos+=delta){
         const next=pos===to?end:position(pos);
@@ -549,7 +579,9 @@ export function animateBoard(layer,game,events,sprites,delay,cue=null){
   for(const payment of payments)cleanups.push(...animatePayment(layer,game,payment,width,height));
   if(!reducedMotion.matches){
     if(cue){
-      const span=['boost','dash','swap'].includes(cue.id)?duration-delay:spellDuration(cue);
+      const route=events[0];
+      const span=cue.id==='boost'&&route?.to>route?.from?raceDuration(route.to-route.from,cue):
+        cue.id==='dash'?duration-delay:spellDuration(cue);
       const clear=animateSpell(layer,game,cue,sprites,delay,span);
       if(clear)cleanups.push(clear);
     }
