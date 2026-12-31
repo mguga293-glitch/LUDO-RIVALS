@@ -15,7 +15,7 @@ import {celebrate,ghostArt,react} from './celebrations.js';
 import {hasVariantCards,variantDecks,modeDeck,specialCards,handGuide,lockedCrown} from './variant-cards.js';
 import {localBot,levels} from './tactics.js';
 import {variants,variantOf,variantDetail,variantScore,lives,owned,circuit} from './variants.js';
-import {checkpoint,restore,saveKey} from './checkpoint.js';
+import {checkpoint,restore,resumeDraw,saveKey} from './checkpoint.js';
 import {partner,cooperation,signals,fortress} from './game.js';
 import {actorFor,boardEmojiLifetime,geometryFor,CARD,CARDS,canCard,canDiscard,cardInfo,colorsForCount,createGame,current,currentBoardLayout,currentRulesVersion,drawTiming,EMOJIS,followsRegulation,getColor,handLimit,houseShielded,houseShieldRounds,maxProgress,mirrorRounds,movable,pawnEffectTiming,pawnTiming,perform,positionOf,REACTIONS,referenceRules,standing,starterCards,targetsFor,tileRole,timedAction} from './game.js';
 import {icons,paintEstate,paintBoard,paintPawn,preloadBoardArt} from './art.js';
@@ -236,7 +236,7 @@ const arenaStore=initMarket($('arena-market'),{
   paint:(c,color)=>paintPawn(c,getColor(color||settings.color),c.dataset.previewPawn),
   purchase:selectItem,back:()=>backPanel(true)
 });
-let drawTimer=null, serverClockOffset=0;
+let drawTimer=null, serverClockOffset=0, suspendedAt=null;
 let presentedSerial=0, movementTimer=null, boardMotion=null, duelRolling=null;
 const pawns=new Map();
 
@@ -501,6 +501,7 @@ function stopPresentation(){
 }
 
 function resetPresentation(){
+  suspendedAt=null;
   stopPresentation();
   $('board-emojis').replaceChildren();
   presentedSerial=game.serial;
@@ -842,17 +843,17 @@ function syncPhoneOrientation(){
   const editing=(document.activeElement?.shadowRoot?.activeElement??document.activeElement)?.matches('input,textarea,[contenteditable="true"]');
   const portraitDevice=window.screen.orientation?.type?.startsWith('portrait')??(window.orientation===0||window.orientation===180);
   const sideways=landscapePhone?.matches&&!(editing&&portraitDevice);
-  if(sideways&&!orientationNotice.open){
-    orientationNotice.showModal();
-    scheduleBot();
-  }else if(!sideways&&orientationNotice.open){
-    orientationNotice.close();
-    scheduleBot();
+  if(sideways){
+    if(!orientationNotice.open)orientationNotice.showModal();
+    suspendTable();
+  }else{
+    if(orientationNotice.open)orientationNotice.close();
+    resumeTable();
   }
 }
 function scheduleBot(){
   clearTimeout(timer);
-  if(kind!=='online'&&($('team-panel').open||['eventBreak','interval'].includes(game.phase)))return;
+  if(document.hidden||suspendedAt!==null||$('team-panel').open||['eventBreak','interval'].includes(game.phase))return;
   if(movementTimer!==null||orientationNotice.open||screen!=='match'||kind==='online'||game.winner||!actorFor(game).bot||(modal&&modal!=='duel'&&modal!=='draw'))return;
   const delay=game.phase==='draw'?Math.max(250,game.draw.chooseAt-Date.now()):game.phase==='move'?710:920;
   timer=setTimeout(()=>{
@@ -861,7 +862,7 @@ function scheduleBot(){
   },delay);
 }
 
-const gameNow=()=>Date.now()+(kind==='online'?serverClockOffset:0);
+const gameNow=()=>kind==='online'?Date.now()+serverClockOffset:(suspendedAt??Date.now());
 const drawSwapDuration=draw=>draw.swaps.length?(draw.chooseAt-(draw.shuffleAt??draw.revealUntil))/draw.swaps.length:drawTiming.swap;
 function drawPresentation(draw,now){
   const preview=now<draw.revealUntil,ready=now>=draw.chooseAt;
@@ -878,7 +879,7 @@ function drawPresentation(draw,now){
 
 function scheduleDraw(){
   clearTimeout(drawTimer);
-  if(screen!=='match'&&kind!=='online')return;
+  if(kind!=='online'&&(screen!=='match'||document.hidden||suspendedAt!==null))return;
   if(game.phase==='drawResult'&&(localActor()||kind!=='online')){
     drawTimer=setTimeout(()=>{
       const action=timedAction(game,gameNow());
@@ -963,13 +964,35 @@ function returnToLobby(){
 let localSave=stored(saveKey,null);
 function saveLocal(){
   if(kind==='online'||!matchStarted)return false;
-  localSave=checkpoint(game,kind);
+  localSave=checkpoint(game,kind,gameNow());
   try{
     if(!localStore)return false;
     if(localSave)localStore.setItem(saveKey,JSON.stringify(localSave));
     else localStore.removeItem(saveKey);
     return true;
   }catch{return false;}
+}
+// No celular, pagehide e visibilitychange podem chegar em qualquer ordem.
+// O aviso de rotação também bloqueia a mesa. Só o servidor controla o tempo online.
+function suspendTable(){
+  if(kind==='online'||screen!=='match'||!matchStarted||game.winner||suspendedAt!==null)return;
+  suspendedAt=Date.now();
+  clearTimeout(timer);
+  clearTimeout(drawTimer);
+  if(game.draw)saveLocal();
+}
+function resumeTable(){
+  if(document.hidden||orientationNotice.open||suspendedAt===null)return;
+  const pausedAt=suspendedAt;
+  suspendedAt=null;
+  if(kind==='online'||screen!=='match'||!matchStarted||game.winner)return;
+  if(game.draw){
+    // O ponto salvo ainda pode ser usado com o horário original.
+    game.draw={...game.draw};
+    resumeDraw(game.draw,pausedAt);
+  }
+  scheduleDraw();
+  scheduleBot();
 }
 // Todas as entradas de Nova partida passam pela mesma verificação, inclusive os atalhos.
 function resumeMatch(){
@@ -3025,7 +3048,13 @@ function respectMotionPreference(){
   if(redraw&&screen==='match')render();
 }
 reducedMotion.addEventListener?.('change',respectMotionPreference);
-document.addEventListener('visibilitychange',respectMotionPreference);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)suspendTable();
+  else resumeTable();
+  respectMotionPreference();
+});
+window.addEventListener('pagehide',suspendTable);
+window.addEventListener('pageshow',resumeTable);
 document.addEventListener('keydown',e=>{
   if(/^[1-4]$/.test(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&screen==='match'&&!modal&&!selected&&
       game.phase==='move'&&movementTimer===null&&localActor()&&!document.querySelector('dialog[open]')){

@@ -8,6 +8,12 @@ export const saveKey='ludo-partida-local-v1';
 const phases=['eventBreak','auction','trade','interval','purchase','roll','move','secondChance','draw','drawResult','exchange','duel','fortune'];
 const times=['revealAt','revealUntil','shuffleAt','chooseAt','deadline','until'];
 
+// Mantém os intervalos da casa Estrela ao retomar a aba ou abrir a partida salva.
+export function resumeDraw(draw,pausedAt,now=Date.now()){
+  const elapsed=Math.max(0,now-pausedAt);
+  for(const key of times)if(Number.isFinite(draw[key]))draw[key]+=elapsed;
+}
+
 // Armazena apenas a mesa local. A animação já exibida não deve repetir na retomada.
 export function checkpoint(game,kind,now=Date.now()){
   if(!game||game.winner||!['local','bots'].includes(kind))return null;
@@ -48,7 +54,7 @@ export function restore(data,now=Date.now()){
     }
     if(!actorFor(g)||(['draw','drawResult','exchange'].includes(g.phase)&&!g.draw))return null;
     // O tempo de escolha da carta fica congelado enquanto a mesa está fechada.
-    if(g.draw)for(const key of times)if(Number.isFinite(g.draw[key]))g.draw[key]+=Math.max(0,now-data.savedAt);
+    if(g.draw)resumeDraw(g.draw,data.savedAt,now);
     return {kind,game:g};
   }catch{return null;}
 }

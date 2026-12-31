@@ -266,7 +266,7 @@ img{display:block;object-fit:contain}em{font-style:normal;color:var(--gold)}
  .page .trophy{padding:3cqi 3.4cqi;row-gap:2cqi}
  .page .trophy .ribbon{margin-bottom:2.2cqi}
  .page .trophy .info h2{font-size:6.7cqi}
- .page .trophy .arena-icon{width:min(30cqi,22cqh)}
+ .page .trophy>.arena-icon{width:min(30cqi,22cqh)}
  .page .friendid{padding-block:1cqi}
  .page .friendid .hero{width:min(22cqi,17cqh)}
  .page .party{padding-block:1.6cqi}
