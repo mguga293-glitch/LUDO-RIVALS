@@ -1,4 +1,4 @@
-const VERSION='157';
+const VERSION='158';
 const CACHE='ludo-rivals-v'+VERSION+'-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
@@ -6,6 +6,7 @@ const ICONS=[
   'table-cards','table-players','table-activity','table-emojis','duel-versus','duel-stand'
 ];
 const FILES=[
+  './assets/efeitos/vitrine-movimento.webp','./assets/efeitos/vitrine-captura.webp',
   './capture-art.js','./impactos.webp','./selecionados.js','./arquivo156/partes.webp',
   ...['saltos153','capturas153','cartas153','itens153','rivais','poderes2d','aventura','impacto'].map(name=>'./assets/efeitos/'+name+'.webp'),
   './studio.css','./borders.css','./pawn-fx.js','./illustrated-fx.js','./assets/efeitos/movement147.webp','./rivals-vfx.js','./assets/efeitos/rivals146.webp',

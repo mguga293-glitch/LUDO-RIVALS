@@ -5,6 +5,16 @@ const highlights=['ninja','wizard','pirate','robot-pawn'];
 const tabs={featured:'Destaques',pawns:'Peões',photos:'Fotos',frames:'Molduras',effects:'Efeitos'};
 const glyphs={featured:9,pawns:26,photos:22,frames:'frame',effects:20};
 const single={photos:'Foto',frames:'Moldura',pawns:'Peão',effects:'Movimentação',captures:'Captura'};
+// Cada folha tem duas colunas e três linhas. O vínculo é pelo tema e não pela ordem da loja.
+const illustrations={
+  effects:['phoenix','wisp','shuriken','sakura','ravens'],
+  captures:['shark','spring','magic','ninja','hammer','classic']
+};
+function cover(item){
+  const i=illustrations[item.category]?.indexOf(item.theme)??-1;
+  if(i<0)return '';
+  return '<span class="fx-cover" style="--fx-x:'+(i%2?99.3:.7)+'%;--fx-y:'+(i<2?.5:i<4?50:99.5)+'%" aria-hidden="true"></span>';
+}
 const tones=['violet','aqua','coral','royal','lime','amber'];
 const symbol=n=>n==='frame'?'<i class="arena-icon frame-glyph" aria-hidden="true"></i>':'<i class="arena-icon ico-'+n+'" aria-hidden="true"></i>';
 const coin=symbol(5);
@@ -40,7 +50,7 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited,paw
     const item=items[id],prop=feature?'data-spot':'data-look';
     return '<button type="button" '+prop+'="'+id+'" aria-label="'+item.name+' · '+type(id)+' · '+action(id)+'" data-family="'+item.category+'" style="'+(item.theme?fxColor(id):'')+'" class="market-tile '+(feature?'market-feature ':'')+tone(id,j)+'">'+
       (feature?'<span class="market-ribbon">Em destaque</span>':'')+
-      '<span class="market-picture">'+preview(id)+'</span>'+
+      '<span class="market-picture">'+(cover(item)||preview(id))+'</span>'+
       '<span class="market-category">'+(item.rank?'Patente':type(id))+'</span><strong>'+item.name+'</strong>'+
       '<span class="market-cost '+(locked(id)?'locked':equipped(id)?'wear':owned(id)?'equip':'')+'">'+price(id)+'</span></button>';
   }

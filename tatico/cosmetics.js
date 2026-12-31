@@ -37,7 +37,7 @@ for(const [type,rows] of Object.entries({
   ['shark','Maré de tubarão',120,null,'Um tubarão salta da onda e lança o rival de volta à base.'],
   ['spring','Soco de mola',90,null,'Uma luva salta da casa e manda o rival para a base.'],
   ['magic','Abracadabra',110,null,'O rival desaparece na cartola e volta à base num passe de mágica.'],
-  ['ninja','Corte lunar',65,'aura-knight','Dois cortes de katana se cruzam na casa da captura.'],
+  ['ninja','Corte lunar',65,'aura-knight','Dois cortes de luz violeta se cruzam na casa da captura.'],
   ['hammer','Martelo Real',120,null,'Um martelo eletrizado atinge a casa e lança o rival de volta à base.'],
   ['classic','Impacto clássico · Solar',0,null,'Raios dourados se espalham da casa enquanto o rival volta à base.']
  ]

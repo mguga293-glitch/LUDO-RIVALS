@@ -154,11 +154,21 @@
 .fx-loadout strong{color:#ffea78;font:700 4.65cqi/1 var(--heading)}
 #arena-market .fx-loadout [data-clear]:not(.market-buy){margin-left:auto;min-height:8.5cqi;font-size:3.6cqi;background:var(--blue-face)}
 #arena-market .market-tile:is([data-family=effects],[data-family=captures]){
- height:48cqi;background:radial-gradient(ellipse at 54% 37%,var(--sun),var(--shade) 68%,#162258)}
-#arena-market .market-tile:is([data-family=effects],[data-family=captures]) .market-picture{inset:0 0 40%;grid-template:minmax(0,1fr)/minmax(0,1fr)}
-#arena-market .market-tile:is([data-family=effects],[data-family=captures]) strong{top:57%;font-size:4.85cqi;text-transform:uppercase}
-#arena-market .market-tile[data-look$="dragon"] strong{font-size:4.35cqi}
-#arena-market .market-tile:is([data-family=effects],[data-family=captures])::after{clip-path:polygon(0 60%,100% 52%,100% 100%,0 100%);background:linear-gradient(165deg,#070e3400,#080d3b99 50%,#080e43db)}
+ height:auto;aspect-ratio:.84;background:linear-gradient(166deg,var(--shade) 45%,#141c49 89%)}
+#arena-market .market-tile:is([data-family=effects],[data-family=captures]) .market-picture{
+ inset:0 0 auto;aspect-ratio:3/2;grid-template:minmax(0,1fr)/minmax(0,1fr);background:#091333;
+ padding-bottom:.92cqi;clip-path:polygon(0 0,100% 0,100% 97%,0 100%)}
+.fx-cover{
+ display:block;width:100%;height:100%;pointer-events:none;
+ background-repeat:no-repeat;background-size:203% 305%;background-position:var(--fx-x) var(--fx-y);
+ clip-path:polygon(0 0,100% 0,100% 97%,0 100%);box-shadow:inset 0 .78cqi #fff5}
+[data-family=effects] .fx-cover{background-image:url('./assets/efeitos/vitrine-movimento.webp')}
+[data-family=captures] .fx-cover{background-image:url('./assets/efeitos/vitrine-captura.webp')}
+#arena-market .market-tile:is([data-family=effects],[data-family=captures]) strong{
+ top:56%;height:19.5%;font-size:4.75cqi;line-height:.98;text-transform:uppercase;text-wrap:balance}
+#arena-market .market-tile:is([data-look="hit-shark"],[data-look="hit-classic"]) strong{font-size:4.22cqi}
+#arena-market .market-tile:is([data-family=effects],[data-family=captures])::after{
+ clip-path:polygon(0 59%,100% 53%,100% 100%,0 100%);background:linear-gradient(155deg,#0d234344,#080d3b40 67%,#080e43b3)}
 #arena-market .market-tile:is([data-family=effects],[data-family=captures]) .market-category{display:none}
 #arena-market .market-detail:has(.fx-detail){padding:4.2cqi}
 #arena-market .market-popup.fx-detail{gap:2.8cqi;padding:4cqi 4.7cqi 5.5cqi;background:radial-gradient(ellipse at 50% 28%,var(--sun),var(--shade) 44%,#071743 89%)}

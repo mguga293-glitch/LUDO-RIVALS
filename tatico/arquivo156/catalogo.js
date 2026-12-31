@@ -31,7 +31,7 @@ for(const id of ['freeze','portal','duel','fortune','extra','mirror','investment
 const live157={
  'trail-phoenix':'atual','trail-wisp':'pintura','hit-spring':'atual',
  'hit-hammer':'pintura','hit-classic':'sun',freeze:'arte1',portal:'arte1',
- boost:'atual',extra:'150',shelter:'atual',investment:'arte3',insurance:'arte3',
+ boost:'atual',extra:'150',swap:'arte1',shelter:'atual',investment:'arte3',insurance:'arte3',
  dash:'atual',reroll:'atual',treasure:'arte1'
 };
 function register(id,title,tag){

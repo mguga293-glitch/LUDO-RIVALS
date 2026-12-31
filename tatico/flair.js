@@ -8,8 +8,8 @@ export function seatAnchor(player,fallback){
   return [Math.max(.086,Math.min(.914,x)),r.top<board.top?.059:.941];
 }
 import {halo,star,clamp,mix,rand,out,oval,ramp,sole,pawnFit} from './rivals-vfx.js';
-import {loadSelected,selectedReady,hasArt,iceBlock,vortex,teleportPose,cardLayer,sprintPath,dust,sprintDetails} from './selecionados.js';
-import {prepareSpells as originalSpells,sprite,sprite150,wake,gust,hunt,bullseyeTime,exchange,royalTile,umbrella,policy} from './spell-art.js';
+import {loadSelected,selectedReady,hasArt,gripPose,pinch,iceBlock,vortex,teleportPose,cardLayer,sprintPath,dust,sprintDetails} from './selecionados.js';
+import {prepareSpells as originalSpells,sprite,sprite150,gust,hunt,bullseyeTime,royalTile,umbrella,policy} from './spell-art.js';
 import {geometryFor,maxProgress,positionOf} from './game.js';
 const {PI,sin,cos}=Math,tau=2*PI;
 // Cor, sombra e tempo do efeito em milissegundos. O estoque de cartas não é um cosmético.
@@ -92,7 +92,7 @@ function iceCrystals(c,t){
  }
 }
 function ground(c,id,t,back){
- const [light,dark]=spells[id],s=fade(t),r=(id==='swap'?25:32)+5*bell(t);
+ const [light,dark]=spells[id],s=fade(t),r=32+5*bell(t);
  c.save();c.translate(0,footY);c.globalAlpha*=s;
  if(id==='boost'){
    gust(c,t,back);c.restore();return;
@@ -132,6 +132,10 @@ function shards(c,t,count=8){
 // Em uma partida, o gelo e o escudo permanecem no próprio peão após a conjuração.
 export function paintSpell(c,id,t,attached=false,plane="both",top=-27,origin){
  if(!spells[id]||t<=0||t>=1)return;
+ if(id==='swap'){
+   if(plane!=='back')local(c,0,top,1,0,()=>pinch(c,t,1));
+   return;
+ }
  if(selectedReady(id)){
    if(plane!=='back')local(c,0,footY,1,0,()=>{
      if(id==='freeze') {if(!attached)iceBlock(c,t);}
@@ -146,10 +150,6 @@ export function paintSpell(c,id,t,attached=false,plane="both",top=-27,origin){
  if(plane!=='front'){
    ground(c,id,t,true);
    if(id==='shelter')umbrella(c,t,top,true);
-   if(id==='swap'){
-     const pulse=bell((t-.64)/.29);
-     halo(c,0,footY,48,col[0],pulse*.85,.44);
-   }
    if(id==='freeze'&&!attached)sprite(c,0,0,0,58*pop);
  }
  if(plane==='back'){c.restore();return;}
@@ -190,14 +190,6 @@ export function paintSpell(c,id,t,attached=false,plane="both",top=-27,origin){
    break;
   }
   case 'boost':break;
-  case 'swap': {
-   const v=clamp((t-.76)/.24);
-   for(const d of [-1,1]){
-     const x=d*(16+22*out(v)),y=footY-16*bell(v);
-     star(c,x,y,8*bell(v),t,'#fff',col[0]);
-   }
-   break;
-  }
   case 'dash':
    for(let j=0;j<3;j++)for(const d of [-1,1]){
     const u=clamp((t-.1*j)/.74);
@@ -284,11 +276,12 @@ export function animateSpell(layer,game,cue,sprites,delay,duration){
  const idx=cue.index??events[0]?.index;
  const nodes=[];
  const add=(pt,el,scale=1,off=0,span=1,fit=el?pawnFit(el.parentElement):null)=>
-   nodes.push({pt,el,scale,off,span,fit,trail:[]});
+   nodes.push({pt,el,scale,off,span,fit});
  const attach=(q,index,scale=1)=>{
    const sprite=sprites.get(q.id+':'+index);
    add(positionOf(game,q,index),sprite?.piece.firstElementChild,scale);
    if(sprite?.race)nodes.at(-1).race=sprite.race;
+   if(sprite?.grip)nodes.at(-1).grip=sprite.grip;
  };
  if(id==='portal'&&events.length){
    const move=events[0],piece=sprites.get(move.player+':'+move.index);
@@ -326,6 +319,7 @@ export function animateSpell(layer,game,cue,sprites,delay,duration){
    const first=owner.pawns.findIndex(p=>p.pos>=0&&p.life!==0&&p.pos!==maxProgress(game));
    attach(owner,first>=0?first:0);
  }
+ if(id==='swap'&&!nodes.length)return;
  if(!nodes.length)add(base(owner));
  const canvas=document.createElement('canvas');
  const ratio=Math.min(2.5,devicePixelRatio||1),width=layer.clientWidth,height=layer.clientHeight;
@@ -334,7 +328,13 @@ export function animateSpell(layer,game,cue,sprites,delay,duration){
  const floor=canvas.cloneNode();
  floor.className='table-fx spell-ground';floor.style.zIndex='0';
  const rear=floor.getContext('2d');rear.scale(ratio,ratio);
- const c=canvas.getContext('2d');c.scale(ratio,ratio);
+ // A luva precisa de espaço acima das casas da borda superior.
+ const margin=id==='swap'?Math.ceil(height*.085):0;
+ if(margin){
+   canvas.height=(height+margin)*ratio;
+   canvas.style.top=-margin+'px';canvas.style.height=height+margin+'px';
+ }
+ const c=canvas.getContext('2d');c.scale(ratio,ratio);c.translate(0,margin);
  const unit=width*(layer.closest('.star-route')?.000854:.00098);
  const payers=game.players.filter(p=>cue.payers?.includes(p.id)).map(base);
  layer.prepend(floor);layer.append(canvas);
@@ -347,13 +347,14 @@ export function animateSpell(layer,game,cue,sprites,delay,duration){
  function draw(now){
    if(document.hidden||!canvas.isConnected||now>=start+duration)return stop();
    const u=clamp((now-start)/duration);
-   c.clearRect(0,0,width,height);rear.clearRect(0,0,width,height);
+   c.clearRect(0,-margin,width,height+margin);rear.clearRect(0,0,width,height);
    const rect=layer.getBoundingClientRect();
-   for(const {pt,el,fit,scale,off,span,trail,race,group,arrival} of nodes){
-     const clock=race?.animation?.currentTime;
-     const t=clock!=null?(clock-race.at)/race.length:(u-off)/span;
+   for(const {pt,el,fit,scale,off,span,grip,race,group,arrival} of nodes){
+     const track=grip||race,clock=track?.animation?.currentTime;
+     const t=clock!=null?(clock-track.at)/track.length:(u-off)/span;
      if(t<=0||t>=1)continue;
      let x=pt[0]*width,y=pt[1]*height,k=unit*scale;
+     const top=headY(el?.parentElement.dataset.skin);
      if(fit?.width&&!el){
        k=fit.width/63;
        y+=fit.offset-footY*k;
@@ -362,6 +363,14 @@ export function animateSpell(layer,game,cue,sprites,delay,duration){
        // do salto em vez de usar o limite inferior do retângulo inclinado.
        const box=el.getBoundingClientRect();
        const m=new DOMMatrixReadOnly(getComputedStyle(el.parentElement).transform);
+       if(id==='swap'){
+         // Projeta o ponto de contato da mão usando a transformação real da peça.
+         const offset=(sole-.5)*fit.height+(top-footY)*fit.width/63;
+         const px=(box.x+box.width/2-rect.x)*width/rect.width+m.c*offset;
+         const py=(box.y+box.height/2-rect.y)*height/rect.height+m.d*offset;
+         local(c,px,py,fit.width/63,Math.atan2(m.b,m.a),()=>pinch(c,t,grip?.side??1));
+         continue;
+       }
        const dy=(sole-.5)*fit.height;
        k=fit.width/63*scale;
        x=(box.x+.5*box.width-rect.x)*width/rect.width+m.c*dy;
@@ -372,7 +381,6 @@ export function animateSpell(layer,game,cue,sprites,delay,duration){
        k=Math.max(k,unit);
        y=pt[1]*height;
      }
-     const top=headY(el?.parentElement.dataset.skin);
      if(race){
        const state=race.path.sample(t);
        dust(rear,race.path,t,k,([a,b])=>[a*width,b*height+(fit?.offset||0)]);
@@ -389,11 +397,6 @@ export function animateSpell(layer,game,cue,sprites,delay,duration){
        const size=id==='shelter'&&y<85*k?.75:1;
        local(c,x,id==='shelter'?y+footY*k:safeY,k*size,0,()=>cardLayer(c,id,t,top,x>width-84*k?-1:1));
        continue;
-     }
-     if(id==='swap'&&t>=.13){
-       trail.unshift([x,y+8*k,now]);
-       while(trail.length>1&&now-trail.at(-1)[2]>148)trail.pop();
-       wake(rear,trail,k,t,el?.parentElement.dataset.team);
      }
      const origin=victim?[(launcher[0]-victim[0])*width/k,(launcher[1]-victim[1])*height/k-8]:undefined;
      local(rear,x,y,k,0,()=>paintSpell(rear,id,t,true,'back',top,origin));
@@ -476,30 +479,20 @@ export function previewSpell(canvas,id,blue,red,skin){
     dust(c,race,t,unit,p=>p);
     drawPawn(blue,x,base,scale,tilt);
     local(c,x,base,unit*scale,tilt,()=>sprintDetails(c,race,t,headY(skin)));
+  }else if(id==='swap'){
+    // Cada mão levanta o seu peão, atravessa a outra em arco e solta na casa oposta.
+    const size=.78;
+    const pair=[[blue,104,220,skin],[red,220,104,null]].map(([img,a,b,look])=>
+      ({img,look,...gripPose([a,y],[b,y],t,58*size)})).sort((a,b)=>a.point[1]-b.point[1]);
+    for(const {img,look,point:[x,b],angle,side} of pair){
+      drawPawn(img,x,b,size,angle);
+      local(c,x,b,unit*size,angle,()=>{c.translate(0,headY(look)-footY);pinch(c,t,side)});
+    }
   }else if(hasArt(id)){
     const held=id==='shelter'||id==='reroll';
     const x=held?162:141,base=held?127:y;
     drawPawn(blue,x,base);
     local(c,x,base,held?.84:unit,0,()=>cardLayer(c,id,t,headY(skin)));
-  }else if(id==='swap'){
-    const paths=[
-      [red,q=>exchange([220,108],[104,108],q,27)],
-      [blue,q=>exchange([104,108],[220,108],q,27)]
-    ];
-    for(const [img,path] of paths){
-      const [x,b]=path(t);
-      const points=Array.from({length:16},(_,j)=>{
-        const [px,py]=path(t-j*.011);
-        return [px,py-13];
-      });
-      cast(x,b,t,'back');
-      wake(c,points,unit,t,img===red?'red':'blue');
-    }
-    for(const [img,path] of paths){
-      const [x,b]=path(t);
-      drawPawn(img,x,b,1,(img===red?-.21:.21)*bell(v));
-      cast(x,b,t,'front');
-    }
   }else if(id==='strike'){
     const r=clamp((t-bullseyeTime)/.32),l=clamp((t-.7)/.24);
     const rx=278-116*out(r),ry=y-22*bell(r),lx=46+58*out(l);

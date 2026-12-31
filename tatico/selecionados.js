@@ -32,6 +32,7 @@ const boxes={
   "portal": [628,635,928,930]
  },
  "poderes2d": {
+  "pega": [655,36,937,304],
   "bau": [945,959,1239,1245]
  },
  "aventura": {
@@ -76,7 +77,7 @@ function sheet(file){
 const bundles={
  phoenix:['saltos153'],wisp:['partes'],spring:['capturas153','impactos'],hammer:['partes'],
  freeze:['rivais'],portal:['rivais'],investment:['aventura','impacto'],insurance:['aventura'],
- treasure:['poderes2d','impacto'],boost:['cartas153','itens153'],dash:['cartas153','itens153'],
+ swap:['poderes2d'],treasure:['poderes2d','impacto'],boost:['cartas153','itens153'],dash:['cartas153','itens153'],
  shelter:['itens153'],reroll:['cartas153','itens153']
 };
 export const hasArt=id=>Object.hasOwn(bundles,id);
@@ -433,6 +434,30 @@ export function badgeSelected(c,theme){
 
 
 // Cartas da galeria. O catálogo e as partidas usam estes mesmos recortes.
+// Pinça da galeria. A trajetória e a pegada têm o mesmo relógio na mesa e no catálogo.
+export function gripPose(from,to,t,unit,board=false){
+ const dx=to[0]-from[0],dy=to[1]-from[1],d=Math.hypot(dx,dy)||1;
+ const u=ease(t,.18,.8),h=sin(PI*u),bend=unit*h*(.60+.18*Math.abs(dx)/d);
+ const side=Math.sign(Math.abs(dx)>.001?dx:dy)||1;
+ const lift=unit*.25*h;
+ const point=[mix(from[0],to[0],u)+bend*dy/d,mix(from[1],to[1],u)-bend*dx/d-lift];
+ if(board){
+   // Desloque as duas curvas juntas nas bordas para não prensar uma peça contra a outra.
+   const other=[to[0]+from[0]-point[0],to[1]+from[1]-point[1]-2*lift];
+   for(const axis of [0,1]){
+     const low=Math.min(axis===1?.068:.034,from[axis],to[axis]);
+     const high=Math.max(.964,from[axis],to[axis]);
+     point[axis]+=Math.max(0,low-Math.min(point[axis],other[axis]))-
+       Math.max(0,Math.max(point[axis],other[axis])-high);
+   }
+ }
+ return {point,angle:.16*side*sin(turn*u),side};
+}
+// A ponta dos dedos repousa logo abaixo do topo da cabeça.
+export function pinch(c,t,side){
+ const k=show(t,.035,.19,.8,.965);
+ sprite(c,'pega',side*2,3-31*(1-k),43*k,.18*side,.5,.85,1,side<0);
+}
 export function iceBlock(c,t){
  const u=pop(t,.06,.31,.72,.91);
  sprite(c,'cubo',1.7*sin(19*turn*t)*u,5,76*u,0,.5,.97);

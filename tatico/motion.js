@@ -1,5 +1,5 @@
-import {sprintPath,teleportPose} from './selecionados.js';
-import {bullseyeTime,exchange} from './spell-art.js';
+import {sprintPath,teleportPose,gripPose} from './selecionados.js';
+import {bullseyeTime} from './spell-art.js';
 import {animateSpell,spellDuration} from './flair.js';
 import {captureReady,newCapture} from './capture-art.js';
 import {illustrated} from './illustrated-fx.js';
@@ -225,11 +225,12 @@ function plan(game,events,sprites,delay,cue){
       cursor+=length;
     }else if(cue?.id==='swap'&&(kind==='swap'||kind==='portal')){
       const length=spellDuration(cue);
-      // Os vetores inversos separam os dois arcos sem alterar os destinos.
-      for(let i=1;i<=24;i++){
-        const u=i/24,wave=Math.sin(Math.PI*Math.max(0,Math.min(1,(u-.13)/.68)));
-        const pos=exchange(last.point,end,u,.052).map(n=>Math.max(.021,Math.min(.979,n)));
-        frames.push(frame(at+u*length,u>=.81?end:pos,{angle:wave*18*Math.sign(end[0]-last.point[0]),scale:1+.1*wave}));
+      // A mão acompanha a peça durante os dois arcos, inclusive na rota estrela.
+      const unit=sprite.piece.closest('.star-route')?.049:.059;
+      sprite.grip={at,length,side:gripPose(last.point,end,0,unit).side};
+      for(let i=1;i<=60;i++){
+        const t=i/60,{point,angle}=gripPose(last.point,end,t,unit,true);
+        frames.push(frame(at+t*length,t>=.8?end:t<=.18?last.point:point,{angle:angle*180/Math.PI}));
       }
       cursor+=length;
     }else if(kind==='step'||kind==='speed'||kind==='swap'){
@@ -297,6 +298,7 @@ function animateTrack(sprite,frames,width,height,followers){
   piece.classList.add('pawn-travelling');
   const animation=piece.animate(keyframes,{duration});
   if(sprite.race)sprite.race.animation=animation;
+  if(sprite.grip)sprite.grip.animation=animation;
   animation.onfinish=()=>piece.classList.remove('pawn-travelling');
   // A mesma amostra move o peão e desenha as asas, inclusive em aparelhos lentos.
   if(followers){
