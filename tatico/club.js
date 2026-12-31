@@ -100,7 +100,7 @@ function show(panel){
    if(page==='ranking'){mode=s.rankMode;scope=s.offline?2:0;loadRank()}
    if(page==='friends'){friendTab=0;found=null}
    if(['online','friends','ranking'].includes(page)&&!s.offline)sync();
-   if(['events','eventList'].includes(page)&&!s.offline)loadEvents();
+   if(['events','eventList'].includes(page)&&!s.offline&&navigator.onLine!==false)loadEvents();
  }
  render(changed);
 }
@@ -217,15 +217,24 @@ function cupRow(id,room){
  return btn(room?'enter:'+room.code:'cup:'+id,`${hero(slots.indexOf(id))}<div class="names"><strong>${clean(name)}</strong><small>${desc}</small></div><span class="seats-left">${room?room.joined+'/'+room.count:art(9)}</span>${svg('right')}`,'cup-row');
 }
 function tournament(s){
+ if(s.offline||navigator.onLine===false)return '<div class="scroll page"><div class="trophy banner panel"><div class="info"><span class="ribbon">Somente online</span><h2>Torneios</h2><p>Conecte-se para jogar.</p></div>'+art(9)+stars+'</div>'+notice(s.offline?'Abra a versão online do jogo para criar ou disputar uma copa.':'As copas aparecem quando a conexão voltar.')+'</div>';
  const week=weekly(),until=new Date(week.end-1).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'});
  const open=directory.filter(room=>room.event.listed);
- return `<div class="scroll page"><div class="trophy banner panel"><div class="info"><span class="ribbon">Em destaque</span><h2>Copa Turbo</h2><p>4 jogadores · 3 partidas</p></div>${art(9)}${stars}${action('cup:turbo','Participar','gold')}</div>
- ${s.offline?'':'<section class="panel rv-week"><h2>Copa da Semana</h2><p>'+modeText(week.mode)+' · Até '+until+' · 3 partidas</p>'+action('weekly:'+week.mode,'Participar','green',art(9))+'</section>'}
- <div class="list-heading"><h2>Outras copas</h2>${s.offline?'':btn('directory','Abertos'+(open.length?' ('+open.length+')':'')+svg('right'),'link')}</div>
+ return `<div class="scroll page"><div class="trophy banner panel"><div class="info"><span class="ribbon">Somente online</span><h2>Copa Turbo</h2><p>4 jogadores · 3 partidas</p></div>${art(9)}${stars}${action('cup:turbo','Participar','gold')}</div>
+ <section class="panel rv-week"><h2>Copa da Semana</h2><p>${modeText(week.mode)} · Até ${until} · 3 partidas</p>${action('weekly:'+week.mode,'Participar','green',art(9))}</section>
+ <div class="list-heading"><h2>Outras copas</h2>${btn('directory','Abertos'+(open.length?' ('+open.length+')':'')+svg('right'),'link')}</div>
  <div class="rows">${['duplas','king','classic','survival','tycoon'].map(id=>cupRow(id)).join('')}</div></div>
- <div class="footer ${s.offline?'':'double'}">${action('create-cup','Criar torneio','gold',svg('add'))}${s.offline?'':action('join','Com código','blue',art(16))}</div>`;
+ <div class="footer double">${action('create-cup','Criar torneio','gold',svg('add'))}${action('join','Com código','blue',art(16))}</div>`;
 }
-function openCups(){
+function cupConnection(){
+ if(host.hidden||!['events','eventList'].includes(page))return;
+ if(!api.state().offline&&navigator.onLine!==false)loadEvents();
+ render();
+}
+window.addEventListener('online',cupConnection);
+window.addEventListener('offline',cupConnection);
+function openCups(s){
+ if(s.offline||navigator.onLine===false)return tournament(s);
  return `<div class="scroll page"><div class="rows">${eventsLoading?notice('Buscando torneios…'):eventsError?notice(eventsError):directory.length?directory.map(r=>cupRow(r.mode,r)).join(''):notice('Não há torneios abertos agora. Crie uma copa pública para receber jogadores.')}</div><div class="double">${action('join','Com código','blue',art(16))}${action('create-cup','Criar torneio','gold',svg('add'))}</div>${action('refresh','Atualizar lista','blue')}</div>`;
 }
 

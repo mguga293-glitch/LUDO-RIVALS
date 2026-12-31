@@ -1,4 +1,4 @@
-const VERSION='163';
+const VERSION='164';
 const CACHE='ludo-rivals-v'+VERSION+'-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',

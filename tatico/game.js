@@ -757,7 +757,7 @@ export function standing(game){
   if(game.duplas){
     const score=team=>game.players.filter(p=>p.team===team).reduce((n,p)=>n+p.pawns.reduce((v,x)=>v+x.pos+1,0),0);
     const won=p=>Number(game.winners?.includes(p.id)??false);
-    return [...game.players].sort((a,b)=>won(b)-won(a)||score(b.team)-score(a.team)||a.team-b.team);
+    return [...game.players].sort((a,b)=>withdrawalOrder(a,b)||won(b)-won(a)||score(b.team)-score(a.team)||a.team-b.team);
   }
   const placements=new Map((game.placements??[]).map((id,index)=>[id,index]));
   return [...game.players].sort((a,b)=> {
@@ -1040,7 +1040,7 @@ function next(game) {
     const shared=game.shared;
     delete game.shared;
     let newTurn=shared||finished(game,p.id)||bonus||(!game.extra&&game.raw!==6);
-    if(newTurn&&!shared&&!finished(game,p.id)&&seat(game).comboBonus){
+    if(newTurn&&!shared&&!seat(game).withdrawn&&!finished(game,p.id)&&seat(game).comboBonus){
       delete seat(game).comboBonus;
       newTurn=false;
       log(game,'Rolagem extra do combo!','dice');
@@ -1067,7 +1067,7 @@ function next(game) {
       do{
         game.turn=(game.turn+1)%game.players.length;
         if(game.turn===(game.event?.results.length??0)%game.players.length)game.round++;
-      }while(!game.duplas&&(seat(game).withdrawn||finished(game,seat(game).id)));
+      }while(seat(game).withdrawn||(!game.duplas&&finished(game,seat(game).id)));
       delete game.signaled;
       delete seat(game).cover;
       game.helping=!!game.duplas&&finished(game,seat(game).id);
@@ -1098,30 +1098,59 @@ function next(game) {
 export function withdrawRanked(game,id){
   const player=game.players.find(p=>p.id===id);
   if(!player||player.withdrawn||game.winner||game.duplas)return;
-  player.withdrawn=game.serial+1;
+  withdrawSeats(game,[player]);
+}
+
+// No torneio a posição pertence à pessoa ou à dupla original até o fim da série.
+export function withdrawCup(game,ids){
+  if(!game.event||game.winner)return;
+  const seats=game.players.filter(p=>!p.withdrawn&&ids.includes(p.id));
+  if(!seats.length||!game.players.some(p=>!p.withdrawn&&!seats.includes(p)))return;
+  withdrawSeats(game,seats);
+}
+function clearSeat(game,player,serial){
+  player.withdrawn=serial;
   player.hand=[];
   for(const x of player.pawns){
     x.pos=-1;
     if(game.mode==='survival')x.life=0;
   }
   for(const tile of Object.keys(game.plots??{})){
-    if(game.plots[tile]===id){
+    if(game.plots[tile]===player.id){
       game.plots[tile]=null;
       if(game.hold)delete game.hold[tile];
       if(game.buildings)delete game.buildings[tile];
     }
   }
-  log(game,player.name+' saiu da partida.','flag');
+}
+function withdrawSeats(game,seats){
+  for(const player of seats){
+    clearSeat(game,player,game.serial+1);
+    log(game,player.name+' saiu da partida.','flag');
+  }
+  const remaining=game.players.filter(p=>!p.withdrawn);
   const active=game.players.filter(p=>!p.withdrawn&&(game.mode!=='survival'||p.pawns.some(x=>x.life>0)));
   const events=[];
   actionMotion.set(game,events);
   try{
-    if(active.length===1){
+    if(game.event&&remaining.length===(game.duplas?2:1)){
+      game.winner=remaining[0].id;
+      if(game.duplas)game.winners=remaining.map(p=>p.id);
+      Object.assign(game,{phase:'won',duel:null,draw:null});
+      game.placements=standing(game).map(p=>p.id);
+      log(game,'Torneio decidido por desistência.','trophy');
+    }else if(game.phase==='eventBreak'){
+      // A etapa anterior já pontuou. Não repita o resultado ao sair no intervalo.
+    }else if(!active.length&&game.event){
+      // Os sobreviventes saíram juntos. Preserve a ordem das eliminações da etapa.
+      game.winner=standing(game)[0].id;
+      Object.assign(game,{phase:'won',duel:null,draw:null});
+    }else if(active.length===1){
       game.winner=active[0].id;
       Object.assign(game,{phase:'won',duel:null,draw:null});
       game.placements=standing(game).map(p=>p.id);
       log(game,active[0].name+' venceu por abandono.','trophy');
-    }else if(seat(game)===player){
+    }else if(seat(game).withdrawn){
       if(variantOf(game)){
         variantActions(game,null,Math.random,{withdrawTurn:true,sendBack:returnPawn,log,thawPawns});
       }else{
@@ -1131,11 +1160,11 @@ export function withdrawRanked(game,id){
         next(game);
       }
     }else if(variantOf(game)&&!game.duel){
-      variantActions(game,null,Math.random,{withdrawOther:id,sendBack:returnPawn,log,thawPawns});
+      for(const player of seats)variantActions(game,null,Math.random,{withdrawOther:player.id,sendBack:returnPawn,log,thawPawns});
     }else if(game.duel){
       const duel=game.duel;
-      duel.remaining=duel.remaining.filter(t=>t.player!==id);
-      if(duel.defender===id){
+      duel.remaining=duel.remaining.filter(t=>!seats.some(p=>p.id===t.player));
+      if(seats.some(p=>p.id===duel.defender)){
         game.phase=duel.resume;
         game.duel=null;
         const [target,...rest]=duel.remaining;
@@ -1143,9 +1172,10 @@ export function withdrawRanked(game,id){
         else if(game.phase==='end')next(game);
       }
     }
+    if(game.event&&game.winner&&remaining.length>(game.duplas?2:1))recordFinish(game,standing(game));
   }finally{actionMotion.delete(game);}
   game.serial++;
-  if(events.length)game.motion={serial:game.serial,actor:id,events};
+  if(events.length)game.motion={serial:game.serial,actor:seats[0].id,events};
   else delete game.motion;
 }
 
@@ -1339,10 +1369,12 @@ function nextEventMatch(game,rng){
   if(matchId)fresh.matchId=matchId;
   for(const player of fresh.players){
     const old=players.find(p=>p.id===player.id);
+    if(old.withdrawn)clearSeat(fresh,player,old.withdrawn);
     player.metrics={...old.metrics};
     player.previousCaptures=old.metrics?.captures??old.captures;
   }
   fresh.turn=event.results.length%players.length;
+  while(seat(fresh).withdrawn)fresh.turn=(fresh.turn+1)%players.length;
   fresh.history=[];
   log(fresh,'Partida '+(event.results.length+1)+' de '+event.rounds+'. '+current(fresh).name+' começa.','trophy');
   for(const key of Object.keys(game))delete game[key];
@@ -1351,7 +1383,7 @@ function nextEventMatch(game,rng){
 
 export function perform(game,actorId,action,rng=Math.random,now=Date.now()) {
   if(game?.event&&game.phase==='eventBreak'){
-    if(action?.type!=='event-next'||!game.players.some(p=>p.id===actorId))throw Error('Aguarde a próxima partida.');
+    if(action?.type!=='event-next'||!game.players.some(p=>p.id===actorId&&!p.withdrawn))throw Error('Aguarde a próxima partida.');
     return nextEventMatch(game,rng);
   }
   if(!game || !action || game.winner || actorFor(game).id!==actorId) throw Error('Aguarde a sua vez.');

@@ -28,21 +28,22 @@ export function eventRows(game){
     entries.get(key).players.push(p);
   }
   for(const row of entries.values()){
+    row.withdrawn=row.players.some(p=>p.withdrawn);
     for(const order of results){
       const pos=order.indexOf(row.key);
-      const score=order.length-pos;
+      const score=pos<0?0:entries.size-pos;
       row.scores.push(score);
       row.points+=score;
       if(pos===0)row.wins++;
     }
   }
-  return [...entries.values()].sort((a,b)=>b.points-a.points||b.wins-a.wins||
+  return [...entries.values()].sort((a,b)=>Number(a.withdrawn)-Number(b.withdrawn)||b.points-a.points||b.wins-a.wins||
     (b.scores.at(-1)??0)-(a.scores.at(-1)??0));
 }
 
 export function recordFinish(game,order){
   const event=game.event;
-  event.results.push([...new Set(order.map(entryKey))]);
+  event.results.push([...new Set(order.filter(p=>!p.withdrawn).map(entryKey))]);
   if(event.results.length<event.rounds){
     game.winner=null;
     delete game.winners;

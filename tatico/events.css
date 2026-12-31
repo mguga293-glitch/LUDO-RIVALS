@@ -117,3 +117,11 @@
   #dialog[data-table-art=copa-rivals] .cup-hub .cup-note {margin:0;line-height:1.15}
   #dialog.menu-frame[data-table-art=copa-rivals] .cup-actions {padding-top:0;gap:7px}
 }
+
+/* Preserva a área de toque dos botões em celulares compactos. */
+@media (max-height:650px){
+  #dialog[data-arcade][data-panel=cup] .cup-content{gap:5px;padding-block:1px 4px}
+  #dialog[data-arcade][data-panel=cup] .cup-field{gap:2px}
+  #dialog[data-arcade][data-panel=cup] .cup-note{margin:0}
+  #dialog[data-arcade][data-panel=cup] .cup-details summary{padding-block:3px}
+}
