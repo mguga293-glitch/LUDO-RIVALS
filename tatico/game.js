@@ -896,7 +896,6 @@ function registerArrival(game,player,pawn){
   pawn.shield='';
   delete pawn.houseShieldUntil;
   delete pawn.cardShieldTurns;
-  if(game.mode==='turbo')game.extra=true;
   recordMotion(game,'finish',player,pawn);
   log(game,player.name+' levou um peão ao centro.','star');
   if(advanced(game)&&game.duplas){
@@ -906,7 +905,10 @@ function registerArrival(game,player,pawn){
       for(const q of [player,ally])teamPrize(game,q,'Missão da dupla');
     }
   }
-  if(!player.pawns.every(piece=>piece.pos===maxProgress(game)))return;
+  if(!player.pawns.every(piece=>piece.pos===maxProgress(game))){
+    game.extra=true;
+    return;
+  }
   game.placements.push(player.id);
   if(game.duplas){
     const pair=game.players.filter(p=>p.team===player.team);
@@ -976,7 +978,7 @@ function regulatedMove(game,player,index,steps,rng,now,fromTurbo=false){
       }
       const target=pieces.find(piece=>!houseShielded(rival,piece)&&
         (!piece.shield||referenceRules(game)&&piece.shield==='mirror'))??pieces[0];
-      if(target&&attack(game,player,rival,pawn,target,true)&&game.mode==='turbo')game.extra=true;
+      if(target&&attack(game,player,rival,pawn,target,true))game.extra=true;
       if(pawn.pos<0)return;
     }
   }
@@ -990,7 +992,8 @@ function advance(game,player,index,steps,rng,trigger=true,motion='step'){
     for(const rival of enemy(game,player)){
       for(const target of rival.pawns){
         if(pawn.pos<0) break;
-        if(globalPosition(game,rival,target)===tile) attack(game,player,rival,pawn,target);
+        if(globalPosition(game,rival,target)!==tile)continue;
+        if(attack(game,player,rival,pawn,target)&&game.mode==='classic')game.extra=true;
       }
     }
   }
@@ -1004,6 +1007,7 @@ function advance(game,player,index,steps,rng,trigger=true,motion='step'){
       log(game,player.name+' venceu a partida!','trophy');
       return;
     }
+    if(game.mode==='classic')game.extra=true;
   }
   if(!trigger || pawn.pos<0 || game.mode!=='turbo' || tile===null) return;
   const special=tileRole(game,tile);

@@ -668,6 +668,7 @@ function render(){
   const canAct=localActor();
   let title=canAct?(kind==='local'&&actor.name!=='Você'?'Vez de '+actor.name:'Sua vez!'):'Vez de '+actor.name;
   let hint='', label='Rolar dado', action='roll', actionIcon='dice', disabled=!canAct, tone='btn-green';
+  if(game.mode==='classic'&&canAct&&game.phase==='roll'&&game.rolled&&game.lastRoll?.player===actor.id)label='Rolar de novo';
   if(!canAct&&game.phase!=='roll')hint=actor.bot?'O bot está jogando.':'Aguardando o outro jogador.';
   const moveOnBoard=game.phase==='move'&&legal.length>0&&!selected;
   if(game.phase==='move'&&!legal.length){
@@ -2130,9 +2131,9 @@ function rulesContent(){
   const chapters={
     classic:{body:
       '<ol><li>Cada jogador tem quatro peões. Tire 6 para colocar um peão na saída da sua cor. Peões na rota avançam o valor do dado.</li>'+
-      '<li>Se houver um único movimento, ele acontece automaticamente. Quando houver opções, toque num peão destacado. Sem movimento, a vez passa.</li>'+
-      '<li>O 6 concede outra rolagem, mesmo sem movimento válido. A chegada exige o valor exato.</li>'+
-      '<li>'+classicSafety+' Em casa desprotegida na rota comum, capture até um peão por adversário. Peões podem dividir a casa. As capturas e chegadas seguem a ordem normal dos turnos.</li></ol>'+
+      '<li>Se houver um único movimento, ele acontece automaticamente. Quando houver opções, toque num peão destacado. Sem movimento, a vez passa, exceto se sair 6.</li>'+
+      '<li>Tire 6, capture um peão rival ou leve um peão ao centro para rolar de novo. Os bônus da mesma jogada não se acumulam. A chegada exige o valor exato.</li>'+
+      '<li>'+classicSafety+' Em casa desprotegida na rota comum, capture até um peão por adversário. Peões podem dividir a casa.</li></ol>'+
       '<p>Ao levar quatro peões ao centro, você recebe sua colocação e sai dos turnos. A partida termina quando resta um jogador, que recebe o último lugar.</p>'},
     turbo:{body:
       '<p>Tirar 6, capturar ou chegar ao centro concede uma jogada extra. Com os quatro peões na base, a terceira tentativa seguida sem 6 libera um deles.</p>'+
