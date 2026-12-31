@@ -1,11 +1,11 @@
 export const samples={
- phoenix:'Bater de asas e brasas',wisp:'Chama flutuante',shuriken:'Giro metálico',sakura:'Pétalas ao vento',ravens:'Asas e grasnado do corvo',
- shark:'Mordida e água',spring:'Mola, impacto da luva e recuo',magic:'Puf de cartola',ninja:'Corte de lâmina',hammer:'Martelo no metal e descarga elétrica',classic:'Impacto e clarão solar',
+ phoenix:'Bater de asas e brasas',wisp:'Chama flutuante',shuriken:'Duas lâminas girando no ar',sakura:'Pétalas ao vento',ravens:'Asas e grasnado do corvo',
+ shark:'Onda, mordida e espuma',spring:'Mola, impacto da luva e recuo',magic:'Puf de cartola',ninja:'Corte de lâmina',hammer:'Martelo no metal e descarga elétrica',classic:'Impacto e clarão solar',
  freeze:'Cristais de gelo',portal:'Vórtice',boost:'Aceleração',duel:'Choque de espadas',strike:'Flecha e acerto',shield:'Barreira',fortune:'Dado e moeda',extra:'Dado duplo',swap:'Troca em estéreo',mirror:'Reflexo de vidro',comet:'A coroa pousa',reservePawn:'Peão saltando',
  armor:'Trava da coroa',invasion:'Portão real',heal:'Bolhas de cura',shelter:'Abrigo abrindo',investment:'Três moedas no cofrinho',insurance:'Papel e carimbo',tax:'Moedas caindo',dash:'Arrancada',reroll:'Dados girando',treasure:'Baú de moedas',
  six:'Seis!',combo:'Combo',finish:'Chegada',break:'Escudo partido',promote:'Subida de divisão',victory:'Vitória',reward:'Prêmio recebido',hit:'Captura',step:'Salto'
 };
-// Posição e duração em milissegundos, em assets/sons/mesa-162.mp3.
+// Posição e duração em milissegundos, em assets/sons/mesa-163.mp3.
 const clips={
  sopro:[60,430.0], leve:[550,405.0], brasa:[1015,650.0], giro:[1725,565.0],
  penugem:[2350,240.0], folha:[2650,442.0], asas:[3152,310.0], grito:[3522,468.0],
@@ -21,7 +21,7 @@ const clips={
  voo:[25916,327.0], asa:[26303,321.0], reflexo:[26684,872.0], po:[27616,501.0],
  quebra:[28177,913.0], cacos:[29150,400.0], peao:[29610,77.0], salta:[29747,358.0],
  peca:[30165,352.0], coroa:[30577,625.0], toca:[31262,369.0], fogo:[31691,752.0],
-
+ lamina:[32503,287.0], rodopio:[32850,332.0], crista:[33242,416.0], arrebenta:[33718,667.0],
 };
 
 // Cada deixa usa o relógio do desenho: fração do ciclo, trecho, intensidade,
@@ -51,7 +51,7 @@ const cards={
  treasure:[[.009,'metal',.72,.84],[.13,'fecho',.72,1.23],[.24,'peca',.55,.74],[.26,'tesouro',.76,1.24],[.38,'brilho',.27,1.45]]
 };
 const hits={
- shark:[[-.47,'jato',.75,1],[-.09,'mergulho',.84,.91],[.01,'bum',.79,1.31],[.13,'carimbo',.39,1.52],[.38,'gota',.4,.77],[.54,'gota',.29,1.13]],
+ shark:[[-.51,'crista',.69,1.12],[-.09,'mergulho',.77,.91],[.01,'bum',.79,1.31],[.13,'carimbo',.39,1.52],[.27,'arrebenta',.71,1.06]],
  spring:[[-.41,'metal',.45,1.53],[-.215,'luva',.97,1.31],[0,'bum',.63,.86],[.099,'mola',.62,1.09],[.54,'fecho',.28,1.65]],
  magic:[[-.49,'po',.54,1.27],[-.27,'suga',.46,2.1],[-.04,'gota',.9,.84],[.005,'sopro',.48,1.37],[.11,'reflexo',.62,1.27]],
  ninja:[[-.11,'foice',.65,1.4,-.52],[-.03,'aco',.61,1.57,.41],[.09,'foice',.81,1.48,.57],[.18,'aco',.58,1.28,-.44],[.225,'estalo',.29,1.53]],
@@ -76,7 +76,7 @@ function flight(id,index){
  switch(id){
  case 'phoenix':return [[0,right?'asa':'voo',.44,1.22,pan],[.08,'brasa',.62,1.66],[.6,'toca',.41,1.54],[.78,'fogo',.29,1.79]];
  case 'wisp':return [[0,right?'leve':'sopro',.6,1.44,-.39],[.35,'suga',.41,2.12,.39],[.71,'gota',.32,1.4]];
- case 'shuriken':return [[0,'giro',.59,1.91,pan],[.04,'foice',.6,1.61],[.69,'aco',.31,2.17,-pan]];
+ case 'shuriken':return [[0,'rodopio',.35,1.22,pan],[.01,'lamina',.48,1.9,-pan*2],[.30,'lamina',.36,1.56,pan*2],[.02,'rajada',.43,1.67,pan],[.65,'aco',.19,1.81,-pan]];
  case 'sakura':return [[.02,right?'penugem':'folha',.47,1.41,pan],[.21,right?'flor':'vidro',.43,right?1.39:1.21,-pan],[.71,'penugem',.27,1.22]];
  case 'ravens':return [[0,right?'voo':'asa',.74,1.14,pan],[.08,'asas',.39,1.49,-pan],...(index%4===0?[[.14,index?'pio':'grito',.49,1.16,pan]]:[])];
  }
@@ -103,6 +103,9 @@ export function soundPlan(id,{delay=0,span,index=0,lead}={}){
      time=contact-peak/speed;
      if(time<earliest){cut=(earliest-time)*speed;time=earliest}
    };
+   // A barbatana aparece antes do golpe. Em capturas rápidas, a onda
+   // começa no meio da subida, sem atrasar a mordida nem a volta da espuma.
+   if(id==='shark'&&key==='crista')align(anchor,367,anchor-available);
    if(id==='spring'&&key==='luva')align(anchor,148,anchor-available);
    if(id==='hammer'&&key==='martelo')align(anchor,41,anchor-available);
    if(id==='strike'&&key==='flecha')align(anchor+.38*duration,159,anchor);
@@ -113,7 +116,7 @@ export function soundPlan(id,{delay=0,span,index=0,lead}={}){
 
 let context,master,buffer,loading,volume=75,epoch=0;
 const active=new Map();
-const file=new URL('./assets/sons/mesa-162.mp3',import.meta.url);
+const file=new URL('./assets/sons/mesa-163.mp3',import.meta.url);
 let downloaded;
 function download(){
  if(!downloaded)downloaded=fetch(file).then(r=>{
@@ -182,7 +185,7 @@ export function play(id,delay=0,level=1,pitch=1,options={}){
  function schedule(audio){
    if(!audio||cancelled||ticket!==epoch||!volume||document.hidden)return;
    // Alguns decodificadores retêm as amostras de preenchimento do MP3.
-   const padding=audio.duration>32.55?1105/32000:0;
+   const padding=audio.duration>34.49?1105/32000:0;
    const late=c.currentTime-start;
    if(late>1.2&&options.live)return;
    const t0=late>.12?c.currentTime:start;
@@ -191,13 +194,24 @@ export function play(id,delay=0,level=1,pitch=1,options={}){
      src.buffer=audio;
      src.playbackRate.value=speed*pitch;
      amp.gain.value=gain*level;
+     const at=Math.max(c.currentTime,t0+ms/1000);
+     if(id==='shuriken'&&pos===clips.rodopio[0]){
+       // Alterna as faces das lâminas durante o voo.
+       const span=len/(speed*pitch*1000);
+       for(let turn=0;turn<=8;turn++){
+         const phase=turn/8;
+         amp.gain.linearRampToValueAtTime(gain*level*(turn%2?1.6:.12),at+phase*span);
+       }
+       src.playbackRate.setValueAtTime(speed*pitch*1.17,at);
+       src.playbackRate.linearRampToValueAtTime(speed*pitch*.83,at+span);
+     }
      src.connect(amp);
      if(pan&&c.createStereoPanner){
        const stereo=c.createStereoPanner();stereo.pan.value=pan;amp.connect(stereo);stereo.connect(master);
      }else amp.connect(master);
      active.set(src,amp);nodes.push(src);
      src.onended=()=>active.delete(src);
-     src.start(Math.max(c.currentTime,t0+ms/1000),padding+pos/1000,len/1000);
+     src.start(at,padding+pos/1000,len/1000);
    }
  }
  if(buffer)schedule(buffer);else pending.then(schedule);

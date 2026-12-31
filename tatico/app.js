@@ -1057,7 +1057,7 @@ async function postOnline(data){
   const response=await fetch(onlineURL()+'/api/session',{
     method:'POST',headers:{'Content-Type':'application/json'},
     signal:AbortSignal.timeout(8000),
-    body:JSON.stringify({client:162,name:settings.name,profile:settings.profile,color:setup.color,looks:wallet.equipped,...data})
+    body:JSON.stringify({client:163,name:settings.name,profile:settings.profile,color:setup.color,looks:wallet.equipped,...data})
   });
   if(!response.ok)throw Error('Servidor online indisponível. Tente novamente.');
   return response.json();
@@ -2336,7 +2336,7 @@ function settingsContent(){
   return '<form id="settings-form"><div class="identity-content settings-sheet"><h3>Perfil de jogador</h3><div class="settings-identity">'+
     avatar({color:settings.color},wallet.equipped)+'<div><label for="name-input">Nome no jogo</label>'+
     '<input id="name-input" name="name" maxlength="24" required value="'+esc(settings.name)+'"></div></div>'+
-    '<a class="rv-link" href="./galeria.html?v=162" target="_blank" rel="noopener">Galeria de efeitos e sons ›</a><fieldset class="audio-sheet"><legend>Som e vibração</legend>'+volumeField('musicVolume','Música',settings.musicVolume,'music')+
+    '<a class="rv-link" href="./galeria.html?v=163" target="_blank" rel="noopener">Galeria de efeitos e sons ›</a><fieldset class="audio-sheet"><legend>Som e vibração</legend>'+volumeField('musicVolume','Música',settings.musicVolume,'music')+
     volumeField('effectsVolume','Efeitos',settings.effectsVolume,'sound')+
     '<label class="switch-row"><span id="vibration-label">'+icon('bolt')+'Vibrar ao rolar e capturar</span><span class="switch-toggle">'+
     '<input class="switch" name="vibration" type="checkbox" role="switch" aria-labelledby="vibration-label" '+
