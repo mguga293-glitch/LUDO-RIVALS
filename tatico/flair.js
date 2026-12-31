@@ -430,7 +430,7 @@ export function previewSpell(canvas,id,blue,red,skin){
  const mobile=['portal','boost','dash','reservePawn','swap','strike'].includes(id);
  const target=['freeze','duel','comet'].includes(id);
  function draw(now){
-  if(!canvas.isConnected||!canvas.closest('dialog[open]'))return;
+  if(!canvas.isConnected||!canvas.closest('dialog[open], [data-gallery]'))return;
   const cycle=race?1700:2680,elapsed=(now-start)%cycle;
   const t=reduced?.37:clamp(elapsed/(id==='boost'?1250:2040)),v=clamp((t-.16)/.68);
   c.clearRect(0,0,W,H);c.lineJoin=c.lineCap='round';

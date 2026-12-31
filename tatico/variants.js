@@ -104,6 +104,10 @@ export function variantActions(g,action,rng,ctx){
       log(g,q.name+' resistiu com Último Fôlego!','shield');
       return false;
     }
+    if(g.tuned&&mode==='survival'&&g.round<4&&lives(q)===1){
+      log(g,q.name+' manteve a última vida até o fim da 3ª rodada.','shield');
+      return false;
+    }
     x.life--;
     if(x.pos>=0)sendBack(g,q,x,winner);
     if(!alive(q)){
@@ -234,7 +238,7 @@ export function variantActions(g,action,rng,ctx){
         if(rival===p||rival.withdrawn)continue;
         const victim=rival.pawns.find(x=>position(g,rival,x)===tile);
         if(!victim||ctx.blockAttack(g,rival,victim,null))continue;
-        if(mode==='survival'&&rival.standingGuard){loseLife(rival,victim);continue;}
+        if(mode==='survival'&&(rival.standingGuard||(g.tuned&&g.round<4&&lives(rival)===1))){loseLife(rival,victim);continue;}
         p.captures++;
         log(g,p.name+' capturou um peão de '+rival.name+'.','duel');
         if(mode==='survival'){
@@ -268,7 +272,7 @@ export function variantActions(g,action,rng,ctx){
             log(g,'O seguro de '+p.name+' cobriu o aluguel.','shield');
             return endTurn();
           }
-          const charge=Math.min(p.points,rent(g,tile));
+          const charge=Math.min(p.points,rent(g,tile),simple&&g.tuned&&p.points<=5?2:Infinity);
           p.points-=charge;owner.points+=charge;
           if(simple&&charge)ctx.payment('rent',tile,charge,owner.id,p.id);
           log(g,charge?p.name+' pagou '+charge+(charge===1?' moeda':' moedas')+' a '+owner.name+'.':p.name+' ficou sem saldo para o aluguel.','coin');
@@ -304,7 +308,7 @@ export function variantActions(g,action,rng,ctx){
       return;
     }
     const loser=d.attackerWon?rival:p;
-    if(!loser.standingGuard)winner.captures++;
+    if(!loser.standingGuard&&!(g.tuned&&g.round<4&&lives(loser)===1))winner.captures++;
     hunt(winner,loser,loser.pawns[d.attackerWon?d.di:d.ai]);
     move(g,winner,d.attackerWon?d.ai:d.di,5);
     winner.distance+=5;

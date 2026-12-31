@@ -40,7 +40,10 @@ export function claim(g,tile,id){
 export function crownPay(g,p,rng,log){
   if(!advanced(g))return;
   const tiles=lots(g,p);
-  if(tiles.includes(g.supreme)){
+  if(tiles.includes(g.supreme)&&g.tuned&&g.round<=4){
+    p.points++;
+    log(g,p.name+' recebeu 2 pontos pela Coroa Suprema.','crown');
+  }else if(tiles.includes(g.supreme)){
     p.points+=2;
     log(g,p.name+' recebeu 3 pontos pela Coroa Suprema.','crown');
   }

@@ -973,8 +973,8 @@ export function paintBoard(canvas,game){
 const pawnCells={blue:0,red:1,yellow:2,green:3,purple:4,orange:5};
 const pawnWidth=368,pawnHeight=400;
 const pawnArtworks=new Map(Object.keys(items).filter(id=>items[id].category==='pawns')
-  .map(id=>[id,{src:'./assets/peoes/rivals/'+id+'.webp'}]));
-const hasPawnArtwork=({image})=>image.naturalWidth===3*pawnWidth&&image.naturalHeight===2*pawnHeight;
+  .map(id=>[id,{src:'./assets/peoes/'+(id==='wizard-gold'?'':'rivals/')+id+'.webp',gold:id==='wizard-gold'}]));
+const hasPawnArtwork=({image,gold})=>gold?image.naturalWidth===768&&image.naturalHeight===512:image.naturalWidth===3*pawnWidth&&image.naturalHeight===2*pawnHeight;
 
 function paintPawnArtwork(canvas,ctx,cell,artwork){
   if(!artwork.image){
@@ -991,7 +991,8 @@ function paintPawnArtwork(canvas,ctx,cell,artwork){
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.imageSmoothingQuality='high';
-    ctx.drawImage(image,cell%3*pawnWidth,Math.floor(cell/3)*pawnHeight,pawnWidth,pawnHeight,0,0,canvas.width,canvas.height);
+    if(artwork.gold)ctx.drawImage(image,cell%3*256,Math.floor(cell/3)*256,256,256,0,(canvas.height-canvas.width)/2,canvas.width,canvas.width);
+    else ctx.drawImage(image,cell%3*pawnWidth,Math.floor(cell/3)*pawnHeight,pawnWidth,pawnHeight,0,0,canvas.width,canvas.height);
   };
   if(image.complete){
     if(!hasPawnArtwork(artwork))return false;
@@ -1011,7 +1012,7 @@ export function paintPawn(canvas,color,skin=defaults.pawns){
   pendingArt.delete(canvas);
   const artwork=pawnArtworks.get(skin);
   // Reduz a partir do original para o tamanho de uso. Evita o serrilhado de miniaturas.
-  const onBoard=canvas.parentElement?.classList.contains('pawn');
+  const onBoard=canvas.parentElement?.matches?.('.pawn,.rv-live-board');
   const small=canvas.closest?.('.market-grid,.kit-slot,.setup-color');
   const target=onBoard?Math.min(40,(globalThis.innerWidth||390)*.091):small?148:pawnWidth;
   const ratio=Math.min(1,Math.ceil(target*(globalThis.devicePixelRatio||1))/pawnWidth);

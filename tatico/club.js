@@ -1,3 +1,6 @@
+import {weekly,flags,emblems} from './semana.js';
+import {positionOf,getColor} from './game.js';
+import {paintBoard,paintPawn} from './art.js';
 import {personalGap} from './progression.js';
 import {seasonLabel} from './journey.js';
 import {rankProgress} from './ranks.js';
@@ -5,7 +8,7 @@ import {items,rankRules,localPoints} from './cosmetics.js';
 import {cups} from './events.js';
 export function club(host,api){
  const root=host.attachShadow({mode:'open'});
- root.innerHTML='<link rel="stylesheet" href="./club.css?v=160"><link rel="stylesheet" href="./borders.css?v=147"><link rel="stylesheet" href="./dock.css?v=147"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" class="rivals-dock" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
+ root.innerHTML='<link rel="stylesheet" href="./club.css?v=161"><link rel="stylesheet" href="./borders.css?v=147"><link rel="stylesheet" href="./dock.css?v=147"><div id="app"><header id="top"></header><div id="screen"></div><nav id="nav" class="rivals-dock" aria-label="Competição e amigos"></nav></div><dialog id="pop" aria-labelledby="pop-title"></dialog>';
  const $=q=>root.querySelector(q),app=$('#app'),topbar=$('#top'),screenBox=$('#screen'),nav=$('#nav'),pop=$('#pop');
 const clean=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const art=n=>`<i aria-hidden="true" class="arena-icon ico-${n}"></i>`;
@@ -113,7 +116,7 @@ async function loadRank(){
  rank=null;rankError='';rankLoading=scope!==2;
  if(scope===2)return;
  try{
-   const result=await request({type:'standings',mode,friends:scope===1});
+   const result=await request({type:'standings',mode,friends:scope===1,national:scope===3});
    if(v===rankVersion)rank=result;
  }catch{if(v===rankVersion)rankError='Classificação indisponível no momento.'}
  if(v===rankVersion){rankLoading=false;if(page==='ranking')render()}
@@ -170,11 +173,11 @@ function positionBar(rows,self){
 }
 function ranking(s){
  const local=scope===2,rows=local?localRows(s):rank?.rows||[],self=local?rows.find(p=>p.mine):rank?.personal;
- const empty=local?'Conclua uma partida local para aparecer aqui.':scope===1?'Você e seus amigos aparecerão aqui após jogarem uma ranqueada neste modo.':'A primeira vitória pode ser sua. Jogue uma ranqueada para entrar na lista.';
- return (s.offline?'':tabs(['Global','Amigos','Local'],scope,'scope'))+
+ const empty=scope===3&&!people.country?'Escolha seu país para ver o ranking nacional.':local?'Conclua uma partida local para aparecer aqui.':scope===1?'Você e seus amigos aparecerão aqui após jogarem uma ranqueada neste modo.':'A primeira vitória pode ser sua. Jogue uma ranqueada para entrar na lista.';
+ return (s.offline?'':tabs(['Global','Amigos','Local','País'],scope,'scope'))+
  `<div class="rank-scroll scroll" tabindex="0">${local?'<h2 class="local-label">Neste dispositivo</h2>':pick()}
  ${btn('season',art(18)+'<b>Temporada</b><span class="countdown">'+seasonLabel()+'</span>'+svg('right'),'rank-season')}
- ${winners(rows)}${rankLoading?notice('Buscando pontuações…'):rankError?notice(rankError)+action('reload-rank','Tentar novamente','blue'):
+ ${scope===3?action('country',country(),'blue',svg('down')):''}${winners(rows)}${rankLoading?notice('Buscando pontuações…'):rankError?notice(rankError)+action('reload-rank','Tentar novamente','blue'):
  rows.length?`<div class="list-heading"><h2>${local?'Classificação local':scope===1?'Entre amigos':'Melhores jogadores'}</h2><small>Pontos</small></div><div class="rows">${rows.slice(3).map((p,j)=>standing(p,j+3)).join('')}</div>`+
  (rows.length<=3?notice(local?'10 pontos por partida e 20 extras por vitória.':'Toque em um jogador para ver o perfil.'):''):
  `<div class="empty">${notice(empty)}${local?action('setup','Nova partida','gold',art(6)):scope===1?action('go:friends','Adicionar amigos','blue',art('friends')):mode==='legacy'?'':action('rank-play','Jogar ranqueada','gold',art(8))}</div>`}
@@ -214,8 +217,10 @@ function cupRow(id,room){
  return btn(room?'enter:'+room.code:'cup:'+id,`${hero(slots.indexOf(id))}<div class="names"><strong>${clean(name)}</strong><small>${desc}</small></div><span class="seats-left">${room?room.joined+'/'+room.count:art(9)}</span>${svg('right')}`,'cup-row');
 }
 function tournament(s){
+ const week=weekly(),until=new Date(week.end-1).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'});
  const open=directory.filter(room=>room.event.listed);
  return `<div class="scroll page"><div class="trophy banner panel"><div class="info"><span class="ribbon">Em destaque</span><h2>Copa Turbo</h2><p>4 jogadores · 3 partidas</p></div>${art(9)}${stars}${action('cup:turbo','Participar','gold')}</div>
+ ${s.offline?'':'<section class="panel rv-week"><h2>Copa da Semana</h2><p>'+modeText(week.mode)+' · Até '+until+' · 3 partidas</p>'+action('weekly:'+week.mode,'Participar','green',art(9))+'</section>'}
  <div class="list-heading"><h2>Outras copas</h2>${s.offline?'':btn('directory','Abertos'+(open.length?' ('+open.length+')':'')+svg('right'),'link')}</div>
  <div class="rows">${['duplas','king','classic','survival','tycoon'].map(id=>cupRow(id)).join('')}</div></div>
  <div class="footer ${s.offline?'':'double'}">${action('create-cup','Criar torneio','gold',svg('add'))}${s.offline?'':action('join','Com código','blue',art(16))}</div>`;
@@ -234,6 +239,7 @@ async function sync(op='sync',tag='',extra={}){
   if(n!==socialVersion)return;
   const changed=JSON.stringify({...people,found:null})!==JSON.stringify({...result,found:null})||peopleError;
   peopleError='';people=result;
+  if(page==='ranking'&&scope===3){if(op==='country')loadRank();render()}
   const count=people.requests.length+people.friends.filter(p=>p.invite).length;
   api.notify(count);
   if(op==='lookup')found=result.found;
@@ -242,6 +248,10 @@ async function sync(op='sync',tag='',extra={}){
   const notes={request:'Pedido enviado',cancel:'Pedido cancelado',accept:'Amizade confirmada',remove:'Amigo removido',invite:'Convite enviado',revoke:'Convite cancelado',decline:'Pedido recusado',dismiss:'Convite recusado'};
   if(notes[op])api.message(notes[op]);
   saving=false;
+  if(op==='sync'&&page==='friends'&&friendTab===3&&root.activeElement?.matches('input')&&(!people.club||$('.rv-talk'))){
+    if($('.rv-talk')&&people.club)$('.rv-talk').innerHTML=chatLog(people.club);
+    return;
+  }
   if((op!=='sync'||changed)&&['friends','online'].includes(page)&&!(op==='sync'&&friendTab===2&&$('#id')))render();
   if(op==='lookup')$('#result')?.scrollIntoView({block:'nearest'});
  }catch(e){
@@ -255,6 +265,7 @@ async function sync(op='sync',tag='',extra={}){
 }
 function inviteButton(p){
  const s=api.state();
+ if(p.watch&&!s.room&&!s.queue)return action('watch:'+p.tag,'Assistir','green',svg('eye'));
  if(p.invite&&!s.room&&!s.queue)return action('enter:'+p.invite.code,'Entrar','gold');
  if(p.sent&&s.room?.code===p.sent)return action('revoke:'+p.tag,'Convidado','sent',svg('yes'));
  if(p.status==='online'&&!s.queue&&!s.room?.game)return action('invite:'+p.tag,'Convidar','green');
@@ -284,14 +295,80 @@ function profile(tag){
  const friend=people.friends.find(p=>p.tag===tag);
  const p=friend||[...people.requests,...people.sent].find(x=>x.tag===tag);
  if(!p)return;
- modal('Perfil',account(p)+(friend?(friend.status==='online'&&!api.state().room?.game?inviteButton(friend):notice(status[friend.status]))+action('confirm-remove:'+tag,'Remover amigo','plain'):contactActions(p)),'',26);
+ modal('Perfil',account(p)+(friend?(friend.status==='online'&&!api.state().room?.game?inviteButton(friend):notice(status[friend.status]))+action('duels:'+tag,'Confrontos','blue',art(24))+action('confirm-remove:'+tag,'Remover amigo','plain'):contactActions(p)),'',26);
+}
+const countryNames=Intl.DisplayNames?new Intl.DisplayNames(['pt-BR'],{type:'region'}):{of:k=>k};
+const country=()=>people.country?countryNames.of(people.country):'Escolha o país';
+function countryForm(){
+ const choices=flags.slice().sort((a,b)=>countryNames.of(a).localeCompare(countryNames.of(b),'pt-BR'));
+ modal('País da liga',`<form data-form="pais"><label for="nation">Onde você compete?</label>
+  <select id="nation"><option value="">Não participar do ranking nacional</option>${choices.map(k=>`<option value="${k}" ${people.country===k?'selected':''}>${countryNames.of(k)}</option>`).join('')}</select>
+  <p>Você escolhe o país. O jogo não usa a localização do aparelho.</p>
+  <button class="btn gold">${label('Salvar')}</button></form>`,'',3);
+}
+function clubHome(){
+ const c=people.club;
+ if(!c)return `<div class="panel rv-team">${art(11)}<div><h2>Seu clube</h2><p>Até 30 membros por clube</p></div></div>
+ <form data-form="entrar"><label for="rv-code">Convite do clube</label><div class="field"><input id="rv-code" name="code" autocomplete="off" placeholder="Código" required maxlength="7"><button class="btn blue">${label('Entrar')}</button></div></form>
+ <form class="panel rv-create" data-form="criar"><h2>Criar clube</h2><label for="rv-name">Nome</label><input name="clubName" id="rv-name" autocomplete="off" minlength="3" maxlength="22" required>
+ <label>Emblema</label><div class="rv-emblems">${emblems.map((k,i)=>`<label><input name="emblem" type="radio" value="${k}" ${i?'':'checked'} aria-label="Emblema ${i+1}">${art(k)}</label>`).join('')}</div>
+ <button class="btn gold">${label('Criar clube')}</button></form>`;
+ const leader=c.members[0].tag===people.me.tag;
+ return `<div class="panel rv-team">${art(c.emblem)}<div><h2>${clean(c.name)}</h2>${btn('copyclub','#'+c.id+svg('copy'),'id','Copiar código do clube')}</div></div>
+ <div class="double">${action('crew:chat','Conversa',crew==='chat'?'gold':'blue',art(21))}${action('crew:users','Membros '+c.members.length,crew==='users'?'gold':'blue')}</div>
+ ${crew==='chat'?`<form data-form="chat-club"><div class="field"><input name="text" autocomplete="off" required maxlength="160" placeholder="Mensagem para o clube" aria-label="Mensagem"><button class="square green" aria-label="Enviar">${svg('right')}</button></div></form>
+ <div class="rows rv-talk">${chatLog(c)}</div>`:`<div class="rows">${c.members.map((m,i)=>`<div class="buddy">${avatar(m)}<div class="names"><strong>${clean(m.name)}</strong><small>${i?'Membro':'Líder'} · ${m.online?'Online':'Offline'}</small></div>${leader&&i?btn('kick:'+m.tag,svg('close'),'square red','Remover '+clean(m.name)):''}</div>`).join('')}</div>${action('leaving','Sair do clube','red')}`}`;
+}
+function chatLog(c){
+ return [...c.chat].reverse().map(m=>`<div class="panel rv-msg"><small>${clean(m.name)} · ${new Date(m.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small><p>${clean(m.text)}</p></div>`).join('')||notice('O código acima permite convidar novos membros. Só quem está no clube pode ler a conversa.');
+}
+let crew='chat',watchVersion=0;
+function duels(tag){
+ const rows=(people.encounters||[]).filter(x=>!tag||x.others.some(p=>p.tag===tag));
+ modal('Confrontos',rows.map(x=>`<div class="panel rv-msg"><small>${new Date(x.at).toLocaleDateString('pt-BR')} · ${modeText(x.mode)}</small>
+ <p><em>${x.won?'Vitória':'Derrota'}</em> · ${x.others.map(p=>clean(p.name)).join(', ')}</p></div>`).join('')||notice('Os próximos resultados online ficarão aqui.'),'',24);
+}
+async function watchFriend(tag){
+ const v=++watchVersion;
+ modal('Ao vivo','<div id="rv-live" aria-live="polite">Carregando a mesa…</div>','',7);
+ const region=$('#rv-live');let last='';
+ const watching=()=>v===watchVersion&&pop.open&&region.isConnected&&page==='friends';
+ async function poll(){
+   if(!watching())return;
+   try{
+    if(!document.hidden){
+     const {board:g}=await request({type:'watch',tag});
+     if(!watching())return;
+     const key=g.serial+':'+g.players[0].id;
+     if(last!==key){
+       last=key;
+       region.innerHTML=`<b>${modeText(g.duplas?'duplas':g.mode)} · Rodada ${g.round}</b><div class="rv-live-board"><canvas width="1000" height="1000"></canvas></div>
+       <p>Vez de ${clean(g.players[g.turn].name)}</p>
+       ${g.players.map(p=>`<small><i style="background:${getColor(p.color).hex}"></i>${clean(p.name)} · ${p.points!=null?p.points+' pts':p.captures+' capturas'}</small>`).join('')}`;
+       const host=region.querySelector('.rv-live-board');
+       paintBoard(host.firstChild,g);
+       for(const p of g.players)for(const [i,x] of p.pawns.entries()){
+         if(x.life===0)continue;
+         const [a,b]=positionOf(g,p,i),node=document.createElement('canvas');
+         host.append(node);paintPawn(node,getColor(p.color),p.skin);
+         node.style.cssText='left:'+a*100+'%;top:'+b*100+'%;width:'+(g.board==='hex'?4.6:6)+'%';
+       }
+     }
+    }
+   }catch(e){if(watching())region.textContent=e.message;return}
+   if(watching())setTimeout(poll,2100);
+ }
+ poll();
 }
 function friends(s){
  const tag=people.me?.tag;
  const list=[...onlineFriends(),...people.friends.filter(p=>p.status!=='online')];
  const network=peopleError?notice(peopleError)+action('sync','Atualizar','blue'):'';
  const id=tag?btn('copy','#'+tag+svg('copy'),'id','Copiar ID'):'…';
- const main=friendTab===0?`<div class="friendid panel"><div><small>Seu ID de jogador</small>${id}</div>${hero(2)}</div>
+ const main=friendTab===3?clubHome():friendTab===0?`<div class="friendid panel"><div><small>Seu ID de jogador</small>${id}</div>${hero(2)}</div>
+ ${action('visibility',people.watch?'Transmitindo • Desativar':'Permitir espectadores','blue',svg('eye'))}
+ <small>Só amigos veem sua mesa casual ao vivo. Mãos e mensagens ficam privadas.</small>
+ ${action('duels','Confrontos','blue',art(24))}
  ${inviteList(s)}<div class="list-heading"><h2>Minha lista <em>${list.length}</em></h2><small class="live">${onlineFriends().length} online</small></div>
  <div class="rows">${list.map(p=>buddy(p)).join('')||notice('Compartilhe seu ID ou busque outro jogador para começar.')}</div>`:
  friendTab===1?`${inviteList(s)}<div class="list-heading"><h2>Recebidos</h2><small>${people.requests.length}</small></div>
@@ -299,7 +376,7 @@ function friends(s){
  <div class="list-heading"><h2>Enviados</h2><small>${people.sent.length}</small></div>
  <div class="rows">${people.sent.map(p=>buddy(p,'outgoing')).join('')||notice('Nenhum pedido enviado.')}</div>`:
  `<div class="add-art">${hero(2)}${stars}</div><form data-form="friend"><label for="id">ID do jogador</label><div class="field"><input id="id" required maxlength="10" autocapitalize="characters" autocomplete="off" placeholder="Digite o ID" value="${found?'#'+found.tag:''}"><button class="square gold" aria-label="Buscar jogador">${svg('search')}</button></div><p id="lookup-error" role="alert"></p></form><div id="result" aria-live="polite">${found?'<div class="found">'+account(found)+contactActions(found)+'</div>':''}</div><div class="detail"><div><span>Seu ID de jogador</span>${id}</div></div>`;
- return tabs(['Amigos','Pedidos'+(people.requests.length?' ('+people.requests.length+')':''),'Adicionar'],friendTab,'friendtab')+
+ return tabs(['Amigos','Pedidos'+(people.requests.length?' ('+people.requests.length+')':''),'Adicionar','Clube'],friendTab,'friendtab')+
  `<div class="scroll page">${network}${main}</div>${friendTab===0?'<div class="footer">'+action('add','Adicionar amigo','gold',svg('add'))+'</div>':''}`;
 }
 function online(s){
@@ -316,6 +393,13 @@ function join(){
 }
 root.addEventListener('submit',e=>{
  e.preventDefault();
+ const fields=Object.fromEntries(new FormData(e.target));
+ switch(e.target.dataset.form){
+ case 'pais':pop.close();return sync('country','',{country:$('#nation').value});
+ case 'criar':return sync('club-create','',{clubName:fields.clubName,emblem:Number(fields.emblem)});
+ case 'entrar':return sync('club-join','',{clubId:fields.code});
+ case 'chat-club':return sync('club-chat','',{text:fields.text,clubId:people.club?.id});
+ }
  if(e.target.dataset.form==='join'){const code=$('#code').value.trim().toUpperCase();pop.close();api.act('enter',code)}
  else if(e.target.dataset.form==='friend')sync('lookup',$('#id').value.trim());
 });
@@ -326,6 +410,16 @@ root.addEventListener('click',async e=>{
  const [act,id]=el.dataset.do.split(':');
  if(pop.open)pop.close();
  switch(act){
+ case 'country':return countryForm();
+ case 'visibility':return sync('visibility','',{on:!people.watch});
+ case 'watch':return watchFriend(id);
+ case 'duels':return duels(id);
+ case 'crew':crew=id;break;
+ case 'leaving':return modal('Sair do clube?',notice('O próximo membro assume a liderança se você for o líder.')+action('exit-club','Sair do clube','red')+action('close','Cancelar','blue'));
+ case 'exit-club':return sync('club-leave');
+ case 'kick':return modal('Remover membro?',action('drop:'+id,'Confirmar','red')+action('close','Cancelar','blue'));
+ case 'drop':return sync('club-kick',id);
+ case 'copyclub':try{await navigator.clipboard.writeText(people.club.id);api.message('Código copiado.')}catch{api.message(people.club.id)}return;
  case 'close':return;
  case 'modes':return chooser();
  case 'next':case 'prev':case 'mode':{

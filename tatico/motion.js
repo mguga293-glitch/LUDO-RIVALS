@@ -267,12 +267,12 @@ function plan(game,events,sprites,delay,cue){
         const start=Math.max(last.time,at-(impact==='hammer'?.86:impact==='spring'?.64:.54)*length);
         if(frames.at(-1).time>start)frames.pop();
         frames.push(frame(start,last.point),frame(start,last.point,{opacity:0}),frame(cursor,end,{opacity:0}));
-        pulses.push({kind,point,at,start,impact,ms:length,end,victim:sprite.piece.firstElementChild,
+        pulses.push({kind,point,at,start,impact,sound:theme,master:items[attacker.piece.dataset.impact]?.master,ms:length,end,victim:sprite.piece.firstElementChild,
           eliminated:player.pawns[index].life===0});
         finalHop(landings,tracks,point,at,length,owner);
       }else{
         vanish(frames,last.point,end,at,length,capture);
-        pulses.push({kind,point,at,impact,ms:length});
+        pulses.push({kind,point,at,impact,sound:theme,master:attacker&&items[attacker.piece.dataset.impact]?.master,ms:length});
       }
       if(!capture)pulses.push({kind,point:end,at:at+length*.48});
     }
@@ -622,5 +622,5 @@ export function animateBoard(layer,game,events,sprites,delay,cue=null){
       else if(!pulse.impact)cleanups.push(animateLanding(layer,{...pulse,color:'#fff2a6'}));
     }else cleanups.push(animatePulse(layer,pulse));
   }
-  return {duration,stop:()=>cleanups.forEach(cleanup=>cleanup())};
+  return {duration,landings,pulses,arrivals,pawnEffects,stop:()=>cleanups.forEach(cleanup=>cleanup())};
 }

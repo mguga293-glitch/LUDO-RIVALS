@@ -1,6 +1,7 @@
+import {pinIds} from './premios.js';
 import {eventOptions,eventRows,recordFinish} from './events.js';
 import {advanced,net,canStand,revolution,marketBot} from './challenges.js';
-import {specialCards,variantText,hasVariantCards,modeDeck,lockedCrown,canPlaySpecial,starReward,botCard} from './variant-cards.js';
+import {weighted,specialCards,variantText,hasVariantCards,modeDeck,lockedCrown,canPlaySpecial,starReward,botCard} from './variant-cards.js';
 import {circuit,variantOf,variantTracks,initVariant,ordered,finishVariant,withdrawalOrder,variantActions,variantBot} from './variants.js';
 export const COLORS = [
   { id:'blue', name:'Azul', hex:'#2798ee', light:'#6ed3ff', dark:'#185bad', ink:'#173f78', avatar:12 },
@@ -146,6 +147,7 @@ export const EMOJIS=Object.fromEntries(EMOJI_GROUPS.flatMap(({id:group,items})=>
 ));
 EMOJIS.ghostCheer={group:'ghost',name:'Torcida fantasma'};
 EMOJIS.ghostBoo={group:'ghost',name:'Buuu!'};
+for(const icon of pinIds)EMOJIS['emo-'+icon]={group:'medal',icon,name:'Emblema · '+icon};
 export const boardEmojiLifetime=6000;
 
 const squareRoute = [
@@ -341,7 +343,7 @@ export function pairChoices(g,type){
 function teamPrize(g,p,label){
   if(p.hand.length<handLimit(g)){
     const deck=deckFor(g);
-    p.hand.push(pick(deck,actionRandom.get(g)??Math.random));
+    p.hand.push(deck[weighted(g,p,deck,actionRandom.get(g)??Math.random)]);
     log(g,label+' · '+p.name+' ganhou uma carta.','cards');
   }else{
     p.comboBonus=true;
@@ -392,7 +394,7 @@ const finished=(game,id)=>game.placements?.includes(id)??false;
 const enemy = (game,p) => game.players.filter(other => other.id!==p.id&&!other.withdrawn&&(!game.duplas||other.team!==p.team)&&!finished(game,other.id));
 const pawnAt = (player,index) => player?.pawns[Number.isInteger(index) ? index : -1];
 
-export function createGame({players,mode='turbo',event,target,board='square',rulesVersion=currentRulesVersion,legacyMagnata=false},rng=Math.random) {
+export function createGame({players,mode='turbo',event,target,tuned=false,board='square',rulesVersion=currentRulesVersion,legacyMagnata=false},rng=Math.random) {
   if (!Array.isArray(players) || players.length<2 || players.length>6) throw Error('Escolha de 2 a 6 jogadores.');
   const series=event?eventOptions(mode,event,players.length):null;
   if(series)target=series.target;
@@ -421,6 +423,7 @@ export function createGame({players,mode='turbo',event,target,board='square',rul
   }
   if(regulated)Object.assign(game,{placements:[],rolled:false,draw:null,secondChance:false,lastRoll:null});
   if(regulated&&mode==='turbo')game.deckVersion=2;
+  if(tuned&&referenceRules(game)&&!event){game.tuned=true;game.turn=Math.floor(rng()*players.length);}
   game.players=players.map(p=>({
     id:p.id, name:p.name, color:p.color, bot:!!p.bot, socket:geometry.colorSockets[p.color],
     pawns:Array.from({length:4},(_,i)=>({pos:!regulated && mode==='turbo' && i===0 ? 0 : -1, shield:'', frozen:false})),
@@ -771,8 +774,8 @@ export function standing(game){
 export const drawTiming={reveal:2800,swap:260,choose:20000};
 const referenceDrawTiming={flip:550,swap:480,result:1300};
 export const pawnTiming={
-  diceRoll:700,rollLead:185,hop:280,turboHop:185,maxRoute:2000,
-  start:510,capture:520,portal:550,drawLanding:250,payment:1020,finishLanding:730,turboLanding:380
+  diceRoll:558,rollLead:151,hop:222,turboHop:147,maxRoute:1620,
+  start:430,capture:520,portal:550,drawLanding:250,payment:1020,finishLanding:730,turboLanding:380
 };
 export const pawnEffectTiming={freeze:430,thaw:570,shield:390,'shield-hit':470,'mirror-hit':540};
 export const hopDuration=(steps,turbo=false)=>turbo?pawnTiming.turboHop:
@@ -815,7 +818,7 @@ const shuffleOrder=draw=>{
 function startDraw(game,player,rng,now,steps){
   const resume=game.phase==='roll'?'roll':'end';
   const pool=[...deckFor(game)];
-  const cards=Array.from({length:4},()=>pool.splice(Math.floor(rng()*pool.length),1)[0]);
+  const cards=Array.from({length:4},()=>pool.splice(weighted(game,player,pool,rng),1)[0]);
   const swaps=Array.from({length:6},()=>{
     const a=Math.floor(rng()*cards.length);
     const other=Math.floor(rng()*(cards.length-1));
@@ -1179,6 +1182,10 @@ function settleRoll(game,player,rng,now){
   }
   const legal=movable(game,player);
   if(cooperation(game).share)return;
+  // Peões idênticos na base são a mesma jogada. Não descarta um passe à dupla.
+  if(game.tuned&&legal.length>1&&legal.every(i=>{
+    const x=player.pawns[i];return x.pos<0&&!x.frozen&&!x.shield;
+  }))return moveByRoll(game,player,legal[0],rng,now);
   if(legal.length===1)moveByRoll(game,player,legal[0],rng,now);
   if(legal.length===0)next(game);
 }

@@ -274,7 +274,7 @@ export function paintEffects(root){
    cancelAnimationFrame(raf);
    const start=performance.now();
    const frame=now=>{
-    if(!sheet.isConnected||!sheet.closest('dialog[open][data-panel=shop]'))return;
+    if(!sheet.isConnected||!sheet.closest('dialog[open][data-panel=shop], [data-gallery]'))return;
     if(!manual&&reduce.matches){still();return;}
     const elapsed=now-start,cycle=it.category==='captures'?2800:2110;
     if(manual&&elapsed>=cycle){still();return;}
@@ -283,7 +283,7 @@ export function paintEffects(root){
    };
    raf=requestAnimationFrame(frame);
   };
-  if(!reduce.matches)sheet.play(false);
+  if(!reduce.matches&&!sheet.closest('[data-gallery]'))sheet.play(false);
  }
 }
 // Uma pausa ou um salto vertical preserva o último sentido horizontal.

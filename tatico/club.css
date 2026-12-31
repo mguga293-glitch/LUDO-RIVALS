@@ -425,3 +425,25 @@ form[data-form] .btn{margin-top:1.4cqi}
 #app #top .smalltitle{font-size:min(5.6cqi,3.8dvh)}
 #app #top>.arena-icon{width:min(11cqi,6dvh)}
 #app #top .square{width:clamp(42px,12.7cqi,62px);height:clamp(42px,5.8dvh,60px)}
+
+.tabs:has(>button:nth-child(4)) button{font-size:clamp(11.2px,3.77cqi,18px)}
+.rv-week,.rv-create,.rv-team,.rv-msg{padding:3.4cqi;display:grid;gap:2.1cqi;background:linear-gradient(132deg,#245bc2,#0c2869)}
+.rv-week{background:radial-gradient(ellipse at top right,#8239d5,transparent 86%),#14368e}
+.rv-team{display:flex;align-items:center;gap:4cqi}
+.rv-team>.arena-icon{width:18cqi}
+.rv-team h2,.rv-msg{overflow-wrap:anywhere}
+.rv-emblems{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5cqi}
+.rv-emblems label{position:relative;border:2px solid #091637;border-radius:9px;background:#256bd4;padding:6%}
+.rv-emblems label:has(:checked){background:#ffd326;border-color:white;box-shadow:0 2px #061437}
+#app .rv-emblems input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%}
+#app .rv-emblems .arena-icon{width:100%}
+#app .rv-team+.double .btn{font-size:4.6cqi}
+#app form[data-form=entrar] .field{grid-template-columns:1.2fr 1fr}
+.rv-talk{gap:2cqi}
+#nation{padding:.7em;background:#072359;border-radius:6px;border:2px solid #55c9ff}
+#rv-live{display:grid;text-align:center;gap:1.2cqi}
+#rv-live small{display:flex;align-items:center;gap:1em}
+#rv-live small i{height:1em;width:1em;border:2px solid #081339;border-radius:5px}
+.rv-live-board{position:relative;width:min(100%,44dvh);margin:auto;aspect-ratio:1}
+.rv-live-board canvas:first-child{width:100%}
+.rv-live-board canvas+canvas{position:absolute;transform:translate(-50%,-58%)}

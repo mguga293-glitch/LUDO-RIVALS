@@ -42,11 +42,20 @@ export const handGuide='Todos começam com as mesmas duas cartas. Use uma antes 
 export function dealOpening(g,p){
   p.hand=modeDeck(g).slice(0,2);
 }
+// Sorteio sem reposição. Ataques fortes e rolagens extras são menos frequentes.
+export const weights={extra:5,strike:6,duel:7,comet:7,freeze:8,invasion:8,tax:7,boost:9,shield:12,insurance:12,shelter:11};
+export function weighted(g,p,deck,rng){
+ if(!g.tuned)return Math.floor(rng()*deck.length);
+ const w=deck.map(id=>(weights[id]??10)*(p.hand.includes(id)?.25:1));
+ let x=rng()*w.reduce((v,n)=>v+n,0);
+ for(let i=0;i<w.length;i++)if((x-=w[i])<0)return i;
+ return w.length-1;
+}
 export function awardCard(g,p,rng){
   if(!hasVariantCards(g)||p.hand.length>=3)return false;
   const pool=modeDeck(g).filter(id=>!p.hand.includes(id));
   if(!pool.length)return false;
-  p.hand.push(pool[Math.floor(rng()*pool.length)]);
+  p.hand.push(pool[weighted(g,p,pool,rng)]);
   return true;
 }
 export function starReward(g,p,rng,log){

@@ -1,3 +1,4 @@
+import {sampleEffect,hush} from './som.js';
 import {fxColor,paintEffects} from './pawn-fx.js';
 import {items, categories, defaults} from './cosmetics.js';
 
@@ -31,7 +32,7 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited,paw
   let initialTab=new Map([['molduras','frames'],['fotos','photos'],['efeitos','effects'],['capturas','effects'],['peoes','pawns']]).get(new URLSearchParams(location.search).get('loja'))||'featured';
   const productIds=()=>tab==='featured'
     ? [highlights[(index+1)%highlights.length],highlights[(index+2)%highlights.length]]
-    : Object.keys(items).filter(id=>items[id].category===(tab==='effects'?group:tab)&&!items[id].off)
+    : Object.keys(items).filter(id=>items[id].category===(tab==='effects'?group:tab)&&!items[id].off&&(!items[id].reward||state().owned.includes(id)))
       .sort((a,b)=>Number(!!items[b].rank)-Number(!!items[a].rank));
   const type=id=>single[items[id].category];
   const unit=n=>unlimited?'∞':n.toLocaleString('pt-BR');
@@ -86,7 +87,7 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited,paw
     if(it.theme){
       return '<section class="market-detail"><div class="market-popup fx-detail" style="'+fxColor(id)+'">'+
        '<span class="market-ribbon">'+type(id)+'</span><div class="market-view">'+preview(id,true)+'</div>'+
-       '<button type="button" data-replay>↻ Repetir animação</button>'+
+       '<button type="button" data-replay>↻ Repetir com som</button>'+
        '<h3>'+it.name+'</h3><p class="fx-info">'+it.description+'</p>'+
        '<p class="fx-notice">'+text+'</p>'+
        (equipped(id)?'<button class="market-buy" data-clear="'+it.category+'">Desativar</button>':
@@ -150,7 +151,7 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited,paw
     const b=e.target.closest('button');
     if(!b||busy)return;
     const d=b.dataset;
-    if('replay' in d){root.querySelector('.fx-sheet')?.play?.(true);return;}
+    if('replay' in d){hush();sampleEffect(items[selected]);root.querySelector('.fx-sheet')?.play?.(true);return;}
     if(d.group&&Object.hasOwn(fxGroups,d.group)){
       group=d.group;draw('[data-group="'+group+'"]',0);return;
     }

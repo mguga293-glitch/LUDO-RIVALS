@@ -45,6 +45,9 @@ export function progress(data,now=Date.now()){
       if(ready)medals.unshift(item);
     });
   }
+  for(const [id,title] of Object.entries(data.prizeTitles||{})){
+    if(/^title-[a-z-]+$/.test(id)&&typeof title==='string'&&!/[<>&]/.test(title))medals.unshift({id,title,hint:'Título especial',ready:true,n:1,goal:1,icon:13});
+  }
   return {season,today,stars,prizes,medals,title:medals.find(t=>t.ready&&t.id===data.equippedTitle)?.title||''};
 }
 // Chamado apenas quando tally aceita uma nova partida, inclusive após reconexões.

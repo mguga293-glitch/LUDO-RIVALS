@@ -1,3 +1,4 @@
+import {extendShop} from './premios.js';
 export const categories={photos:'Fotos',frames:'Molduras',pawns:'Peões',effects:'Movimento',captures:'Captura'};
 export const defaults={photos:'default-photo',frames:'original',pawns:'default-pawn',effects:'no-effect',captures:'no-hit'};
 export const items={
@@ -81,6 +82,7 @@ for(const [category,rows] of Object.entries(additions)){
  for(const [key,name] of rows)items[prefix+key]={category,name,price,
    ...(category==='photos'?{asset:'./assets/portraits/'+key+'.webp'}:{})};
 }
+extendShop(items);
 export function unlocks(owned,peak){
  const score=Number.isSafeInteger(peak)?peak:0;
  return [...new Set([...Object.values(defaults),'hit-classic',...owned.map(id=>previous.get(id)??id).filter(id=>Object.hasOwn(items,id)&&!items[id].rank),
@@ -90,6 +92,7 @@ export function wear(state,id,unlimited=false){
  const item=Object.hasOwn(items,id)&&items[id];
  if(!item||state.equipped[item.category]===id)return '';
  if(!state.owned.includes(id)){
+   if(item.reward)return 'Receba esse item no passe ou na maestria.';
    if(item.rank)return 'Alcance a divisão '+item.name+' para liberar.';
    if(!unlimited&&state.coins<item.price)return 'Saldo insuficiente.';
    state.owned.push(id);
