@@ -583,6 +583,7 @@ function animatePayment(layer,game,event,width,height){
 export function animateBoard(layer,game,events,sprites,delay,cue=null){
   const {tracks,pulses,landings,pawnEffects,turboTrails,arrivals,payments,duration:movement}=plan(game,events,sprites,delay,cue);
   const duration=cue?Math.max(movement,delay+spellDuration(cue)):movement;
+  let spellSpan=spellDuration(cue);
   const cleanups=[];
   const {clientWidth:width,clientHeight:height}=layer;
   const followers=[];
@@ -601,8 +602,8 @@ export function animateBoard(layer,game,events,sprites,delay,cue=null){
     if(cue){
       const route=events[0];
       const sprint=(cue.id==='boost'||cue.id==='dash')&&route&&sprites.get(route.player+':'+route.index)?.race;
-      const span=sprint?sprint.length:cue.id==='dash'?duration-delay:spellDuration(cue);
-      const clear=animateSpell(layer,game,cue,sprites,delay,span);
+      spellSpan=sprint?sprint.length:cue.id==='dash'?duration-delay:spellDuration(cue);
+      const clear=animateSpell(layer,game,cue,sprites,delay,spellSpan);
       if(clear)cleanups.push(clear);
     }
     const remove=animateCosmetics(layer,landings,pulses,width,height,duration,followers);
@@ -622,5 +623,5 @@ export function animateBoard(layer,game,events,sprites,delay,cue=null){
       else if(!pulse.impact)cleanups.push(animateLanding(layer,{...pulse,color:'#fff2a6'}));
     }else cleanups.push(animatePulse(layer,pulse));
   }
-  return {duration,landings,pulses,arrivals,pawnEffects,stop:()=>cleanups.forEach(cleanup=>cleanup())};
+  return {duration,spellSpan,landings,pulses,arrivals,pawnEffects,stop:()=>cleanups.forEach(cleanup=>cleanup())};
 }

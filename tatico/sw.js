@@ -1,4 +1,4 @@
-const VERSION='161';
+const VERSION='162';
 const CACHE='ludo-rivals-v'+VERSION+'-'+self.registration.scope;
 const ICONS=[
   'home','shop','cards','trophy','gear','coin','book','people','ranked','dice','music','sound','bolt',
@@ -6,6 +6,7 @@ const ICONS=[
   'table-cards','table-players','table-activity','table-emojis','duel-versus','duel-stand'
 ];
 const FILES=[
+  './assets/sons/mesa-162.mp3',
   './assets/efeitos/escudo.webp','./galeria.html','./galeria.js','./rivals.css','./premios.js','./colecao.js','./semana.js','./som.js','./ritmo.js','./assets/peoes/wizard-gold.webp',
   './assets/efeitos/vitrine-movimento.webp','./assets/efeitos/vitrine-captura.webp',
   './capture-art.js','./impactos.webp','./selecionados.js','./arquivo156/partes.webp',

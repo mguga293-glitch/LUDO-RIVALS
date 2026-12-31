@@ -16,13 +16,13 @@ const groups={
  Coleção:[...new Set([...pass,...daily,'rim-galaxy',...Object.keys(tracks).flatMap(mastery)].filter(id=>typeof id==='string'))]
 };
 const explanations=[
- 'Artes da loja com novos sons curtos, um por salto. Selecione uma para testar os três saltos.',
- 'Seis sons de impacto sincronizados com as animações da loja. Ouvir toca apenas o som.',
- 'Artes do catálogo com sons novos. Inclui cartas de torneios e partidas antigas, como Tesouro.',
+ 'Ouça as asas, as brasas e as pétalas a cada salto. Toque no efeito para testar três saltos e em Ouvir para escutar só um.',
+ 'Acompanhe o golpe desde a preparação até o impacto. Ouvir toca apenas o som.',
+ 'Ouça as espadas no Duelo e cada moeda que cai no cofrinho. A prévia é mais lenta que a partida para você acompanhar a ação.',
  'Sons e destaques da partida em demonstrações curtas. A mesa usa as peças e a patente de cada jogador.',
  'Prêmios do passe, presentes e maestrias. As edições combinam ilustrações do jogo com partículas próprias. Veja as regras em Missões, Temporada e Perfil.'
 ];
-let tab,key,serial=0,timers=[];
+let tab,key,serial=0,soundOnly=0,timers=[];
 function icon(id){
  if(CARD[id])return `<img loading="lazy" alt="" src="./assets/cartas/${CARD[id].artwork}.webp?v=146">`;
  if(moments[id])return `<img alt="" src="./assets/${id==='break'?'efeitos/escudo':'icons/'+moments[id][1]}.webp">`;
@@ -61,8 +61,9 @@ function select(id,manual=true){
    const c=document.createElement('canvas');c.className='scene';spot.append(c);
    prepareSpells(id).then(()=>{
      if(v!==serial)return;
-     previewSpell(c,id,pawn('blue'),pawn('red'),'default-pawn');
-     if(manual)play(sound,150);
+     previewSpell(c,id,pawn('blue'),pawn('red'),'default-pawn',span=>{
+       if(manual&&v===serial&&v!==soundOnly)play(sound,0,1,1,{span});
+     });
    });
  }else if(item?.theme){
    const skin=item.master?id.replace(/^maestria-(mov|cap)-/,''):'default-pawn';
@@ -90,7 +91,9 @@ for(const k of Object.keys(groups)){
  document.querySelector('nav').append(button);
 }
 $('volume').oninput=()=>{mix(+$('volume').value);$('value').textContent=$('volume').value+'%';$('status').textContent=+$('volume').value?'Volume da galeria':'Sem som'};
-$('hear').onclick=()=>{hush();play(items[key]?.theme||key);$('status').textContent=+$('volume').value?'Som da prévia':'Sem som'};
+$('hear').onclick=()=>{hush();soundOnly=serial;play(items[key]?.theme||key);$('status').textContent=+$('volume').value?'Som da prévia':'Sem som'};
 $('replay').onclick=()=>select(key);
 grid.onclick=e=>{const button=e.target.closest('button');if(button){select(button.dataset.key);if(innerHeight<625)window.scrollTo(0,0)}};
-show('Movimento',null,false);
+const first=new URLSearchParams(location.search).get('efeito');
+const category=Object.keys(groups).find(k=>groups[k].includes(first));
+show(category||'Movimento',first,false);

@@ -144,6 +144,7 @@ export function initMarket(root,{state,preview,paint,purchase,back,unlimited,paw
   }
   function leave(){
     if(busy)return;
+    if(selected)hush();
     if(!selected){back();return;}
     selected='';draw(returnId,savedTop);
   }

@@ -421,18 +421,19 @@ function collect(c,from,[x,y],unit,t){
 }
 
 // O catálogo usa o mesmo desenho sobre uma pequena faixa de casas.
-export function previewSpell(canvas,id,blue,red,skin){
+export function previewSpell(canvas,id,blue,red,skin,onStart){
  const c=canvas.getContext('2d'),W=324,H=152;
  canvas.width=W*2;canvas.height=H*2;c.scale(2,2);
  let start;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const previewTime=id==='boost'?1250:id==='dash'?1410:2040;
  const race=id==='boost'||id==='dash'?sprintPath([[46,116],[104,116],[162,116],[220,116],[278,116]].slice(0,id==='dash'?4:5),id==='dash'):null;
  const mobile=['portal','boost','dash','reservePawn','swap','strike'].includes(id);
  const target=['freeze','duel','comet'].includes(id);
  function draw(now){
   if(!canvas.isConnected||!canvas.closest('dialog[open], [data-gallery]'))return;
   const cycle=race?1700:2680,elapsed=(now-start)%cycle;
-  const t=reduced?.37:clamp(elapsed/(id==='boost'?1250:2040)),v=clamp((t-.16)/.68);
+  const t=reduced?.37:clamp(elapsed/previewTime),v=clamp((t-.16)/.68);
   c.clearRect(0,0,W,H);c.lineJoin=c.lineCap='round';
   const col=spells[id];
   halo(c,162,84,170,col[1],.68,.72);
@@ -522,5 +523,9 @@ export function previewSpell(canvas,id,blue,red,skin){
   c.restore();
   if(!reduced)requestAnimationFrame(draw);
  }
- prepareSpells(id).then(()=>{start=performance.now();draw(start)});
+ prepareSpells(id).then(()=>{
+   if(!canvas.isConnected||!canvas.closest('dialog[open], [data-gallery]'))return;
+   start=performance.now();draw(start);
+   onStart?.(reduced?spells[id][2]:previewTime);
+ });
 }

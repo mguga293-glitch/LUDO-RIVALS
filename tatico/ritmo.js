@@ -32,14 +32,22 @@ export function feedback(layer,plan,game,cue,delay,vibrate,combo,quiet){
    const timer=setTimeout(()=>{if(!document.hidden&&layer.isConnected)cb()},t);
    stops.push(()=>clearTimeout(timer));
  };
- if(cue)queue(delay,()=>play(cue.id));
+ const schedule=(id,at,level,pitch,opts)=>{
+   const cancel=play(id,at,level,pitch,{...opts,live:true});
+   if(cancel)stops.push(cancel);
+ };
+ if(cue)schedule(cue.id,delay,1,1,{span:plan.spellSpan});
  if(quiet)return ()=>stops.forEach(f=>f());
- let last=-Infinity;
+ let last=-Infinity,index=0;
  for(const h of plan.landings){
    if(h.takeoff-last<98)continue;
    last=h.takeoff;
    const item=items[h.piece.dataset.effect];
-   queue(h.takeoff+15,()=>play(h.theme||'step',0,h.theme?.56:.38,.96+((Math.round(h.at)%9)*.012)));
+   const span=Math.max(70,h.at-h.takeoff);
+   const rate=[1,1.053,.965,1.016][index%4];
+   if(h.theme)schedule(h.theme,h.takeoff,index?.62:.79,rate,{span,index});
+   else schedule('step',Math.max(0,h.at-20),cue?.32:.57,rate);
+   index++;
    if(item?.master)queue(h.at,()=>trailMark(layer,h.point,item.master));
  }
  for(const entry of plan.arrivals)queue(entry.at,()=>{
@@ -49,9 +57,13 @@ export function feedback(layer,plan,game,cue,delay,vibrate,combo,quiet){
    play('break');flourish(layer,'break','',[parseFloat(e.piece.style.left)/100,parseFloat(e.piece.style.top)/100]);
  });
  const impacts=plan.pulses.filter(p=>p.kind==='capture');
+ const contact=impacts[0];
+ if(contact){
+   const {at,start,sound,ms}=contact;
+   schedule(sound||'hit',at,1,1,{span:ms,lead:at-(start||0)});
+ }
  for(const [i,p] of impacts.entries())queue(p.at,()=>{
    if(i===0){
-     play(p.sound||'hit');
      if(vibrate)navigator.vibrate?.([23,36,32]);
      if(combo>1){play('combo',85,.7);flourish(layer,'combo','Combo ×'+combo)}
    }

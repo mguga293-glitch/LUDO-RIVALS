@@ -324,20 +324,8 @@ function message(text){
   toastTimer=setTimeout(()=>{toast.hidden=true;},3600);
 }
 function sound(tone='normal'){
-  if(settings.vibration && tone==='roll') navigator.vibrate?.(28);
-  if(!settings.effectsVolume) return;
-  try{
-    audio ||= new (window.AudioContext||window.webkitAudioContext)();
-    if(audio.state==='suspended') audio.resume().catch(()=>{});
-    const notes={roll:[180,300,410],win:[392,523,659,784],normal:[310,465],card:[440,590,740],
-      capture:[330,247,165],coin:[784,1046],secure:[523,784,988],finish:[523,659,784,1046],danger:[196,147]}[tone];
-    notes.forEach((freq,i)=>{
-      const o=audio.createOscillator(), gain=audio.createGain(), t=audio.currentTime+i*.07;
-      o.type=['roll','capture','danger'].includes(tone)?'triangle':'sine';o.frequency.value=freq;
-      gain.gain.setValueAtTime(Math.max(.001,.094*settings.effectsVolume/100),t);gain.gain.exponentialRampToValueAtTime(.001,t+.15);
-      o.connect(gain);gain.connect(audio.destination);o.start(t);o.stop(t+.15);
-    });
-  }catch{}
+  if(settings.vibration&&tone==='roll')navigator.vibrate?.(28);
+  playSfx(tone);
 }
 function music(){
   clearInterval(musicTimer);
@@ -1069,7 +1057,7 @@ async function postOnline(data){
   const response=await fetch(onlineURL()+'/api/session',{
     method:'POST',headers:{'Content-Type':'application/json'},
     signal:AbortSignal.timeout(8000),
-    body:JSON.stringify({client:161,name:settings.name,profile:settings.profile,color:setup.color,looks:wallet.equipped,...data})
+    body:JSON.stringify({client:162,name:settings.name,profile:settings.profile,color:setup.color,looks:wallet.equipped,...data})
   });
   if(!response.ok)throw Error('Servidor online indisponível. Tente novamente.');
   return response.json();
@@ -2126,8 +2114,8 @@ function showCardDemo(button){
   const blue=document.createElement('canvas'),red=document.createElement('canvas');
   paintPawn(blue,getColor('blue'),wallet.equipped.pawns);
   paintPawn(red,getColor('red'));
-  hush();playSfx(id);
-  previewSpell(host.querySelector('canvas'),id,blue,red,wallet.equipped.pawns);
+  hush();
+  previewSpell(host.querySelector('canvas'),id,blue,red,wallet.equipped.pawns,span=>playSfx(id,0,1,1,{span}));
   button.textContent='Repetir efeito';
   host.scrollTop=0;
 }
@@ -2348,7 +2336,7 @@ function settingsContent(){
   return '<form id="settings-form"><div class="identity-content settings-sheet"><h3>Perfil de jogador</h3><div class="settings-identity">'+
     avatar({color:settings.color},wallet.equipped)+'<div><label for="name-input">Nome no jogo</label>'+
     '<input id="name-input" name="name" maxlength="24" required value="'+esc(settings.name)+'"></div></div>'+
-    '<a class="rv-link" href="./galeria.html?v=161" target="_blank" rel="noopener">Galeria de efeitos e sons ›</a><fieldset class="audio-sheet"><legend>Som e vibração</legend>'+volumeField('musicVolume','Música',settings.musicVolume,'music')+
+    '<a class="rv-link" href="./galeria.html?v=162" target="_blank" rel="noopener">Galeria de efeitos e sons ›</a><fieldset class="audio-sheet"><legend>Som e vibração</legend>'+volumeField('musicVolume','Música',settings.musicVolume,'music')+
     volumeField('effectsVolume','Efeitos',settings.effectsVolume,'sound')+
     '<label class="switch-row"><span id="vibration-label">'+icon('bolt')+'Vibrar ao rolar e capturar</span><span class="switch-toggle">'+
     '<input class="switch" name="vibration" type="checkbox" role="switch" aria-labelledby="vibration-label" '+
@@ -2848,7 +2836,7 @@ document.addEventListener('click',e=>{
       }
     }
     if(selected)chooseCardPawn(target);
-    else{sound();take({type:'move',index:target.index});}
+    else take({type:'move',index:target.index});
     return;
   }
   if(!action)return;
